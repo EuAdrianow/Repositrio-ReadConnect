@@ -1,0 +1,240 @@
+
+<div class="auth-layout">
+
+  <!-- PAINEL INSTITUCIONAL -->
+
+  <aside class="auth-brand-panel">
+
+    <div class="auth-brand">
+
+      <i class="bi bi-book-half"></i>
+
+      Read<span>Connect.</span>
+
+    </div>
+
+    <div class="auth-brand-content">
+
+      <div class="auth-illustration">
+
+        <i class="bi bi-book"></i>
+
+      </div>
+
+      <span class="auth-eyebrow">
+        CONHECIMENTO QUE CONECTA
+      </span>
+
+      <h1>
+        Toda leitura abre uma nova perspectiva.
+      </h1>
+
+      <p>
+        Um espaço para compartilhar interpretações,
+        desenvolver o pensamento crítico e descobrir
+        novas formas de enxergar o mundo.
+      </p>
+
+      <div class="auth-pill">
+
+        <i class="bi bi-people"></i>
+
+        Uma comunidade de leitores.
+
+      </div>
+
+    </div>
+
+    <footer class="auth-brand-footer">
+
+      Leia. Reflita. Compartilhe.
+
+    </footer>
+
+  </aside>
+
+  <!-- FORMULÁRIO -->
+
+  <main class="auth-form-panel">
+
+    <div class="auth-form-container">
+
+      <div class="auth-mobile-brand">
+
+        <i class="bi bi-book-half"></i>
+
+        ReadConnect.
+
+      </div>
+
+      <span class="auth-eyebrow">
+        SUA JORNADA LITERÁRIA
+      </span>
+
+      <h2>Bem-vindo de volta!</h2>
+
+      <p class="auth-subtitle">
+
+        Entre na sua conta para continuar.
+
+      </p>
+
+      @if (erro()) {
+
+        <div class="alert alert-danger" role="alert">
+
+          <i class="bi bi-exclamation-circle me-2"></i>
+
+          {{ erro() }}
+
+        </div>
+
+      }
+
+      <form (ngSubmit)="entrar()">
+
+        <!-- E-MAIL -->
+
+        <div class="auth-field">
+
+          <label for="email">E-mail</label>
+
+          <div class="auth-input">
+
+            <i class="bi bi-envelope"></i>
+
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="Seu endereço de e-mail"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+              required
+            >
+
+          </div>
+
+        </div>
+
+        <!-- SENHA -->
+
+        <div class="auth-field">
+
+          <label for="senha">Senha</label>
+
+          <div class="auth-input">
+
+            <i class="bi bi-lock"></i>
+
+            <input
+              id="senha"
+              name="senha"
+              [type]="mostrarSenha()
+                ? 'text'
+                : 'password'"
+              autocomplete="current-password"
+              placeholder="Digite sua senha"
+              [ngModel]="senha()"
+              (ngModelChange)="senha.set($event)"
+              maxlength="128"
+              required
+            >
+
+            <button
+              type="button"
+              class="auth-password-toggle"
+              [attr.aria-label]="mostrarSenha()
+                ? 'Ocultar senha'
+                : 'Mostrar senha'"
+              (click)="alternarSenha()">
+
+              <i
+                class="bi"
+                [class.bi-eye]="!mostrarSenha()"
+                [class.bi-eye-slash]="mostrarSenha()">
+              </i>
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- ENTRAR -->
+
+        <button
+          type="submit"
+          class="btn auth-submit"
+          [disabled]="
+            !formularioValido() || carregando()
+          ">
+
+          @if (carregando()) {
+
+            <span
+              class="spinner-border spinner-border-sm me-2">
+            </span>
+
+            Entrando...
+
+          } @else {
+
+            Entrar
+
+            <i class="bi bi-arrow-right ms-2"></i>
+
+          }
+
+        </button>
+
+      </form>
+
+      <div class="auth-divider">
+
+        <span>ou</span>
+
+      </div>
+
+      <!-- CONTA DEMONSTRATIVA -->
+
+      <button
+        type="button"
+        class="btn auth-demo-button"
+        [disabled]="carregando()"
+        (click)="preencherDemonstracao()">
+
+        <i class="bi bi-person-circle me-2"></i>
+
+        Utilizar conta de demonstração
+
+      </button>
+
+      <p class="auth-switch">
+
+        Ainda não tem conta?
+
+        <a routerLink="/cadastro">
+
+          Cadastre-se
+
+        </a>
+
+      </p>
+
+      <footer class="auth-footer">
+
+        © 2026 ReadConnect.
+
+        <br>
+
+        Projeto Integrador — UniSENAI
+
+      </footer>
+
+    </div>
+
+  </main>
+
+</div>

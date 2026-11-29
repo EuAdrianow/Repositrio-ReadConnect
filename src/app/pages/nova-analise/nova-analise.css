@@ -1,0 +1,294 @@
+
+:host {
+  display: block;
+  color: #253c33;
+}
+
+.nova-analise-page {
+  padding: 32px;
+}
+
+.page-header {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  color: #71917b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.page-header h1 {
+  font-size: 34px;
+  font-weight: 700;
+  margin: 10px 0;
+}
+
+.page-header p {
+  font-size: 14px;
+  color: #748277;
+}
+
+.form-panel,
+.side-panel {
+  background: white;
+  border: 1px solid #e2e7df;
+  border-radius: 14px;
+  padding: 25px;
+}
+
+.form-group {
+  margin-bottom: 25px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.form-control,
+.form-select {
+  padding: 12px 14px;
+  font-size: 14px;
+  border-color: #dce4da;
+  border-radius: 8px;
+  color: #253c33;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #315943;
+  box-shadow: 0 0 0 3px rgba(49, 89, 67, 0.1);
+}
+
+textarea.form-control {
+  line-height: 1.9;
+  resize: vertical;
+  min-height: 220px;
+}
+
+.field-hint {
+  display: block;
+  color: #748277;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+/* AVALIAÇÃO */
+
+.rating-container {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.rating-stars {
+  display: flex;
+  gap: 6px;
+}
+
+.star-button {
+  background: transparent;
+  border: none;
+  color: #ba8b3b;
+  font-size: 29px;
+  padding: 2px;
+  transition: transform 0.2s;
+}
+
+.star-button:hover {
+  transform: scale(1.2);
+}
+
+.rating-container span {
+  color: #748277;
+  font-size: 13px;
+}
+
+/* ESTATÍSTICAS */
+
+.text-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #f7f8f4;
+  border: 1px solid #e2e7df;
+  border-radius: 9px;
+  padding: 15px 5px;
+  text-align: center;
+  height: 100%;
+}
+
+.text-stat i {
+  color: #71917b;
+  font-size: 19px;
+  margin-bottom: 5px;
+}
+
+.text-stat strong {
+  color: #315943;
+  font-size: 21px;
+}
+
+.text-stat small {
+  color: #748277;
+  font-size: 11px;
+}
+
+/* BOTÕES */
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e7df;
+}
+
+.form-actions .btn {
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn-green {
+  background: #315943;
+  color: white;
+}
+
+.btn-green:hover {
+  background: #244b3b;
+  color: white;
+}
+
+.btn-green:disabled {
+  background: #a6b59a;
+  color: white;
+  opacity: 0.7;
+}
+
+/* PAINEL LATERAL */
+
+.side-panel h5 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.side-panel p {
+  color: #748277;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 0;
+}
+
+.selected-book {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.book-icon,
+.tips-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #e6efe7;
+  color: #315943;
+  border-radius: 10px;
+  font-size: 23px;
+}
+
+.selected-book strong {
+  display: block;
+  font-size: 14px;
+}
+
+.selected-book small {
+  color: #748277;
+  font-size: 12px;
+}
+
+.tips-icon {
+  margin-bottom: 18px;
+}
+
+.tips-list {
+  padding-left: 18px;
+  color: #647268;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 0;
+}
+
+.tips-list li {
+  margin-bottom: 12px;
+}
+
+.tips-list li::marker {
+  color: #315943;
+}
+
+@media (max-width: 768px) {
+
+  .nova-analise-page {
+    padding: 20px;
+  }
+
+  .page-header h1 {
+    font-size: 27px;
+  }
+
+  .form-panel,
+  .side-panel {
+    padding: 18px;
+  }
+
+  .text-stat strong {
+    font-size: 18px;
+  }
+}
+
+/* MODO DE EDIÇÃO */
+
+.editing-notice {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px;
+  background: #e6efe7;
+  border: 1px solid #d5e4d5;
+  border-radius: 9px;
+  color: #315943;
+  margin-bottom: 25px;
+}
+
+.editing-notice > i {
+  font-size: 25px;
+}
+
+.editing-notice strong {
+  font-size: 14px;
+}
+
+.editing-notice p {
+  font-size: 12px;
+  margin: 5px 0 0;
+  color: #647268;
+}
+
+.form-select:disabled {
+  background: #f1f4ef;
+  color: #748277;
+  cursor: not-allowed;
+}

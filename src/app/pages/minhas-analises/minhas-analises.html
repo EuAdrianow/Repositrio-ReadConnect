@@ -1,0 +1,487 @@
+
+<div class="analises-page">
+
+  <!-- CABEÇALHO -->
+
+  <header class="page-header">
+
+    <div>
+
+      <span class="eyebrow">
+        MINHA JORNADA LITERÁRIA
+      </span>
+
+      <h1>Minhas análises</h1>
+
+      <p>
+        Gerencie suas reflexões e acompanhe
+        suas contribuições para a comunidade.
+      </p>
+
+    </div>
+
+    <a routerLink="/nova-analise" class="btn btn-green">
+
+      <i class="bi bi-plus-lg me-2"></i>
+      Nova análise
+
+    </a>
+
+  </header>
+
+  <!-- MENSAGENS -->
+
+  @if (mensagem()) {
+
+    <div class="alert alert-success d-flex align-items-center">
+
+      <i class="bi bi-check-circle me-2"></i>
+
+      {{ mensagem() }}
+
+      <button
+        class="btn-close ms-auto"
+        aria-label="Fechar mensagem"
+        (click)="mensagem.set('')">
+      </button>
+
+    </div>
+
+  }
+
+  @if (erro()) {
+
+    <div class="alert alert-danger">
+
+      {{ erro() }}
+
+    </div>
+
+  }
+
+  <!-- ESTATÍSTICAS -->
+
+  <section class="row g-3 mb-4">
+
+    <div class="col-6 col-xl-3">
+
+      <div class="stat-card">
+
+        <div class="stat-icon">
+          <i class="bi bi-journal-text"></i>
+        </div>
+
+        <div>
+          <span>Análises publicadas</span>
+          <h3>{{ totalAnalises() }}</h3>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+      <div class="stat-card">
+
+        <div class="stat-icon">
+          <i class="bi bi-star"></i>
+        </div>
+
+        <div>
+          <span>Média das notas</span>
+          <h3>{{ mediaAvaliacoes() }}</h3>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+      <div class="stat-card">
+
+        <div class="stat-icon">
+          <i class="bi bi-book"></i>
+        </div>
+
+        <div>
+          <span>Obras analisadas</span>
+          <h3>{{ totalObrasAnalisadas() }}</h3>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="col-6 col-xl-3">
+
+      <div class="stat-card">
+
+        <div class="stat-icon">
+          <i class="bi bi-heart"></i>
+        </div>
+
+        <div>
+          <span>Curtidas recebidas</span>
+          <h3>{{ totalCurtidas() }}</h3>
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- FILTROS -->
+
+  <section class="filters-panel">
+
+    <div class="row g-3 align-items-center">
+
+      <div class="col-12 col-xl-5">
+
+        <div class="search-box">
+
+          <i class="bi bi-search"></i>
+
+          <input
+            type="search"
+            [ngModel]="pesquisa()"
+            (ngModelChange)="pesquisa.set($event)"
+            placeholder="Pesquisar minhas análises..."
+            aria-label="Pesquisar análises"
+          >
+
+        </div>
+
+      </div>
+
+      <div class="col-6 col-xl-3">
+
+        <select
+          class="form-select"
+          aria-label="Filtrar por nota"
+          [ngModel]="filtroNota()"
+          (ngModelChange)="filtroNota.set($event)">
+
+          <option [ngValue]="0">Todas as notas</option>
+
+          @for (estrela of estrelas; track estrela) {
+
+            <option [ngValue]="estrela">
+              {{ estrela }} estrela(s)
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+      <div class="col-6 col-xl-3">
+
+        <select
+          class="form-select"
+          aria-label="Ordenar análises"
+          [ngModel]="ordenacao()"
+          (ngModelChange)="ordenacao.set($event)">
+
+          <option value="recentes">Mais recentes</option>
+          <option value="antigas">Mais antigas</option>
+          <option value="maior-nota">Maior nota</option>
+          <option value="menor-nota">Menor nota</option>
+          <option value="curtidas">Mais curtidas</option>
+
+        </select>
+
+      </div>
+
+      <div class="col-12 col-xl-1">
+
+        <button
+          class="btn btn-outline-secondary w-100"
+          title="Limpar filtros"
+          aria-label="Limpar filtros"
+          (click)="limparFiltros()">
+
+          <i class="bi bi-arrow-counterclockwise"></i>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- LISTAGEM -->
+
+  <div class="results-header">
+
+    <h2>Minhas publicações</h2>
+
+    <span>
+      {{ analisesFiltradas().length }} resultado(s)
+    </span>
+
+  </div>
+
+  @for (analise of analisesFiltradas(); track analise.id) {
+
+    <article class="analysis-card">
+
+      <div class="analysis-body">
+
+        @if (obterObra(analise.obraId); as obra) {
+
+          <a
+            class="book-cover"
+            [routerLink]="['/obra', obra.id]"
+            [style.background-color]="obterCorCapa(obra.id)"
+            [style.color]="obterCorTexto(obra.id)">
+
+            @if (obra.capaUrl) {
+
+              <img
+                [src]="obra.capaUrl"
+                [alt]="'Capa de ' + obra.titulo"
+              >
+
+            } @else {
+
+              <small>{{ obra.autor }}</small>
+
+              <strong>{{ obra.titulo }}</strong>
+
+              <i class="bi bi-book-half"></i>
+
+            }
+
+          </a>
+
+        }
+
+        <div class="analysis-info">
+
+          <a
+            class="book-name"
+            [routerLink]="['/obra', analise.obraId]">
+
+            {{ obterObra(analise.obraId)?.titulo
+              ?? 'Obra indisponível' }}
+
+          </a>
+
+          <h3>{{ analise.titulo }}</h3>
+
+          <div class="stars">
+
+            @for (estrela of estrelas; track estrela) {
+
+              <i
+                class="bi"
+                [class.bi-star-fill]="estrela <= analise.nota"
+                [class.bi-star]="estrela > analise.nota">
+              </i>
+
+            }
+
+            <span>{{ analise.nota }}/5</span>
+
+          </div>
+
+          <p class="analysis-preview">
+
+            {{ analise.conteudo }}
+
+          </p>
+
+          <div class="interaction-info">
+
+            <span>
+
+              <i class="bi bi-heart me-1"></i>
+              {{ analise.quantidadeCurtidas }} curtidas
+
+            </span>
+
+            <span>
+
+              <i class="bi bi-chat-left-text me-1"></i>
+              {{ analise.quantidadeComentarios }} comentários
+
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- RODAPÉ DO CARD -->
+
+      <div class="analysis-footer">
+
+        <div class="publication-date">
+
+          <i class="bi bi-calendar3 me-1"></i>
+
+          Publicado em
+          {{ analise.dataPublicacao | date:'dd/MM/yyyy' }}
+
+          @if (analise.dataAtualizacao) {
+
+            <span class="edited-tag">Editado</span>
+
+          }
+
+        </div>
+
+        <div class="card-actions">
+
+          <a
+            class="btn btn-outline-secondary btn-sm"
+            [routerLink]="['/obra', analise.obraId]">
+
+            <i class="bi bi-eye me-1"></i>
+            Visualizar
+
+          </a>
+
+          <a
+            class="btn btn-outline-success btn-sm"
+            [routerLink]="['/editar-analise', analise.id]">
+
+            <i class="bi bi-pencil me-1"></i>
+            Editar
+
+          </a>
+
+          <button
+            class="btn btn-outline-danger btn-sm"
+            (click)="abrirModalExclusao(analise)">
+
+            <i class="bi bi-trash me-1"></i>
+            Excluir
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </article>
+
+  } @empty {
+
+    <div class="empty-state">
+
+      <div class="empty-icon">
+        <i class="bi bi-journal-text"></i>
+      </div>
+
+      @if (totalAnalises() === 0) {
+
+        <h3>Sua história começa aqui.</h3>
+
+        <p>
+          Você ainda não publicou nenhuma análise crítica.
+          Compartilhe suas primeiras impressões sobre uma obra.
+        </p>
+
+        <a routerLink="/nova-analise" class="btn btn-green">
+
+          <i class="bi bi-pencil-square me-2"></i>
+          Escrever primeira análise
+
+        </a>
+
+      } @else {
+
+        <h3>Nenhuma análise encontrada.</h3>
+
+        <p>
+          Experimente alterar os filtros ou o termo pesquisado.
+        </p>
+
+        <button
+          class="btn btn-green"
+          (click)="limparFiltros()">
+
+          Limpar filtros
+
+        </button>
+
+      }
+
+    </div>
+
+  }
+
+</div>
+
+<!-- MODAL DE EXCLUSÃO -->
+
+@if (analiseExclusao(); as analise) {
+
+  <div
+    class="custom-modal-backdrop"
+    (click)="fecharModalExclusao()">
+
+    <section
+      class="custom-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-exclusao"
+      tabindex="-1"
+      (keydown.escape)="fecharModalExclusao()"
+      (click)="$event.stopPropagation()">
+
+      <div class="delete-icon">
+
+        <i class="bi bi-trash"></i>
+
+      </div>
+
+      <h3 id="titulo-exclusao">
+        Excluir análise?
+      </h3>
+
+      <p>
+
+        Tem certeza de que deseja excluir a análise
+        <strong>"{{ analise.titulo }}"</strong>?
+
+      </p>
+
+      <p class="warning-text">
+        Esta ação não poderá ser desfeita.
+      </p>
+
+      <div class="modal-actions">
+
+        <button
+          class="btn btn-outline-secondary"
+          (click)="fecharModalExclusao()">
+
+          Cancelar
+
+        </button>
+
+        <button
+          class="btn btn-danger"
+          (click)="confirmarExclusao()">
+
+          <i class="bi bi-trash me-1"></i>
+          Excluir análise
+
+        </button>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}

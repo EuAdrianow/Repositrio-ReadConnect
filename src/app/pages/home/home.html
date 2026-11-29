@@ -1,0 +1,373 @@
+<div class="main-content">
+
+    <!-- BOAS-VINDAS -->
+    <div class="welcome mb-4">
+        <h1>Olá, {{ primeiroNome() }}!</h1>
+        <p>O que vamos descobrir hoje?</p>
+    </div>
+
+
+    @if (permissao.isDemo()) {
+
+    <section class="demo-notice">
+
+        <div class="demo-notice-icon">
+
+            <i class="bi bi-info-circle"></i>
+
+        </div>
+
+        <div class="demo-notice-content">
+
+            <h3>Você está no modo demonstração</h3>
+
+            <p>
+                Explore nossa biblioteca, leia análises
+                e acompanhe as discussões da comunidade.
+
+                Crie sua própria conta para participar
+                e compartilhar suas ideias.
+            </p>
+
+            <a routerLink="/cadastro" class="btn btn-primary-custom">
+
+                <i class="bi bi-person-plus me-2"></i>
+
+                Criar minha conta
+
+            </a>
+
+        </div>
+
+    </section>
+
+    }
+
+
+    <!-- BANNER PRINCIPAL -->
+    <section class="hero-banner">
+
+        <div class="hero-content">
+
+            <span class="hero-label">
+                SUA JORNADA LITERÁRIA
+            </span>
+
+            <h1>
+                Toda leitura abre uma<br>
+                nova perspectiva.
+            </h1>
+
+            <p>
+                Descubra novas obras, compartilhe suas ideias
+                e transforme a leitura em uma experiência coletiva.
+            </p>
+
+            <a routerLink="/biblioteca" class="btn btn-explore">
+                Explorar biblioteca
+                <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+
+        </div>
+
+        <i class="bi bi-book hero-decoration"></i>
+
+    </section>
+
+    <!-- ESTATÍSTICAS DINÂMICAS -->
+    <section class="row g-3 mt-3 mb-4">
+
+        <!-- TOTAL DE OBRAS -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card h-100">
+
+                <div class="stat-icon">
+                    <i class="bi bi-collection"></i>
+                </div>
+
+                <div>
+                    <span>Obras disponíveis</span>
+                    <h3>{{ totalObras() }}</h3>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TOTAL DE LIVROS -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card h-100">
+
+                <div class="stat-icon">
+                    <i class="bi bi-book"></i>
+                </div>
+
+                <div>
+                    <span>Livros cadastrados</span>
+                    <h3>{{ totalLivros() }}</h3>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TOTAL DE ARTIGOS -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card h-100">
+
+                <div class="stat-icon">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+
+                <div>
+                    <span>Artigos cadastrados</span>
+                    <h3>{{ totalArtigos() }}</h3>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TOTAL DE LEITORES -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card h-100">
+
+                <div class="stat-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <div>
+                    <span>Leitores cadastrados</span>
+                    <h3>{{ totalLeitores() }}</h3>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <!-- OBRAS EM DESTAQUE -->
+    <section class="featured-section">
+
+        <div class="section-header">
+
+            <div>
+                <h2>Leituras em destaque</h2>
+                <p>Descubra as obras mais comentadas.</p>
+            </div>
+
+            <a routerLink="/biblioteca" class="view-all">
+                Ver todas
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+        <div class="row g-3">
+
+            @for (obra of obrasDestaque(); track obra.id) {
+
+            <div class="col-12 col-sm-6 col-lg-4">
+
+                <article class="book-card">
+
+                    <div class="book-cover" [style.background-color]="obterCorCapa(obra.id)"
+                        [style.color]="obterCorTexto(obra.id)">
+
+                        @if (obra.capaUrl) {
+
+                        <img [src]="obra.capaUrl" [alt]="'Capa de ' + obra.titulo" loading="lazy">
+
+                        } @else {
+
+                        <span>{{ obra.autor }}</span>
+
+                        <h2>{{ obra.titulo }}</h2>
+
+                        <i class="bi" [class.bi-book-half]="obra.tipo === 'LIVRO'"
+                            [class.bi-file-earmark-text]="obra.tipo === 'ARTIGO'">
+                        </i>
+
+                        }
+
+                    </div>
+
+                    <div class="book-info">
+
+                        <span class="category-tag">
+                            {{ obra.categoria }}
+                        </span>
+
+                        <h3>{{ obra.titulo }}</h3>
+
+                        <p>{{ obra.autor }}</p>
+
+                        <div class="book-footer">
+
+                            <span class="rating">
+                                <i class="bi bi-star-fill"></i>
+
+                                {{ obra.quantidadeAnalises > 0
+                                ? obra.avaliacao.toFixed(1).replace('.', ',')
+                                : 'Sem nota' }}
+                            </span>
+
+                            <span>
+                                <i class="bi bi-chat-left-text"></i>
+                                {{ obra.quantidadeAnalises }} análises
+                            </span>
+
+                        </div>
+
+                        <a class="btn btn-outline-success btn-sm w-100 mt-3" [routerLink]="['/obra', obra.id]">
+
+                            Ver detalhes
+                            <i class="bi bi-arrow-right ms-1"></i>
+
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            } @empty {
+
+            <div class="col-12">
+                <div class="alert alert-light">
+                    Nenhuma obra cadastrada.
+                </div>
+            </div>
+
+            }
+
+        </div>
+
+    </section>
+
+    <!-- OBRAS RECENTES -->
+    <section class="recent-section">
+
+        <div class="section-header">
+
+            <div>
+                <h2>Adicionados recentemente</h2>
+                <p>Confira as novidades da nossa biblioteca.</p>
+            </div>
+
+            <a routerLink="/biblioteca" class="view-all">
+                Ver todas
+                <i class="bi bi-arrow-right"></i>
+            </a>
+
+        </div>
+
+        <div class="recent-list">
+
+            @for (obra of obrasRecentes(); track obra.id) {
+
+            <article class="recent-item">
+
+                <div class="recent-icon" [style.background-color]="obterCorCapa(obra.id)"
+                    [style.color]="obterCorTexto(obra.id)">
+
+                    <i class="bi" [class.bi-book]="obra.tipo === 'LIVRO'"
+                        [class.bi-file-earmark-text]="obra.tipo === 'ARTIGO'">
+                    </i>
+
+                </div>
+
+                <div class="recent-info">
+
+                    <h4>{{ obra.titulo }}</h4>
+
+                    <p>{{ obra.autor }}</p>
+
+                </div>
+
+                <span class="category-tag">
+                    {{ obra.tipo === 'LIVRO' ? 'Livro' : 'Artigo' }}
+                </span>
+
+            </article>
+
+            } @empty {
+
+            <p class="text-muted p-3">
+                Nenhuma obra adicionada recentemente.
+            </p>
+
+            }
+
+        </div>
+
+    </section>
+
+    <!-- COMUNIDADE -->
+    <section class="community-section">
+
+        <div class="section-header">
+
+            <div>
+
+                <h2>Comunidade literária</h2>
+
+                <p>
+                    Confira as últimas análises publicadas
+                    e participe das discussões.
+                </p>
+
+            </div>
+
+            @if (permissao.podePublicarAnalises()) {
+
+            <a routerLink="/nova-analise" class="btn btn-primary-custom">
+
+                <i class="bi bi-plus-lg me-1"></i>
+
+                Nova análise
+
+            </a>
+
+            }
+
+        </div>
+
+        @for (analise of analisesRecentes(); track analise.id) {
+
+        <app-review-card [analise]="analise" [mostrarObra]="true" [resumido]="true">
+        </app-review-card>
+
+        } @empty {
+
+        <div class="community-empty">
+
+            <div class="community-icon">
+
+                <i class="bi bi-chat-square-text"></i>
+
+            </div>
+
+            <h3>Compartilhe sua próxima leitura</h3>
+
+            <p>
+                Publique uma análise crítica, apresente suas ideias
+                e participe das discussões da comunidade.
+            </p>
+
+            <a routerLink="/nova-analise" class="btn btn-primary-custom">
+
+                Escrever uma análise
+
+            </a>
+
+        </div>
+
+        }
+
+    </section>
+
+    <!-- RODAPÉ -->
+    <footer class="main-footer">
+        ReadConnect © 2026 — Projeto Integrador
+    </footer>
+
+</div>

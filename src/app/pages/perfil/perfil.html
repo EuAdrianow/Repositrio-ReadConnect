@@ -1,0 +1,768 @@
+<div class="perfil-page">
+
+    <!-- CABEÇALHO -->
+
+    <header class="page-header">
+
+        <div>
+            <h1>Meu perfil</h1>
+
+            <p>
+                Gerencie sua conta e acompanhe
+                sua jornada literária.
+            </p>
+        </div>
+
+    </header>
+
+    @if (usuario(); as user) {
+
+    <!-- MENSAGENS -->
+
+    @if (mensagem()) {
+
+    <div class="alert alert-success" role="status">
+
+        <i class="bi bi-check-circle me-2"></i>
+
+        {{ mensagem() }}
+
+    </div>
+
+    }
+
+    <!-- BANNER -->
+
+    <section class="profile-banner">
+
+        <div class="banner-content">
+
+            <span>MINHA JORNADA LITERÁRIA</span>
+
+            <h2>Cada leitura transforma nossa história.</h2>
+
+            <p>
+                Construa conhecimento,
+                compartilhe ideias e descubra novas perspectivas.
+            </p>
+
+        </div>
+
+        <i class="bi bi-book banner-decoration"></i>
+
+    </section>
+
+    <!-- DADOS DO USUÁRIO -->
+
+    <section class="profile-card">
+
+        <div class="profile-header">
+
+            <div class="profile-avatar">
+
+                @if (user.fotoUrl) {
+
+                <img
+                    [src]="user.fotoUrl"
+                    alt="Foto de perfil">
+
+                } @else {
+
+                {{ iniciais() }}
+
+                }
+
+            </div>
+
+            <div class="profile-info">
+
+                <span class="member-tag">
+
+                    <i class="bi bi-person-check me-1"></i>
+
+                    {{ user.tipo === 'ADMIN'
+                    ? 'Administrador'
+                    : 'Membro da comunidade' }}
+
+                </span>
+
+                <h2>{{ user.nome }}</h2>
+
+                <p>
+
+                    <i class="bi bi-envelope me-2"></i>
+
+                    {{ user.email }}
+
+                </p>
+
+                <p>
+
+                    <i class="bi bi-calendar3 me-2"></i>
+
+                    Membro desde
+                    {{ user.dataCadastro | date:'MM/yyyy' }}
+
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-edit-profile"
+                (click)="abrirEdicao()">
+
+                <i class="bi bi-pencil-square me-2"></i>
+
+                Editar perfil
+
+            </button>
+
+        </div>
+
+        <div class="profile-divider"></div>
+
+        <!-- BIOGRAFIA -->
+
+        <div class="profile-biography">
+
+            <h3>Sobre mim</h3>
+
+            @if (user.biografia) {
+
+            <p>{{ user.biografia }}</p>
+
+            } @else {
+
+            <p class="empty-biography">
+
+                Você ainda não adicionou uma biografia.
+                Conte um pouco sobre você e seus
+                interesses literários.
+
+            </p>
+
+            <button
+                type="button"
+                class="btn btn-link add-biography"
+                (click)="abrirEdicao()">
+
+                <i class="bi bi-plus-circle me-1"></i>
+
+                Adicionar biografia
+
+            </button>
+
+            }
+
+        </div>
+
+    </section>
+
+    <!-- ESTATÍSTICAS -->
+
+    <section class="statistics-section">
+
+        <div class="section-header">
+
+            <div>
+                <h2>Minha atividade</h2>
+
+                <p>
+                    Acompanhe sua participação na comunidade.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+
+                        <i class="bi bi-journal-text"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span>Análises publicadas</span>
+
+                        <h3>{{ totalAnalises() }}</h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon heart-icon">
+
+                        <i class="bi bi-heart"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span>Curtidas recebidas</span>
+
+                        <h3>{{ totalCurtidas() }}</h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+
+                        <i class="bi bi-book"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span>Obras analisadas</span>
+
+                        <h3>{{ totalObras() }}</h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon star-icon">
+
+                        <i class="bi bi-star"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span>Média das notas</span>
+
+                        <h3>{{ mediaAvaliacoes() }}</h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ATIVIDADES RECENTES -->
+
+    <section class="activity-section">
+
+        <div class="section-header">
+
+            <div>
+
+                <h2>Minhas últimas publicações</h2>
+
+                <p>
+                    Relembre suas análises mais recentes.
+                </p>
+
+            </div>
+
+            <a
+                routerLink="/minhas-analises"
+                class="view-all">
+
+                Ver todas
+
+                <i class="bi bi-arrow-right ms-1"></i>
+
+            </a>
+
+        </div>
+
+        <div class="activity-card">
+
+            @for (
+                analise of analisesRecentes();
+                track analise.id
+            ) {
+
+            <article class="activity-item">
+
+                <div class="activity-icon">
+
+                    <i class="bi bi-journal-bookmark"></i>
+
+                </div>
+
+                <div class="activity-info">
+
+                    <span class="activity-book">
+
+                        {{ obterTituloObra(analise.obraId) }}
+
+                        @if (obterAutorObra(analise.obraId)) {
+
+                        — {{ obterAutorObra(analise.obraId) }}
+
+                        }
+
+                    </span>
+
+                    <h3>{{ analise.titulo }}</h3>
+
+                    <div class="activity-stars">
+
+                        @for (
+                            estrela of estrelas;
+                            track estrela
+                        ) {
+
+                        <i
+                            class="bi"
+                            [class.bi-star-fill]="estrela <= analise.nota"
+                            [class.bi-star]="estrela > analise.nota">
+                        </i>
+
+                        }
+
+                    </div>
+
+                    <div class="activity-meta">
+
+                        <span>
+
+                            <i class="bi bi-calendar3"></i>
+
+                            {{ analise.dataPublicacao
+                            | date:'dd/MM/yyyy' }}
+
+                        </span>
+
+                        <span>
+
+                            <i class="bi bi-heart"></i>
+
+                            {{ analise.quantidadeCurtidas }}
+
+                        </span>
+
+                        <span>
+
+                            <i class="bi bi-chat"></i>
+
+                            {{ analise.quantidadeComentarios }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <a
+                    [routerLink]="['/obra', analise.obraId]"
+                    class="activity-link"
+                    aria-label="Visualizar obra"
+                    title="Visualizar obra">
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+            </article>
+
+            } @empty {
+
+            <div class="activity-empty">
+
+                <div class="empty-icon">
+
+                    <i class="bi bi-journal-text"></i>
+
+                </div>
+
+                <h3>Sua história começa aqui</h3>
+
+                <p>
+                    Publique sua primeira análise
+                    e acompanhe suas atividades neste espaço.
+                </p>
+
+                <a
+                    routerLink="/nova-analise"
+                    class="btn btn-green">
+
+                    <i class="bi bi-plus-lg me-2"></i>
+
+                    Escrever uma análise
+
+                </a>
+
+            </div>
+
+            }
+
+        </div>
+
+    </section>
+
+    <!-- INFORMAÇÕES DA CONTA -->
+
+    <section class="account-section">
+
+        <div class="section-header">
+
+            <div>
+
+                <h2>Informações da conta</h2>
+
+                <p>
+                    Seus dados e participação no ReadConnect.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="account-card">
+
+            <div class="account-row">
+
+                <div class="account-icon">
+
+                    <i class="bi bi-envelope"></i>
+
+                </div>
+
+                <div class="account-label">
+
+                    <strong>E-mail cadastrado</strong>
+
+                    <small>Identificação da sua conta</small>
+
+                </div>
+
+                <span class="account-value">
+
+                    {{ user.email }}
+
+                </span>
+
+            </div>
+
+            <div class="account-row">
+
+                <div class="account-icon">
+
+                    <i class="bi bi-shield-check"></i>
+
+                </div>
+
+                <div class="account-label">
+
+                    <strong>Tipo de conta</strong>
+
+                    <small>Permissão de acesso</small>
+
+                </div>
+
+                <span class="account-value">
+
+                    {{ user.tipo === 'ADMIN'
+                    ? 'Administrador'
+                    : 'Aluno' }}
+
+                </span>
+
+            </div>
+
+            <div class="account-row">
+
+                <div class="account-icon">
+
+                    <i class="bi bi-chat-left-text"></i>
+
+                </div>
+
+                <div class="account-label">
+
+                    <strong>Comentários recebidos</strong>
+
+                    <small>Interações nas suas análises</small>
+
+                </div>
+
+                <span class="account-value">
+
+                    {{ totalComentarios() }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- RODAPÉ -->
+
+    <footer class="profile-footer">
+
+        ReadConnect © 2026 — Projeto Integrador
+
+    </footer>
+
+    }
+
+    <!-- MODAL DE EDIÇÃO -->
+
+    @if (editando()) {
+
+    <div class="profile-modal-backdrop">
+
+        <section
+            class="profile-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-profile-title">
+
+            <header class="modal-header-custom">
+
+                <div>
+
+                    <h2 id="edit-profile-title">
+
+                        Editar perfil
+
+                    </h2>
+
+                    <p>
+                        Personalize suas informações.
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="modal-close"
+                    aria-label="Fechar"
+                    [disabled]="carregandoFoto()"
+                    (click)="cancelarEdicao()">
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </header>
+
+            @if (erro()) {
+
+            <div class="alert alert-danger" role="alert">
+
+                <i class="bi bi-exclamation-circle me-2"></i>
+
+                {{ erro() }}
+
+            </div>
+
+            }
+
+            <form (ngSubmit)="salvarPerfil()">
+
+                <!-- FOTO -->
+
+                <div class="photo-editor">
+
+                    <div class="edit-avatar">
+
+                        @if (fotoUrl()) {
+
+                        <img
+                            [src]="fotoUrl()"
+                            alt="Prévia da foto de perfil">
+
+                        } @else {
+
+                        {{ iniciaisEdicao() }}
+
+                        }
+
+                    </div>
+
+                    <div class="photo-actions">
+
+                        <label
+                            for="fotoPerfil"
+                            class="btn btn-upload"
+                            [class.disabled]="carregandoFoto()">
+
+                            <i class="bi bi-camera me-2"></i>
+
+                            {{ carregandoFoto()
+                            ? 'Carregando...'
+                            : 'Alterar foto' }}
+
+                        </label>
+
+                        <input
+                            id="fotoPerfil"
+                            type="file"
+                            class="visually-hidden"
+                            accept="image/jpeg,image/png,image/webp"
+                            [disabled]="carregandoFoto()"
+                            (change)="selecionarFoto($event)">
+
+                        @if (fotoUrl()) {
+
+                        <button
+                            type="button"
+                            class="btn btn-remove-photo"
+                            [disabled]="carregandoFoto()"
+                            (click)="removerFoto()">
+
+                            Remover foto
+
+                        </button>
+
+                        }
+
+                        <small>
+
+                            JPG, PNG ou WEBP. Até 1 MB.
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <!-- NOME -->
+
+                <div class="form-field">
+
+                    <label for="nomePerfil">
+
+                        Nome completo
+
+                    </label>
+
+                    <input
+                        id="nomePerfil"
+                        name="nomePerfil"
+                        type="text"
+                        class="form-control"
+                        placeholder="Seu nome completo"
+                        [ngModel]="nome()"
+                        (ngModelChange)="nome.set($event)"
+                        minlength="3"
+                        maxlength="100"
+                        required>
+
+                </div>
+
+                <!-- BIOGRAFIA -->
+
+                <div class="form-field">
+
+                    <label for="biografia">
+
+                        Sobre mim
+
+                    </label>
+
+                    <textarea
+                        id="biografia"
+                        name="biografia"
+                        class="form-control"
+                        rows="5"
+                        maxlength="500"
+                        placeholder="Conte um pouco sobre você..."
+                        [ngModel]="biografia()"
+                        (ngModelChange)="biografia.set($event)">
+                    </textarea>
+
+                    <div class="field-footer">
+
+                        <small>
+                            Apresente-se à comunidade.
+                        </small>
+
+                        <small>
+                            {{ caracteresBiografia() }}/500
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <!-- AVISO -->
+
+                <div class="profile-notice">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <span>
+
+                        Seu nome e sua foto serão exibidos
+                        nas suas análises e comentários.
+
+                    </span>
+
+                </div>
+
+                <!-- BOTÕES -->
+
+                <div class="modal-actions">
+
+                    <button
+                        type="button"
+                        class="btn btn-cancel"
+                        [disabled]="carregandoFoto()"
+                        (click)="cancelarEdicao()">
+
+                        Cancelar
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-green"
+                        [disabled]="
+                            !formularioValido() ||
+                            carregandoFoto()
+                        ">
+
+                        <i class="bi bi-check-lg me-2"></i>
+
+                        Salvar alterações
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+    }
+
+</div>

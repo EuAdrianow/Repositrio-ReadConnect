@@ -1,0 +1,321 @@
+<article class="review-card">
+
+    <!-- CABEÇALHO -->
+
+    <header class="review-header">
+
+        <div class="review-user">
+
+            <div class="avatar">
+
+                @if (obterFotoUsuario(analise().usuarioId); as foto) {
+
+                <img [src]="foto" alt="Foto do autor">
+
+                } @else {
+
+                {{ obterIniciais(analise().usuarioId) }}
+
+                }
+
+            </div>
+
+            <div class="user-info">
+
+                <strong>
+                    {{ obterNomeUsuario(analise().usuarioId) }}
+                </strong>
+
+                <small>
+
+                    {{ analise().dataPublicacao | date:'dd/MM/yyyy' }}
+
+                    @if (analise().dataAtualizacao) {
+
+                    <span class="edited-label">
+                        · Editado
+                    </span>
+
+                    }
+
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="stars">
+
+            @for (estrela of estrelas; track estrela) {
+
+            <i class="bi" [class.bi-star-fill]="estrela <= analise().nota" [class.bi-star]="estrela > analise().nota">
+            </i>
+
+            }
+
+            <span>{{ analise().nota }}/5</span>
+
+        </div>
+
+    </header>
+
+    <!-- OBRA VINCULADA -->
+
+    @if (mostrarObra()) {
+
+    @if (obra(); as item) {
+
+    <a class="book-tag" [routerLink]="['/obra', item.id]">
+
+        <i class="bi bi-book me-1"></i>
+
+        {{ item.titulo }}
+
+    </a>
+
+    }
+
+    }
+
+    <!-- CONTEÚDO DA ANÁLISE -->
+
+    <h3 class="review-title">
+
+        {{ analise().titulo }}
+
+    </h3>
+
+    <p class="review-content" [class.content-resumido]="
+      resumido() && !textoExpandido()
+    ">
+
+        {{ analise().conteudo }}
+
+    </p>
+
+    @if (resumido()) {
+
+    <button type="button" class="read-more" [attr.aria-expanded]="textoExpandido()" (click)="alternarTexto()">
+
+        {{ textoExpandido()
+        ? 'Mostrar menos'
+        : 'Ler análise completa' }}
+
+        <i class="bi ms-1" [class.bi-chevron-down]="!textoExpandido()" [class.bi-chevron-up]="textoExpandido()">
+        </i>
+
+    </button>
+
+    }
+
+    <!-- INTERAÇÕES -->
+
+    <div class="review-actions">
+
+        <button type="button" class="interaction-button" [class.liked]="curtido()" [attr.aria-pressed]="curtido()"
+            (click)="alternarCurtida()">
+
+            <i class="bi" [class.bi-heart-fill]="curtido()" [class.bi-heart]="!curtido()">
+            </i>
+
+            <span>
+
+                {{ quantidadeCurtidas() }}
+
+                {{ quantidadeCurtidas() === 1
+                ? 'curtida'
+                : 'curtidas' }}
+
+            </span>
+
+        </button>
+
+        <button type="button" class="interaction-button" [class.active]="comentariosAbertos()"
+            [attr.aria-expanded]="comentariosAbertos()" (click)="alternarComentarios()">
+
+            <i class="bi bi-chat-left-text"></i>
+
+            <span>
+
+                {{ quantidadeComentarios() }}
+
+                {{ quantidadeComentarios() === 1
+                ? 'comentário'
+                : 'comentários' }}
+
+            </span>
+
+        </button>
+
+        <a class="interaction-button obra-link" [routerLink]="['/obra', analise().obraId]">
+
+            <i class="bi bi-arrow-up-right"></i>
+
+            Ver obra
+
+        </a>
+
+    </div>
+
+    <!-- MENSAGEM DE ERRO -->
+
+    @if (erro()) {
+
+    <div class="alert alert-danger mt-3 mb-0">
+
+        {{ erro() }}
+
+    </div>
+
+    }
+
+    <!-- SEÇÃO DE COMENTÁRIOS -->
+
+    @if (comentariosAbertos()) {
+
+    <section class="comments-section">
+
+        <h4>
+
+            Comentários
+
+            <span class="comment-count">
+                {{ quantidadeComentarios() }}
+            </span>
+
+        </h4>
+
+        <!-- LISTA DE COMENTÁRIOS -->
+
+        <div class="comments-list">
+
+            @for (
+            comentario of comentarios();
+            track comentario.id
+            ) {
+
+            <div class="comment-item">
+
+                <div class="comment-avatar">
+
+                    @if (obterFotoUsuario(comentario.usuarioId); as foto) {
+
+                    <img [src]="foto" alt="Foto do usuário">
+
+                    } @else {
+
+                    {{ obterIniciais(comentario.usuarioId) }}
+
+                    }
+
+                </div>
+
+                <div class="comment-content">
+
+                    <div class="comment-header">
+
+                        <strong>
+
+                            {{ obterNomeUsuario(comentario.usuarioId) }}
+
+                            @if (
+                            comentario.usuarioId === usuarioId
+                            ) {
+
+                            <span class="you-tag">
+                                Você
+                            </span>
+
+                            }
+
+                        </strong>
+
+                        @if (
+                        comentario.usuarioId === usuarioId
+                        ) {
+
+                        <button type="button" class="delete-comment" title="Excluir comentário"
+                            aria-label="Excluir comentário" (click)="excluirComentario(comentario)">
+
+                            <i class="bi bi-trash"></i>
+
+                        </button>
+
+                        }
+
+                    </div>
+
+                    <small>
+
+                        {{ comentario.dataPublicacao
+                        | date:'dd/MM/yyyy HH:mm' }}
+
+                    </small>
+
+                    <p>{{ comentario.conteudo }}</p>
+
+                </div>
+
+            </div>
+
+            } @empty {
+
+            <div class="comments-empty">
+
+                <i class="bi bi-chat-square-text"></i>
+
+                <p>
+                    Nenhum comentário por enquanto.
+                    Seja o primeiro a participar!
+                </p>
+
+            </div>
+
+            }
+
+        </div>
+
+        <!-- NOVO COMENTÁRIO -->
+
+        <form class="comment-form" (ngSubmit)="publicarComentario()">
+
+            <div class="comment-avatar">
+
+                <i class="bi bi-person"></i>
+
+            </div>
+
+            <div class="comment-form-content">
+
+                <textarea name="comentario" class="form-control" rows="3" maxlength="1000"
+                    aria-label="Escreva seu comentário" placeholder="Compartilhe sua opinião..."
+                    [ngModel]="novoComentario()" (ngModelChange)="novoComentario.set($event)">
+          </textarea>
+
+                <div class="comment-form-footer">
+
+                    <small>
+
+                        {{ novoComentario().length }}/1000
+
+                    </small>
+
+                    <button type="submit" class="btn btn-comment" [disabled]="!comentarioValido()">
+
+                        <i class="bi bi-send me-1"></i>
+
+                        Comentar
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    }
+
+</article>

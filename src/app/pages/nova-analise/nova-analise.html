@@ -1,0 +1,398 @@
+
+<div class="nova-analise-page">
+
+  <!-- CABEÇALHO -->
+
+  <header class="page-header">
+
+    <span class="eyebrow">
+
+      {{ modoEdicao()
+        ? 'APERFEIÇOE SUA REFLEXÃO'
+        : 'COMPARTILHE CONHECIMENTO' }}
+
+    </span>
+
+    <h1>
+
+      {{ modoEdicao()
+        ? 'Editar análise crítica'
+        : 'Nova análise crítica' }}
+
+    </h1>
+
+    <p>
+
+      {{ modoEdicao()
+        ? 'Atualize sua interpretação e suas reflexões.'
+        : 'Compartilhe sua interpretação e contribua com a comunidade literária.' }}
+
+    </p>
+
+  </header>
+
+  <div class="row g-4">
+
+    <div class="col-12 col-xl-8">
+
+      <section class="form-panel">
+
+        <!-- INDICADOR DE EDIÇÃO -->
+
+        @if (modoEdicao()) {
+
+          <div class="editing-notice">
+
+            <i class="bi bi-pencil-square"></i>
+
+            <div>
+
+              <strong>Modo de edição</strong>
+
+              <p>
+                Você está alterando uma análise já publicada.
+              </p>
+
+            </div>
+
+          </div>
+
+        }
+
+        <!-- MENSAGEM DE ERRO -->
+
+        @if (erro) {
+
+          <div class="alert alert-danger">
+            {{ erro }}
+          </div>
+
+        }
+
+        <form (ngSubmit)="publicar()">
+
+          <!-- SELEÇÃO DA OBRA -->
+
+          <div class="form-group">
+
+            <label for="obra">
+              Selecione uma obra *
+            </label>
+
+            <select
+              id="obra"
+              name="obra"
+              class="form-select"
+              [ngModel]="obraId()"
+              (ngModelChange)="obraId.set($event)"
+              [disabled]="modoEdicao()"
+              required>
+
+              <option [ngValue]="null">
+                Escolha um livro ou artigo
+              </option>
+
+              @for (obra of obras(); track obra.id) {
+
+                <option [ngValue]="obra.id">
+                  {{ obra.titulo }} — {{ obra.autor }}
+                </option>
+
+              }
+
+            </select>
+
+            @if (modoEdicao()) {
+
+              <small class="field-hint">
+
+                <i class="bi bi-lock me-1"></i>
+
+                A obra vinculada não pode ser alterada
+                após a publicação.
+
+              </small>
+
+            }
+
+            @if (obras().length === 0) {
+
+              <small class="text-muted">
+
+                Nenhuma obra cadastrada.
+
+                <a routerLink="/biblioteca">
+                  Acesse a biblioteca.
+                </a>
+
+              </small>
+
+            }
+
+          </div>
+
+          <!-- AVALIAÇÃO -->
+
+          <div class="form-group">
+
+            <label>Sua avaliação *</label>
+
+            <div class="rating-container">
+
+              <div class="rating-stars">
+
+                @for (estrela of estrelas; track estrela) {
+
+                  <button
+                    type="button"
+                    class="star-button"
+                    [attr.aria-label]="estrela + ' estrelas'"
+                    [attr.aria-pressed]="nota() === estrela"
+                    (click)="selecionarNota(estrela)">
+
+                    <i
+                      class="bi"
+                      [class.bi-star-fill]="estrela <= nota()"
+                      [class.bi-star]="estrela > nota()">
+                    </i>
+
+                  </button>
+
+                }
+
+              </div>
+
+              <span>{{ descricaoNota() }}</span>
+
+            </div>
+
+          </div>
+
+          <!-- TÍTULO DA ANÁLISE -->
+
+          <div class="form-group">
+
+            <label for="titulo">
+              Título da análise *
+            </label>
+
+            <input
+              id="titulo"
+              name="titulo"
+              class="form-control"
+              [ngModel]="titulo()"
+              (ngModelChange)="titulo.set($event)"
+              placeholder="Dê um título à sua reflexão"
+              minlength="5"
+              maxlength="120"
+              required
+            >
+
+            <small class="field-hint">
+              {{ titulo().length }}/120 caracteres
+            </small>
+
+          </div>
+
+          <!-- CONTEÚDO DA ANÁLISE -->
+
+          <div class="form-group">
+
+            <label for="conteudo">
+              Sua análise crítica *
+            </label>
+
+            <textarea
+              id="conteudo"
+              name="conteudo"
+              class="form-control"
+              rows="12"
+              [ngModel]="conteudo()"
+              (ngModelChange)="conteudo.set($event)"
+              placeholder="Apresente sua interpretação, argumentos e reflexões sobre a obra..."
+              minlength="50"
+              maxlength="20000"
+              required>
+            </textarea>
+
+            <small class="field-hint">
+              Mínimo de 50 caracteres.
+            </small>
+
+          </div>
+
+          <!-- ESTATÍSTICAS DO TEXTO -->
+
+          <div class="row g-2 mb-4">
+
+            <div class="col-4">
+
+              <div class="text-stat">
+
+                <i class="bi bi-fonts"></i>
+
+                <strong>
+                  {{ quantidadePalavras() }}
+                </strong>
+
+                <small>Palavras</small>
+
+              </div>
+
+            </div>
+
+            <div class="col-4">
+
+              <div class="text-stat">
+
+                <i class="bi bi-text-paragraph"></i>
+
+                <strong>
+                  {{ quantidadeCaracteres() }}
+                </strong>
+
+                <small>Caracteres</small>
+
+              </div>
+
+            </div>
+
+            <div class="col-4">
+
+              <div class="text-stat">
+
+                <i class="bi bi-clock"></i>
+
+                <strong>
+                  {{ tempoLeitura() }} min
+                </strong>
+
+                <small>Leitura estimada</small>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- BOTÕES DO FORMULÁRIO -->
+
+          <div class="form-actions">
+
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="cancelar()">
+
+              Cancelar
+
+            </button>
+
+            <button
+              type="submit"
+              class="btn btn-green"
+              [disabled]="!formularioValido()">
+
+              <i
+                class="bi me-2"
+                [class.bi-send]="!modoEdicao()"
+                [class.bi-check-lg]="modoEdicao()">
+              </i>
+
+              {{ modoEdicao()
+                ? 'Salvar alterações'
+                : 'Publicar análise' }}
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </section>
+
+    </div>
+
+    <!-- PAINEL LATERAL -->
+
+    <div class="col-12 col-xl-4">
+
+      <!-- OBRA SELECIONADA -->
+
+      @if (obraSelecionada(); as obra) {
+
+        <section class="side-panel mb-3">
+
+          <h5>Obra selecionada</h5>
+
+          <div class="selected-book">
+
+            <div class="book-icon">
+
+              <i class="bi bi-book-half"></i>
+
+            </div>
+
+            <div>
+
+              <strong>{{ obra.titulo }}</strong>
+
+              <small>{{ obra.autor }}</small>
+
+            </div>
+
+          </div>
+
+          <p>{{ obra.descricao }}</p>
+
+        </section>
+
+      }
+
+      <!-- DICAS DE ESCRITA -->
+
+      <section class="side-panel">
+
+        <div class="tips-icon">
+
+          <i class="bi bi-lightbulb"></i>
+
+        </div>
+
+        <h5>Dicas para uma boa análise</h5>
+
+        <ul class="tips-list">
+
+          <li>
+            Apresente brevemente o contexto da obra.
+          </li>
+
+          <li>
+            Desenvolva sua interpretação pessoal.
+          </li>
+
+          <li>
+            Utilize argumentos para justificar sua opinião.
+          </li>
+
+          <li>
+            Relacione a leitura com situações reais.
+          </li>
+
+          <li>
+            Respeite diferentes pontos de vista.
+          </li>
+
+          <li>
+            Revise o texto antes de publicar.
+          </li>
+
+        </ul>
+
+      </section>
+
+    </div>
+
+  </div>
+
+</div>

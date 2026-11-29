@@ -1,0 +1,67 @@
+
+<aside class="sidebar">
+
+  <span class="menu-label">MENU PRINCIPAL</span>
+
+  <nav class="menu" aria-label="Menu principal">
+
+    @for (item of menuPrincipal; track item.rota) {
+
+      <a
+        class="menu-item"
+        [routerLink]="item.rota"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.rota === '/' }"
+        ariaCurrentWhenActive="page"
+        [title]="item.nome"
+        [attr.aria-label]="item.nome">
+
+        <i [class]="'bi ' + item.icone"></i>
+
+        <span>{{ item.nome }}</span>
+
+      </a>
+
+    }
+
+  </nav>
+
+  <hr>
+
+  <span class="menu-label">COMUNIDADE</span>
+
+  <nav class="menu" aria-label="Comunidade">
+
+    @for (item of menuComunidade; track item.rota) {
+
+      <a
+        class="menu-item"
+        [routerLink]="item.rota"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [title]="item.nome"
+        [attr.aria-label]="item.nome">
+
+        <i [class]="'bi ' + item.icone"></i>
+
+        <span>{{ item.nome }}</span>
+
+      </a>
+
+    }
+
+  </nav>
+
+  <div class="sidebar-footer">
+
+    <i class="bi bi-book-half"></i>
+
+    <p>
+      Conhecimento cresce quando é compartilhado.
+    </p>
+
+    <small>ReadConnect © 2026</small>
+
+  </div>
+
+</aside>

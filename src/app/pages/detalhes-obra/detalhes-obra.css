@@ -1,0 +1,306 @@
+
+:host {
+  display: block;
+  color: #253c33;
+}
+
+.detalhes-page {
+  padding: 32px;
+}
+
+.back-link {
+  display: inline-block;
+  color: #315943;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 25px;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* OBRA */
+
+.obra-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 35px;
+  background: white;
+  border: 1px solid #e2e7df;
+  border-radius: 16px;
+  padding: 30px;
+}
+
+.obra-cover {
+  width: 230px;
+  height: 320px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  box-shadow: inset 8px 0 rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px;
+  font-family: Georgia, serif;
+  overflow: hidden;
+}
+
+.obra-cover:has(img) {
+  padding: 0;
+}
+
+.obra-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.obra-cover span {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.obra-cover h2 {
+  font-size: 32px;
+  margin: 25px 0;
+  overflow-wrap: anywhere;
+}
+
+.obra-cover i {
+  font-size: 45px;
+}
+
+.obra-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.category-tag {
+  display: inline-block;
+  padding: 6px 12px;
+  background: #e6efe7;
+  color: #315943;
+  font-size: 12px;
+  border-radius: 20px;
+}
+
+.obra-info h1 {
+  font-size: 36px;
+  font-weight: 700;
+  margin: 15px 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.author {
+  color: #748277;
+  font-size: 16px;
+}
+
+.rating-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+  font-size: 14px;
+}
+
+.rating-row span {
+  color: #748277;
+}
+
+.stars {
+  display: flex;
+  gap: 4px;
+  color: #ba8b3b;
+}
+
+.description {
+  margin: 25px 0;
+}
+
+.description h5 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.description p {
+  color: #647268;
+  line-height: 1.8;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.btn-green {
+  background: #315943;
+  color: white;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn-green:hover {
+  background: #244b3b;
+  color: white;
+}
+
+/* ANÁLISES */
+
+.reviews-section {
+  margin-top: 35px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.section-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.section-header p {
+  color: #748277;
+  font-size: 14px;
+  margin: 0;
+}
+
+.review-card {
+  background: white;
+  border: 1px solid #e2e7df;
+  border-radius: 13px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.review-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  background: #e6efe7;
+  color: #315943;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+
+.review-user strong {
+  display: block;
+  font-size: 14px;
+}
+
+.review-user small {
+  color: #748277;
+  font-size: 12px;
+}
+
+.review-card h3 {
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.review-content {
+  color: #647268;
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+  padding-top: 15px;
+  margin-top: 20px;
+  border-top: 1px solid #e2e7df;
+  color: #748277;
+  font-size: 13px;
+}
+
+/* ESTADO VAZIO */
+
+.empty-state {
+  background: white;
+  border: 1px dashed #e2e7df;
+  border-radius: 14px;
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.empty-state > i {
+  font-size: 45px;
+  color: #a6b59a;
+}
+
+.empty-state h3,
+.empty-state h2 {
+  font-size: 21px;
+  margin: 18px 0 10px;
+}
+
+.empty-state p {
+  color: #748277;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+
+  .detalhes-page {
+    padding: 20px;
+  }
+
+  .obra-panel {
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .obra-info {
+    width: 100%;
+  }
+
+  .obra-cover {
+    width: 190px;
+    height: 260px;
+  }
+
+  .obra-info h1 {
+    font-size: 28px;
+  }
+}

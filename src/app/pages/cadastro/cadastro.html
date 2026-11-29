@@ -1,0 +1,357 @@
+
+<div class="auth-layout">
+
+  <!-- PAINEL INSTITUCIONAL -->
+
+  <aside class="auth-brand-panel">
+
+    <div class="auth-brand">
+
+      <i class="bi bi-book-half"></i>
+
+      Read<span>Connect.</span>
+
+    </div>
+
+    <div class="auth-brand-content">
+
+      <div class="auth-illustration">
+
+        <i class="bi bi-journal-bookmark"></i>
+
+      </div>
+
+      <span class="auth-eyebrow">
+        FAÇA PARTE DA COMUNIDADE
+      </span>
+
+      <h1>
+
+        Grandes ideias começam com uma leitura.
+
+      </h1>
+
+      <p>
+
+        Descubra novas obras, compartilhe suas análises
+        e construa conhecimento junto com outros leitores.
+
+      </p>
+
+      <div class="auth-benefits">
+
+        <span>
+
+          <i class="bi bi-check-circle"></i>
+
+          Explore livros e artigos.
+
+        </span>
+
+        <span>
+
+          <i class="bi bi-check-circle"></i>
+
+          Publique suas análises críticas.
+
+        </span>
+
+        <span>
+
+          <i class="bi bi-check-circle"></i>
+
+          Interaja com outros leitores.
+
+        </span>
+
+      </div>
+
+    </div>
+
+    <footer class="auth-brand-footer">
+
+      Leia. Reflita. Compartilhe.
+
+    </footer>
+
+  </aside>
+
+  <!-- FORMULÁRIO -->
+
+  <main class="auth-form-panel">
+
+    <div class="auth-form-container">
+
+      <div class="auth-mobile-brand">
+
+        <i class="bi bi-book-half"></i>
+
+        ReadConnect.
+
+      </div>
+
+      <span class="auth-eyebrow">
+
+        COMECE SUA JORNADA
+
+      </span>
+
+      <h2>Crie sua conta</h2>
+
+      <p class="auth-subtitle">
+
+        Faça parte da nossa comunidade literária.
+
+      </p>
+
+      @if (erro()) {
+
+        <div class="alert alert-danger" role="alert">
+
+          <i class="bi bi-exclamation-circle me-2"></i>
+
+          {{ erro() }}
+
+        </div>
+
+      }
+
+      <form (ngSubmit)="cadastrar()">
+
+        <!-- NOME -->
+
+        <div class="auth-field">
+
+          <label for="nome">Nome completo</label>
+
+          <div class="auth-input">
+
+            <i class="bi bi-person"></i>
+
+            <input
+              id="nome"
+              name="nome"
+              type="text"
+              autocomplete="name"
+              placeholder="Seu nome completo"
+              [ngModel]="nome()"
+              (ngModelChange)="nome.set($event)"
+              minlength="3"
+              maxlength="100"
+              required
+            >
+
+          </div>
+
+        </div>
+
+        <!-- E-MAIL -->
+
+        <div class="auth-field">
+
+          <label for="email">E-mail</label>
+
+          <div class="auth-input">
+
+            <i class="bi bi-envelope"></i>
+
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="Seu endereço de e-mail"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+              required
+            >
+
+          </div>
+
+        </div>
+
+        <!-- SENHA -->
+
+        <div class="auth-field">
+
+          <label for="senha">Senha</label>
+
+          <div class="auth-input">
+
+            <i class="bi bi-lock"></i>
+
+            <input
+              id="senha"
+              name="senha"
+              [type]="mostrarSenha()
+                ? 'text'
+                : 'password'"
+              autocomplete="new-password"
+              placeholder="Crie uma senha"
+              [ngModel]="senha()"
+              (ngModelChange)="senha.set($event)"
+              maxlength="128"
+              required
+            >
+
+            <button
+              type="button"
+              class="auth-password-toggle"
+              [attr.aria-label]="mostrarSenha()
+                ? 'Ocultar senha'
+                : 'Mostrar senha'"
+              (click)="mostrarSenha.set(!mostrarSenha())">
+
+              <i
+                class="bi"
+                [class.bi-eye]="!mostrarSenha()"
+                [class.bi-eye-slash]="mostrarSenha()">
+              </i>
+
+            </button>
+
+          </div>
+
+          <small
+            class="auth-hint"
+            [class.valid]="senhaValida()">
+
+            <i
+              class="bi me-1"
+              [class.bi-check-circle-fill]="senhaValida()"
+              [class.bi-circle]="!senhaValida()">
+            </i>
+
+            Entre 8 e 128 caracteres.
+
+          </small>
+
+        </div>
+
+        <!-- CONFIRMAR SENHA -->
+
+        <div class="auth-field">
+
+          <label for="confirmarSenha">
+
+            Confirme sua senha
+
+          </label>
+
+          <div class="auth-input">
+
+            <i class="bi bi-shield-lock"></i>
+
+            <input
+              id="confirmarSenha"
+              name="confirmarSenha"
+              [type]="mostrarConfirmacao()
+                ? 'text'
+                : 'password'"
+              autocomplete="new-password"
+              placeholder="Digite a senha novamente"
+              [ngModel]="confirmarSenha()"
+              (ngModelChange)="confirmarSenha.set($event)"
+              maxlength="128"
+              required
+            >
+
+            <button
+              type="button"
+              class="auth-password-toggle"
+              [attr.aria-label]="mostrarConfirmacao()
+                ? 'Ocultar confirmação'
+                : 'Mostrar confirmação'"
+              (click)="mostrarConfirmacao.set(
+                !mostrarConfirmacao()
+              )">
+
+              <i
+                class="bi"
+                [class.bi-eye]="!mostrarConfirmacao()"
+                [class.bi-eye-slash]="mostrarConfirmacao()">
+              </i>
+
+            </button>
+
+          </div>
+
+          @if (confirmarSenha()) {
+
+            <small
+              class="auth-hint"
+              [class.valid]="senhasIguais()"
+              [class.invalid]="!senhasIguais()">
+
+              <i
+                class="bi me-1"
+                [class.bi-check-circle-fill]="senhasIguais()"
+                [class.bi-x-circle]="!senhasIguais()">
+              </i>
+
+              {{ senhasIguais()
+                ? 'As senhas coincidem.'
+                : 'As senhas não coincidem.' }}
+
+            </small>
+
+          }
+
+        </div>
+
+        <!-- CADASTRAR -->
+
+        <button
+          type="submit"
+          class="btn auth-submit"
+          [disabled]="
+            !formularioValido() || carregando()
+          ">
+
+          @if (carregando()) {
+
+            <span
+              class="spinner-border spinner-border-sm me-2">
+            </span>
+
+            Criando conta...
+
+          } @else {
+
+            Criar minha conta
+
+            <i class="bi bi-arrow-right ms-2"></i>
+
+          }
+
+        </button>
+
+      </form>
+
+      <p class="auth-switch">
+
+        Já possui uma conta?
+
+        <a routerLink="/login">
+
+          Faça login
+
+        </a>
+
+      </p>
+
+      <footer class="auth-footer">
+
+        © 2026 ReadConnect.
+
+        <br>
+
+        Projeto Integrador — UniSENAI
+
+      </footer>
+
+    </div>
+
+  </main>
+
+</div>

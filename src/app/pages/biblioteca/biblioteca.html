@@ -1,0 +1,459 @@
+<div class="biblioteca">
+
+    <!-- CABEÇALHO -->
+    <header class="page-header">
+        <div>
+            <span class="eyebrow">EXPLORE O CONHECIMENTO</span>
+            <h1>Biblioteca</h1>
+            <p>Descubra novas obras e amplie seus horizontes.</p>
+        </div>
+        @if (permissao.podeGerenciarBiblioteca()) {
+
+        <button class="btn btn-green" (click)="abrirCadastro()">
+            <i class="bi bi-plus-lg me-2"></i>
+            Adicionar obra
+        </button>
+
+        }
+    </header>
+
+    <!-- MENSAGENS -->
+    @if (mensagem) {
+    <div class="alert alert-success d-flex align-items-center">
+        <i class="bi bi-check-circle me-2"></i>
+        {{ mensagem }}
+
+        <button class="btn-close ms-auto" aria-label="Fechar mensagem" (click)="mensagem = ''">
+        </button>
+    </div>
+    }
+
+    @if (erro && !formularioAberto) {
+    <div class="alert alert-danger">
+        {{ erro }}
+    </div>
+    }
+
+    <!-- ESTATÍSTICAS -->
+    <section class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-4">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-collection"></i>
+                </div>
+                <div>
+                    <small>Total de obras</small>
+                    <h3>{{ obras().length }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-4">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-book"></i>
+                </div>
+                <div>
+                    <small>Livros</small>
+                    <h3>{{ totalLivros() }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-4">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <div>
+                    <small>Artigos</small>
+                    <h3>{{ totalArtigos() }}</h3>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- PESQUISA E FILTROS -->
+    <section class="filter-panel">
+
+        <div class="filter-row">
+
+            <div class="search-field">
+                <i class="bi bi-search"></i>
+
+                <input type="text" placeholder="Buscar por título, autor ou categoria..." aria-label="Pesquisar obras"
+                    [value]="pesquisa()" (input)="alterarPesquisa($event)">
+            </div>
+
+            <select class="form-select sort-select" aria-label="Ordenar obras" [value]="ordenacao()"
+                (change)="alterarOrdenacao($event)">
+
+                <option value="POPULAR">Mais populares</option>
+                <option value="AVALIACAO">Melhor avaliação</option>
+                <option value="TITULO">Título A-Z</option>
+                <option value="RECENTES">Mais recentes</option>
+
+            </select>
+
+        </div>
+
+        <div class="filter-tabs">
+
+            <button [class.active]="filtroTipo() === 'TODOS'" (click)="filtrar('TODOS')">
+
+                <i class="bi bi-grid me-1"></i>
+                Todas as obras
+            </button>
+
+            <button [class.active]="filtroTipo() === 'LIVRO'" (click)="filtrar('LIVRO')">
+
+                <i class="bi bi-book me-1"></i>
+                Livros
+            </button>
+
+            <button [class.active]="filtroTipo() === 'ARTIGO'" (click)="filtrar('ARTIGO')">
+
+                <i class="bi bi-file-earmark-text me-1"></i>
+                Artigos
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- QUANTIDADE DE RESULTADOS -->
+    <div class="results-header">
+
+        <span>
+            {{ obrasFiltradas().length }}
+            {{ obrasFiltradas().length === 1
+            ? 'obra encontrada'
+            : 'obras encontradas' }}
+        </span>
+
+        <button class="clear-btn" (click)="limparFiltros()">
+            <i class="bi bi-arrow-counterclockwise"></i>
+            Limpar filtros
+        </button>
+
+    </div>
+
+    <!-- LISTAGEM DINÂMICA -->
+    <section class="row g-4">
+
+        @for (obra of obrasFiltradas(); track obra.id) {
+
+        <div class="col-12 col-sm-6 col-lg-4 col-xxl-3">
+
+            <article class="book-card">
+
+                <!-- CAPA -->
+                <div class="book-cover" [style.background-color]="obterCorCapa(obra.id)"
+                    [style.color]="obterCorTexto(obra.id)">
+
+                    @if (obra.capaUrl) {
+
+                    <img [src]="obra.capaUrl" [alt]="'Capa de ' + obra.titulo" loading="lazy">
+
+                    } @else {
+
+                    <span class="cover-author">
+                        {{ obra.autor }}
+                    </span>
+
+                    <h2>{{ obra.titulo }}</h2>
+
+                    <i class="bi" [class.bi-book-half]="obra.tipo === 'LIVRO'"
+                        [class.bi-file-earmark-text]="obra.tipo === 'ARTIGO'">
+                    </i>
+
+                    }
+
+                </div>
+
+                <!-- INFORMAÇÕES -->
+                <div class="book-info">
+
+                    <div class="d-flex gap-2 flex-wrap">
+
+                        <span class="category-tag">
+                            {{ obra.tipo === 'LIVRO' ? 'Livro' : 'Artigo' }}
+                        </span>
+
+                        <span class="category-tag">
+                            {{ obra.categoria }}
+                        </span>
+
+                    </div>
+
+                    <h3>{{ obra.titulo }}</h3>
+
+                    <p class="author">{{ obra.autor }}</p>
+
+                    <p class="description">
+                        {{ obra.descricao }}
+                    </p>
+
+                    <div class="book-stats">
+
+                        <span class="rating">
+                            <i class="bi bi-star-fill"></i>
+
+                            {{ obra.quantidadeAnalises > 0
+                            ? obra.avaliacao.toFixed(1).replace('.', ',')
+                            : 'Sem nota' }}
+                        </span>
+
+                        <span>
+                            <i class="bi bi-chat-left-text"></i>
+                            {{ obra.quantidadeAnalises }} análises
+                        </span>
+
+                    </div>
+
+                    <a class="btn btn-details" [routerLink]="['/obra', obra.id]">
+
+                        Ver detalhes
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                    <div class="d-flex gap-2 mt-2">
+                        @if (permissao.podeGerenciarBiblioteca()) {
+
+                        <button class="btn btn-outline-secondary btn-sm flex-fill" (click)="editarObra(obra)">
+
+                            <i class="bi bi-pencil me-1"></i>
+                            Editar
+
+                        </button>
+
+                        }
+
+                        @if (permissao.podeGerenciarBiblioteca()) {
+
+                        <button class="btn btn-outline-danger btn-sm flex-fill" (click)="excluirObra(obra)">
+
+                            <i class="bi bi-trash me-1"></i>
+                            Excluir
+
+                        </button>
+
+                        }
+
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+        } @empty {
+
+        <div class="col-12">
+
+            <div class="empty-state">
+
+                <i class="bi bi-search"></i>
+
+                <h3>Nenhuma obra encontrada</h3>
+
+                <p>Tente pesquisar outro título ou alterar os filtros.</p>
+
+                <button class="btn btn-green" (click)="limparFiltros()">
+
+                    Limpar filtros
+
+                </button>
+
+            </div>
+
+        </div>
+
+        }
+
+    </section>
+
+    <!-- MODAL DE CADASTRO E EDIÇÃO -->
+    @if (formularioAberto) {
+
+    <div class="custom-overlay" (click)="fecharFormulario()">
+
+        <section class="custom-modal" role="dialog" aria-modal="true" aria-labelledby="form-title"
+            (click)="$event.stopPropagation()">
+
+            <div class="modal-heading">
+
+                <div>
+                    <h2 id="form-title">
+                        {{ idEdicao !== null ? 'Editar obra' : 'Adicionar obra' }}
+                    </h2>
+
+                    <p>Compartilhe conhecimento com a comunidade.</p>
+                </div>
+
+                <button class="btn-close" aria-label="Fechar" (click)="fecharFormulario()">
+                </button>
+
+            </div>
+
+            @if (erro) {
+            <div class="alert alert-danger">
+                {{ erro }}
+            </div>
+            }
+
+            <form (ngSubmit)="salvarObra()">
+
+                <div class="mb-3">
+                    <label for="titulo" class="form-label">Título *</label>
+
+                    <input id="titulo" class="form-control" name="titulo" [(ngModel)]="formulario.titulo"
+                        placeholder="Título da obra" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="autor" class="form-label">Autor *</label>
+
+                    <input id="autor" class="form-control" name="autor" [(ngModel)]="formulario.autor"
+                        placeholder="Nome do autor" required>
+                </div>
+
+                <div class="row g-3 mb-3">
+
+                    <div class="col-6">
+                        <label for="tipo" class="form-label">Tipo *</label>
+
+                        <select id="tipo" class="form-select" name="tipo" [(ngModel)]="formulario.tipo">
+
+                            <option value="LIVRO">Livro</option>
+                            <option value="ARTIGO">Artigo</option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-6">
+                        <label for="categoria" class="form-label">
+                            Categoria *
+                        </label>
+
+                        <input id="categoria" class="form-control" name="categoria" [(ngModel)]="formulario.categoria"
+                            placeholder="Ex.: Educação" required>
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+                    <label for="descricao" class="form-label">
+                        Descrição *
+                    </label>
+
+                    <textarea id="descricao" class="form-control" name="descricao" [(ngModel)]="formulario.descricao"
+                        rows="4" placeholder="Escreva uma breve descrição..." required>
+            </textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label for="capaUrl" class="form-label">
+                        URL da capa (opcional)
+                    </label>
+
+                    <input id="capaUrl" type="url" class="form-control" name="capaUrl" [(ngModel)]="formulario.capaUrl"
+                        placeholder="https://...">
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <button type="button" class="btn btn-outline-secondary" (click)="fecharFormulario()">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit" class="btn btn-green">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Salvar obra
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+    }
+
+    <!-- MODAL DE DETALHES -->
+    @if (obraSelecionada; as obra) {
+
+    <div class="custom-overlay" (click)="fecharDetalhes()">
+
+        <section class="custom-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"
+            (click)="$event.stopPropagation()">
+
+            <div class="modal-heading">
+
+                <div>
+                    <span class="category-tag">{{ obra.categoria }}</span>
+                    <h2 id="detail-title" class="mt-2">{{ obra.titulo }}</h2>
+                    <p>{{ obra.autor }}</p>
+                </div>
+
+                <button class="btn-close" aria-label="Fechar" (click)="fecharDetalhes()">
+                </button>
+
+            </div>
+
+            <div class="detail-description">
+                <h5>Sobre a obra</h5>
+                <p>{{ obra.descricao }}</p>
+            </div>
+
+            <div class="book-stats mb-4">
+                <span class="rating">
+                    <i class="bi bi-star-fill"></i>
+                    {{ obra.quantidadeAnalises > 0
+                    ? obra.avaliacao
+                    : 'Sem nota' }}
+                </span>
+
+                <span>{{ obra.quantidadeAnalises }} análises</span>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <button class="btn btn-green" (click)="editarObra(obra)">
+
+                    <i class="bi bi-pencil me-1"></i>
+                    Editar obra
+
+                </button>
+
+                <button class="btn btn-outline-danger" (click)="excluirObra(obra)">
+
+                    <i class="bi bi-trash me-1"></i>
+                    Excluir obra
+
+                </button>
+
+                <button class="btn btn-outline-secondary ms-auto" (click)="fecharDetalhes()">
+
+                    Fechar
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    }
+
+</div>
