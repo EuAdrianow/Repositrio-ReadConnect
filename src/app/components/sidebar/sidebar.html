@@ -1,11 +1,13 @@
 
 <aside class="sidebar">
 
-  <span class="menu-label">MENU PRINCIPAL</span>
+  <span class="menu-label">
+    MENU PRINCIPAL
+  </span>
 
   <nav class="menu" aria-label="Menu principal">
 
-    @for (item of menuPrincipal; track item.rota) {
+    @for (item of menuPrincipal(); track item.rota) {
 
       <a
         class="menu-item"
@@ -26,31 +28,41 @@
 
   </nav>
 
-  <hr>
+  @if (menuComunidade().length > 0) {
 
-  <span class="menu-label">COMUNIDADE</span>
+    <hr>
 
-  <nav class="menu" aria-label="Comunidade">
+    <span class="menu-label">
 
-    @for (item of menuComunidade; track item.rota) {
+      {{ permissao.isDemo()
+        ? 'PARTICIPE'
+        : 'COMUNIDADE' }}
 
-      <a
-        class="menu-item"
-        [routerLink]="item.rota"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        [title]="item.nome"
-        [attr.aria-label]="item.nome">
+    </span>
 
-        <i [class]="'bi ' + item.icone"></i>
+    <nav class="menu" aria-label="Comunidade">
 
-        <span>{{ item.nome }}</span>
+      @for (item of menuComunidade(); track item.rota) {
 
-      </a>
+        <a
+          class="menu-item"
+          [routerLink]="item.rota"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [title]="item.nome"
+          [attr.aria-label]="item.nome">
 
-    }
+          <i [class]="'bi ' + item.icone"></i>
 
-  </nav>
+          <span>{{ item.nome }}</span>
+
+        </a>
+
+      }
+
+    </nav>
+
+  }
 
   <div class="sidebar-footer">
 

@@ -1,44 +1,74 @@
 
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  Component,
+  computed,
+  inject
+} from '@angular/core';
+
+import {
+  RouterLink,
+  RouterLinkActive
+} from '@angular/router';
+
+import { PermissaoService } from '../../services/permissao';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [
+    RouterLink,
+    RouterLinkActive
+  ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css'
 })
 export class Sidebar {
 
-  menuPrincipal = [
+  readonly permissao = inject(PermissaoService);
+
+  readonly menuPrincipal = computed(() => [
+
     {
       nome: 'Início',
       icone: 'bi-house-door',
-      rota: '/'
+      rota: '/',
+      visivel: true
     },
     {
       nome: 'Biblioteca',
       icone: 'bi-book',
-      rota: '/biblioteca'
+      rota: '/biblioteca',
+      visivel: true
     },
     {
       nome: 'Minhas análises',
       icone: 'bi-journal-text',
-      rota: '/minhas-analises'
+      rota: '/minhas-analises',
+      visivel: this.permissao.podeInteragir()
     },
     {
       nome: 'Meu perfil',
       icone: 'bi-person',
-      rota: '/perfil'
+      rota: '/perfil',
+      visivel: this.permissao.podeEditarPerfil()
     }
-  ];
 
-  menuComunidade = [
+  ].filter(item => item.visivel));
+
+  readonly menuComunidade = computed(() => [
+
     {
       nome: 'Nova análise',
       icone: 'bi-pencil-square',
-      rota: '/nova-analise'
+      rota: '/nova-analise',
+      visivel: this.permissao.podePublicarAnalises()
+    },
+    {
+      nome: 'Criar minha conta',
+      icone: 'bi-person-plus',
+      rota: '/cadastro',
+      visivel: this.permissao.isDemo()
     }
-  ];
+
+  ].filter(item => item.visivel));
 }

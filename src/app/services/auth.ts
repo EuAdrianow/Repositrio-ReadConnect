@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   inject,
@@ -42,6 +43,22 @@ export class AuthService {
 
   readonly usuarioId = computed(() =>
     this.usuario()?.id ?? null
+  );
+
+  readonly tipoUsuario = computed(() =>
+    this.usuario()?.tipo ?? null
+  );
+
+  readonly isDemo = computed(() =>
+    this.tipoUsuario() === 'DEMO'
+  );
+
+  readonly isLeitor = computed(() =>
+    this.tipoUsuario() === 'LEITOR'
+  );
+
+  readonly isAdmin = computed(() =>
+    this.tipoUsuario() === 'ADMIN'
   );
 
   readonly iniciais = computed(() => {
@@ -109,6 +126,13 @@ export class AuthService {
   async cadastrar(
     dados: DadosCadastro
   ): Promise<void> {
+
+    if (this.autenticado() && !this.isDemo()) {
+
+      throw new Error(
+        'Encerre sua sessão antes de criar outra conta.'
+      );
+    }
 
     const usuario =
       await this.usuarioService.cadastrar(dados);

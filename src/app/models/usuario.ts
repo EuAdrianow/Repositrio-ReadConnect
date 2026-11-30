@@ -1,4 +1,4 @@
-export type TipoUsuario = 'DEMO' | 'ALUNO' | 'ADMIN';
+export type TipoUsuario = 'DEMO' | 'LEITOR' | 'ADMIN';
 
 export interface Usuario {
   id: number;

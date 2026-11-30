@@ -2,144 +2,213 @@
 <header class="topbar">
 
   <!-- LOGOTIPO -->
-  <a class="brand" routerLink="/" (click)="fecharMenus()">
+
+  <a
+    class="brand"
+    routerLink="/"
+    (click)="fecharMenus()">
+
     <i class="bi bi-book-half"></i>
+
     Read<span>Connect.</span>
+
   </a>
 
   <!-- PESQUISA GLOBAL -->
-  <form class="search-box" (ngSubmit)="pesquisar()">
+
+  <form
+    class="search-box"
+    (ngSubmit)="pesquisar()">
 
     <button type="submit" aria-label="Pesquisar">
+
       <i class="bi bi-search"></i>
+
     </button>
 
     <input
       type="search"
       name="pesquisa"
       [(ngModel)]="pesquisa"
-      placeholder="Buscar livros, artigos e análises..."
+      placeholder="Buscar obras, autores e categorias..."
       aria-label="Pesquisar na biblioteca"
-      autocomplete="off"
-    >
+      autocomplete="off">
 
   </form>
 
   <!-- ÁREA DO USUÁRIO -->
 
-<div class="user-area">
+  <div class="user-area">
 
-  <button
-    type="button"
-    class="notification-button"
-    aria-label="Notificações">
+    <div class="dropdown">
 
-    <i class="bi bi-bell"></i>
+      <button
+        type="button"
+        class="navbar-account"
+        data-bs-toggle="dropdown"
+        aria-expanded="false">
 
-  </button>
+        <div class="account-avatar">
 
-  <div class="dropdown">
+          @if (permissao.isDemo()) {
 
-    <button
-      type="button"
-      class="navbar-account"
-      data-bs-toggle="dropdown"
-      aria-expanded="false">
+            <i class="bi bi-person"></i>
 
-      <div class="account-avatar">
+          } @else if (usuario()?.fotoUrl) {
 
-        @if (usuario()?.fotoUrl) {
+            <img
+              [src]="usuario()?.fotoUrl"
+              alt="Foto do perfil">
 
-          <img
-            [src]="usuario()?.fotoUrl"
-            alt="Foto do perfil"
-          >
+          } @else {
 
-        } @else {
+            {{ iniciais() }}
 
-          {{ iniciais() }}
+          }
+
+        </div>
+
+        <div class="account-info">
+
+          <strong>
+
+            {{ usuario()?.nome }}
+
+          </strong>
+
+          <small>
+
+            @if (permissao.isDemo()) {
+
+              Modo visitante
+
+            } @else if (permissao.isAdmin()) {
+
+              Administrador
+
+            } @else {
+
+              Leitor
+
+            }
+
+          </small>
+
+        </div>
+
+        <i class="bi bi-chevron-down"></i>
+
+      </button>
+
+      <ul class="dropdown-menu dropdown-menu-end account-menu">
+
+        <li class="account-menu-header">
+
+          <strong>{{ usuario()?.nome }}</strong>
+
+          @if (permissao.isDemo()) {
+
+            <small>Você está explorando o ReadConnect.</small>
+
+          } @else {
+
+            <small>{{ usuario()?.email }}</small>
+
+          }
+
+        </li>
+
+        <li>
+          <hr class="dropdown-divider">
+        </li>
+
+        @if (permissao.isDemo()) {
+
+          <li>
+
+            <a
+              class="dropdown-item"
+              routerLink="/cadastro">
+
+              <i class="bi bi-person-plus me-2"></i>
+
+              Criar minha conta
+
+            </a>
+
+          </li>
+
+          <li>
+
+            <a
+              class="dropdown-item"
+              routerLink="/login">
+
+              <i class="bi bi-box-arrow-in-right me-2"></i>
+
+              Entrar na minha conta
+
+            </a>
+
+          </li>
+
+        } @else if (permissao.podeInteragir()) {
+
+          <li>
+
+            <a
+              class="dropdown-item"
+              routerLink="/perfil">
+
+              <i class="bi bi-person me-2"></i>
+
+              Meu perfil
+
+            </a>
+
+          </li>
+
+          <li>
+
+            <a
+              class="dropdown-item"
+              routerLink="/minhas-analises">
+
+              <i class="bi bi-journal-text me-2"></i>
+
+              Minhas análises
+
+            </a>
+
+          </li>
 
         }
 
-      </div>
+        <li>
+          <hr class="dropdown-divider">
+        </li>
 
-      <div class="account-info">
+        <li>
 
-        <strong>
+          <button
+            type="button"
+            class="dropdown-item text-danger"
+            (click)="sair()">
 
-          {{ usuario()?.nome }}
+            <i class="bi bi-box-arrow-right me-2"></i>
 
-        </strong>
+            {{ permissao.isDemo()
+              ? 'Sair do modo visitante'
+              : 'Sair da conta' }}
 
-        <small>Minha conta</small>
+          </button>
 
-      </div>
+        </li>
 
-      <i class="bi bi-chevron-down"></i>
+      </ul>
 
-    </button>
-
-    <ul class="dropdown-menu dropdown-menu-end account-menu">
-
-      <li class="account-menu-header">
-
-        <strong>{{ usuario()?.nome }}</strong>
-
-        <small>{{ usuario()?.email }}</small>
-
-      </li>
-
-      <li><hr class="dropdown-divider"></li>
-
-      <li>
-
-        <a
-          class="dropdown-item"
-          routerLink="/perfil">
-
-          <i class="bi bi-person me-2"></i>
-
-          Meu perfil
-
-        </a>
-
-      </li>
-
-      <li>
-
-        <a
-          class="dropdown-item"
-          routerLink="/minhas-analises">
-
-          <i class="bi bi-journal-text me-2"></i>
-
-          Minhas análises
-
-        </a>
-
-      </li>
-
-      <li><hr class="dropdown-divider"></li>
-
-      <li>
-
-        <button
-          type="button"
-          class="dropdown-item text-danger"
-          (click)="sair()">
-
-          <i class="bi bi-box-arrow-right me-2"></i>
-
-          Sair da conta
-
-        </button>
-
-      </li>
-
-    </ul>
+    </div>
 
   </div>
-
-</div>
 
 </header>

@@ -10,9 +10,11 @@ import { AuthService } from '../services/auth';
 export const authGuard: CanActivateFn = () => {
 
   const authService = inject(AuthService);
+
   const router = inject(Router);
 
   if (authService.autenticado()) {
+
     return true;
   }
 
@@ -22,9 +24,14 @@ export const authGuard: CanActivateFn = () => {
 export const guestGuard: CanActivateFn = () => {
 
   const authService = inject(AuthService);
+
   const router = inject(Router);
 
-  if (!authService.autenticado()) {
+  if (
+    !authService.autenticado() ||
+    authService.isDemo()
+  ) {
+
     return true;
   }
 

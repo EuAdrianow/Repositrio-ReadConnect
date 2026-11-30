@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   inject,
@@ -21,8 +22,8 @@ export class PermissaoService {
     this.tipoUsuario() === 'DEMO'
   );
 
-  readonly isAluno = computed(() =>
-    this.tipoUsuario() === 'ALUNO'
+  readonly isLeitor = computed(() =>
+    this.tipoUsuario() === 'LEITOR'
   );
 
   readonly isAdmin = computed(() =>
@@ -31,12 +32,12 @@ export class PermissaoService {
 
   readonly podeLer = computed(() =>
     this.isDemo() ||
-    this.isAluno() ||
+    this.isLeitor() ||
     this.isAdmin()
   );
 
   readonly podeInteragir = computed(() =>
-    this.isAluno() || this.isAdmin()
+    this.isLeitor() || this.isAdmin()
   );
 
   readonly podePublicarAnalises =
@@ -51,11 +52,31 @@ export class PermissaoService {
   readonly podeEditarPerfil =
     this.podeInteragir;
 
+  readonly podeEnviarSugestoes =
+    this.podeInteragir;
+
+  readonly podeAnexarImagens =
+    this.podeInteragir;
+
   readonly podeGerenciarBiblioteca =
+    this.isAdmin;
+
+  readonly podeGerenciarSugestoes =
+    this.isAdmin;
+
+  readonly podeGerenciarUsuarios =
     this.isAdmin;
 
   readonly podeModerar =
     this.isAdmin;
+
+  podeExcluirConteudo(usuarioId: number): boolean {
+
+    return this.podeInteragir() && (
+      this.isAdmin() ||
+      this.authService.usuarioId() === usuarioId
+    );
+  }
 
   exigirInteracao(): void {
 
@@ -81,12 +102,20 @@ export class PermissaoService {
 
     this.exigirInteracao();
 
-    const usuario = this.authService.usuario();
-
-    if (!usuario || usuario.id !== usuarioId) {
+    if (this.authService.usuarioId() !== usuarioId) {
 
       throw new Error(
         'Você não possui permissão para alterar este conteúdo.'
+      );
+    }
+  }
+
+  exigirExclusaoConteudo(usuarioId: number): void {
+
+    if (!this.podeExcluirConteudo(usuarioId)) {
+
+      throw new Error(
+        'Você não possui permissão para excluir este conteúdo.'
       );
     }
   }

@@ -1,11 +1,13 @@
 
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Obra } from '../models/obra';
+import { PermissaoService } from './permissao';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ObraService {
+  private permissao = inject(PermissaoService);
 
   private readonly storageKey = 'readconnect_obras';
 
@@ -133,6 +135,8 @@ export class ObraService {
       'quantidadeAnalises' | 'dataCadastro'>
   ): Obra {
 
+    this.permissao.exigirAdministrador();
+
     const novoId = Math.max(
       0,
       ...this.obras().map(obra => obra.id)
@@ -155,14 +159,74 @@ export class ObraService {
   }
 
   // UPDATE - Atualizar uma obra
+
   atualizar(
     id: number,
-    dados: Partial<Omit<Obra, 'id'>>
+    dados: Partial<Omit<
+      Obra,
+      'id' |
+      'avaliacao' |
+      'quantidadeAnalises' |
+      'dataCadastro'
+    >>
   ): void {
+
+    this.permissao.exigirAdministrador();
+
+    const obra = this.buscarPorId(id);
+
+    if (!obra) {
+
+      throw new Error(
+        'Obra não encontrada.'
+      );
+    }
+
+    const obrasAtualizadas = this.obras().map(item =>
+      item.id === id
+        ? {
+          ...item,
+          titulo: dados.titulo ?? item.titulo,
+          autor: dados.autor ?? item.autor,
+          tipo: dados.tipo ?? item.tipo,
+          categoria: dados.categoria ?? item.categoria,
+          descricao: dados.descricao ?? item.descricao,
+          capaUrl: dados.capaUrl ?? item.capaUrl
+        }
+        : item
+    );
+
+    this.salvarObras(obrasAtualizadas);
+  }
+
+  // SINCRONIZAÇÃO AUTOMÁTICA DAS AVALIAÇÕES
+
+  sincronizarAvaliacoes(
+    id: number,
+    avaliacao: number,
+    quantidadeAnalises: number
+  ): void {
+
+    if (
+      !Number.isFinite(avaliacao) ||
+      avaliacao < 0 ||
+      avaliacao > 5 ||
+      !Number.isInteger(quantidadeAnalises) ||
+      quantidadeAnalises < 0
+    ) {
+
+      throw new Error(
+        'Dados de avaliação inválidos.'
+      );
+    }
 
     const obrasAtualizadas = this.obras().map(obra =>
       obra.id === id
-        ? { ...obra, ...dados }
+        ? {
+          ...obra,
+          avaliacao,
+          quantidadeAnalises
+        }
         : obra
     );
 
@@ -171,6 +235,16 @@ export class ObraService {
 
   // DELETE - Excluir uma obra
   excluir(id: number): void {
+
+    this.permissao.exigirAdministrador();
+
+    if (!this.buscarPorId(id)) {
+
+      throw new Error(
+        'Obra não encontrada.'
+      );
+    }
+
     const obrasAtualizadas = this.obras().filter(
       obra => obra.id !== id
     );

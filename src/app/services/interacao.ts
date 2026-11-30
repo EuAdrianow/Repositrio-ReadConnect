@@ -1,8 +1,14 @@
 
-import { Injectable, signal } from '@angular/core';
+import {
+  Injectable,
+  inject,
+  signal
+} from '@angular/core';
 
 import { Comentario } from '../models/comentario';
 import { Curtida } from '../models/curtida';
+
+import { PermissaoService } from './permissao';
 
 interface DadosInteracoes {
   comentarios: Comentario[];
@@ -14,7 +20,10 @@ interface DadosInteracoes {
 })
 export class InteracaoService {
 
-  private readonly storageKey = 'readconnect_interacoes';
+  private permissao = inject(PermissaoService);
+
+  private readonly storageKey =
+    'readconnect_interacoes';
 
   private readonly dadosSignal = signal<DadosInteracoes>(
     this.carregar()
@@ -24,7 +33,9 @@ export class InteracaoService {
 
     try {
 
-      const dados = localStorage.getItem(this.storageKey);
+      const dados = localStorage.getItem(
+        this.storageKey
+      );
 
       if (dados) {
 
@@ -42,8 +53,10 @@ export class InteracaoService {
 
     } catch (erro) {
 
-      console.error('Erro ao carregar interações:', erro);
-
+      console.error(
+        'Erro ao carregar interações:',
+        erro
+      );
     }
 
     return {
@@ -60,6 +73,41 @@ export class InteracaoService {
     );
 
     this.dadosSignal.set(dados);
+  }
+
+  // CONSULTAR ANÁLISES SEM DEPENDÊNCIA CIRCULAR
+
+  private consultarAnalises(): {
+    id: number;
+    usuarioId: number;
+  }[] {
+
+    const dados = JSON.parse(
+      localStorage.getItem('readconnect_analises') || '[]'
+    );
+
+    if (!Array.isArray(dados)) {
+
+      throw new Error(
+        'Não foi possível consultar as análises.'
+      );
+    }
+
+    return dados;
+  }
+
+  private validarAnalise(analiseId: number): void {
+
+    const existe = this.consultarAnalises().some(
+      analise => analise.id === analiseId
+    );
+
+    if (!existe) {
+
+      throw new Error(
+        'Esta análise não está mais disponível.'
+      );
+    }
   }
 
   // COMENTÁRIOS
@@ -81,6 +129,10 @@ export class InteracaoService {
     usuarioId: number,
     conteudo: string
   ): Comentario {
+
+    this.permissao.exigirProprietario(usuarioId);
+
+    this.validarAnalise(analiseId);
 
     const texto = conteudo.trim();
 
@@ -122,6 +174,8 @@ export class InteracaoService {
     usuarioId: number
   ): void {
 
+    this.permissao.exigirProprietario(usuarioId);
+
     const dados = this.dadosSignal();
 
     const comentario = dados.comentarios.find(
@@ -129,14 +183,15 @@ export class InteracaoService {
     );
 
     if (!comentario) {
-      throw new Error('Comentário não encontrado.');
-    }
 
-    if (comentario.usuarioId !== usuarioId) {
       throw new Error(
-        'Você não pode excluir este comentário.'
+        'Comentário não encontrado.'
       );
     }
+
+    this.permissao.exigirExclusaoConteudo(
+      comentario.usuarioId
+    );
 
     this.salvar({
       ...dados,
@@ -181,6 +236,10 @@ export class InteracaoService {
     analiseId: number,
     usuarioId: number
   ): boolean {
+
+    this.permissao.exigirProprietario(usuarioId);
+
+    this.validarAnalise(analiseId);
 
     const dados = this.dadosSignal();
 
@@ -233,7 +292,34 @@ export class InteracaoService {
 
   excluirPorAnalises(analiseIds: number[]): void {
 
+    this.permissao.exigirInteracao();
+
+    if (analiseIds.length === 0) {
+      return;
+    }
+
+    const analises = this.consultarAnalises();
+
+    for (const id of analiseIds) {
+
+      const analise = analises.find(
+        item => item.id === id
+      );
+
+      if (!analise) {
+
+        throw new Error(
+          'Análise não encontrada.'
+        );
+      }
+
+      this.permissao.exigirExclusaoConteudo(
+        analise.usuarioId
+      );
+    }
+
     const dados = this.dadosSignal();
+
     const ids = new Set(analiseIds);
 
     this.salvar({

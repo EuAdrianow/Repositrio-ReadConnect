@@ -1,3 +1,4 @@
+
 import {
     Injectable,
     signal
@@ -19,11 +20,12 @@ interface UsuarioArmazenado extends Usuario {
 })
 export class UsuarioService {
 
-    private readonly storageKey = 'readconnect_usuarios';
+    private readonly storageKey =
+        'readconnect_usuarios';
 
     private readonly usuarioDemo: Usuario = {
         id: 1,
-        nome: 'Aluno Demonstração',
+        nome: 'Visitante',
         email: 'aluno@readconnect.com',
         fotoUrl: '',
         biografia: '',
@@ -31,48 +33,25 @@ export class UsuarioService {
         tipo: 'DEMO'
     };
 
+    private readonly usuariosSignal =
+        signal<UsuarioArmazenado[]>(this.carregar());
 
-    private readonly demoStorageKey =
-        'readconnect_perfil_demo';
-
-    private readonly demoSignal = signal<Usuario>(
-        this.carregarPerfilDemo()
-    );
-
-    private carregarPerfilDemo(): Usuario {
+    constructor() {
 
         try {
 
-            const dados = localStorage.getItem(
-                this.demoStorageKey
+            localStorage.removeItem(
+                'readconnect_perfil_demo'
             );
-
-            if (dados) {
-
-                const perfil = JSON.parse(dados);
-
-                return {
-                    ...this.usuarioDemo,
-                    nome: perfil.nome ?? this.usuarioDemo.nome,
-                    biografia: perfil.biografia ?? '',
-                    fotoUrl: perfil.fotoUrl ?? ''
-                };
-            }
 
         } catch (erro) {
 
             console.error(
-                'Erro ao carregar perfil demonstrativo:',
+                'Erro ao limpar perfil demonstrativo:',
                 erro
             );
         }
-
-        return { ...this.usuarioDemo };
     }
-
-
-    private readonly usuariosSignal =
-        signal<UsuarioArmazenado[]>(this.carregar());
 
     private carregar(): UsuarioArmazenado[] {
 
@@ -87,7 +66,20 @@ export class UsuarioService {
                 const resultado = JSON.parse(dados);
 
                 if (Array.isArray(resultado)) {
-                    return resultado;
+
+                    const usuarios = resultado.map(usuario => ({
+                        ...usuario,
+                        tipo: usuario.tipo === 'ALUNO'
+                            ? 'LEITOR'
+                            : usuario.tipo
+                    }));
+
+                    localStorage.setItem(
+                        this.storageKey,
+                        JSON.stringify(usuarios)
+                    );
+
+                    return usuarios;
                 }
             }
 
@@ -165,7 +157,7 @@ export class UsuarioService {
     listar(): Usuario[] {
 
         return [
-            this.demoSignal(),
+            { ...this.usuarioDemo },
             ...this.usuariosSignal().map(
                 usuario => this.dadosPublicos(usuario)
             )
@@ -191,7 +183,31 @@ export class UsuarioService {
         );
     }
 
-    // CADASTRAR
+    // VALIDAR PROPRIETÁRIO DO PERFIL
+
+    private validarProprietario(id: number): void {
+
+        const sessao = localStorage.getItem(
+            'readconnect_sessao'
+        );
+
+        const usuarioAtual = this.buscarPorId(
+            Number(sessao)
+        );
+
+        if (
+            !usuarioAtual ||
+            usuarioAtual.tipo === 'DEMO' ||
+            usuarioAtual.id !== id
+        ) {
+
+            throw new Error(
+                'Você não possui permissão para alterar este perfil.'
+            );
+        }
+    }
+
+    // CADASTRAR USUÁRIO
 
     async cadastrar(
         dados: DadosCadastro
@@ -246,8 +262,6 @@ export class UsuarioService {
             salt
         );
 
-        // Verifica novamente após a operação assíncrona.
-
         if (this.buscarPorEmail(email)) {
 
             throw new Error(
@@ -271,7 +285,7 @@ export class UsuarioService {
             fotoUrl: '',
             biografia: '',
             dataCadastro: new Date().toISOString(),
-            tipo: 'ALUNO'
+            tipo: 'LEITOR'
         };
 
         this.salvar([
@@ -282,7 +296,7 @@ export class UsuarioService {
         return this.dadosPublicos(novoUsuario);
     }
 
-    // VALIDAR CREDENCIAIS
+    // AUTENTICAR
 
     async autenticar(
         email: string,
@@ -292,14 +306,12 @@ export class UsuarioService {
         const emailNormalizado =
             email.trim().toLowerCase();
 
-        // Conta exclusivamente demonstrativa.
-
         if (
             emailNormalizado === this.usuarioDemo.email &&
             senha === 'ReadConnect123'
         ) {
 
-            return this.demoSignal();
+            return { ...this.usuarioDemo };
         }
 
         const usuario = this.usuariosSignal().find(
@@ -327,6 +339,9 @@ export class UsuarioService {
 
         return this.dadosPublicos(usuario);
     }
+
+    // ATUALIZAR PERFIL
+
     atualizarPerfil(
         id: number,
         dados: DadosAtualizacaoPerfil
@@ -341,7 +356,6 @@ export class UsuarioService {
             );
         }
 
-
         if (usuario.tipo === 'DEMO') {
 
             throw new Error(
@@ -349,6 +363,7 @@ export class UsuarioService {
             );
         }
 
+        this.validarProprietario(id);
 
         const nome = dados.nome.trim();
         const biografia = dados.biografia.trim();
@@ -392,8 +407,6 @@ export class UsuarioService {
             biografia,
             fotoUrl
         };
-
-        // USUÁRIOS CADASTRADOS
 
         const usuarios = this.usuariosSignal().map(
             item => item.id === id

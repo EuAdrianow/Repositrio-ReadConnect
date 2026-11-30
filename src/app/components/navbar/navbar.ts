@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth';
+import { PermissaoService } from '../../services/permissao';
 
 @Component({
   selector: 'app-navbar',
@@ -12,6 +13,8 @@ import { AuthService } from '../../services/auth';
   styleUrl: './navbar.css'
 })
 export class Navbar {
+
+  readonly permissao = inject(PermissaoService);
 
   readonly authService = inject(AuthService);
 

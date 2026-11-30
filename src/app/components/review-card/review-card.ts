@@ -18,8 +18,8 @@ import { ObraService } from '../../services/obra';
 import { AnaliseService } from '../../services/analise';
 import { InteracaoService } from '../../services/interacao';
 import { AuthService } from '../../services/auth';
-
 import { UsuarioService } from '../../services/usuario';
+import { PermissaoService } from '../../services/permissao';
 
 @Component({
   selector: 'app-review-card',
@@ -37,10 +37,10 @@ export class ReviewCard {
   private obraService = inject(ObraService);
   private analiseService = inject(AnaliseService);
   private interacaoService = inject(InteracaoService);
-
   private authService = inject(AuthService);
-
   private usuarioService = inject(UsuarioService);
+
+  readonly permissao = inject(PermissaoService);
 
   obterNomeUsuario(id: number): string {
 
@@ -72,7 +72,7 @@ export class ReviewCard {
     return this.authService.usuarioId() ?? 0;
   }
 
-  // DADOS RECEBIDOS DO COMPONENTE PAI
+  // DADOS RECEBIDOS
 
   analise = input.required<Analise>();
 
@@ -80,7 +80,7 @@ export class ReviewCard {
 
   resumido = input(false);
 
-  // ESTADOS DO COMPONENTE
+  // ESTADOS
 
   estrelas = [1, 2, 3, 4, 5];
 
@@ -117,6 +117,7 @@ export class ReviewCard {
   );
 
   curtido = computed(() =>
+    this.permissao.podeCurtir() &&
     this.interacaoService.usuarioCurtiu(
       this.analise().id,
       this.usuarioId
@@ -127,9 +128,21 @@ export class ReviewCard {
 
     const texto = this.novoComentario().trim();
 
-    return texto.length > 0 &&
+    return this.permissao.podeComentar() &&
+      texto.length > 0 &&
       texto.length <= 1000;
   });
+
+  podeExcluirAnalise = computed(() =>
+    this.permissao.podeExcluirConteudo(
+      this.analise().usuarioId
+    )
+  );
+
+  podeEditarAnalise = computed(() =>
+    this.permissao.podeInteragir() &&
+    this.analise().usuarioId === this.usuarioId
+  );
 
   // CURTIDAS
 
@@ -138,6 +151,8 @@ export class ReviewCard {
     this.erro.set('');
 
     try {
+
+      this.permissao.exigirInteracao();
 
       this.validarAnalise();
 
@@ -169,11 +184,13 @@ export class ReviewCard {
 
     this.erro.set('');
 
-    if (!this.comentarioValido()) {
-      return;
-    }
-
     try {
+
+      this.permissao.exigirInteracao();
+
+      if (!this.comentarioValido()) {
+        return;
+      }
 
       this.validarAnalise();
 
@@ -199,7 +216,11 @@ export class ReviewCard {
 
   excluirComentario(comentario: Comentario): void {
 
-    if (comentario.usuarioId !== this.usuarioId) {
+    if (
+      !this.permissao.podeExcluirConteudo(
+        comentario.usuarioId
+      )
+    ) {
       return;
     }
 
@@ -226,6 +247,42 @@ export class ReviewCard {
         erro instanceof Error
           ? erro.message
           : 'Não foi possível excluir o comentário.'
+      );
+    }
+  }
+
+  // EXCLUIR ANÁLISE
+
+  excluirAnalise(): void {
+
+    if (!this.podeExcluirAnalise()) {
+      return;
+    }
+
+    const confirmou = window.confirm(
+      'Deseja excluir esta análise? ' +
+      'Todos os comentários e curtidas associados ' +
+      'também serão removidos.'
+    );
+
+    if (!confirmou) {
+      return;
+    }
+
+    this.erro.set('');
+
+    try {
+
+      this.analiseService.excluir(
+        this.analise().id
+      );
+
+    } catch (erro) {
+
+      this.erro.set(
+        erro instanceof Error
+          ? erro.message
+          : 'Não foi possível excluir a análise.'
       );
     }
   }
