@@ -64,6 +64,8 @@
 
   }
 
+  <hr><span class="menu-label">AJUDA</span><nav class="menu" aria-label="Ajuda"><a class="menu-item" routerLink="/suporte" routerLinkActive="active" title="Suporte" aria-label="Suporte"><i class="bi bi-headset"></i><span>Suporte</span></a></nav>
+  @if(permissao.isAdmin()){<hr><span class="menu-label">ADMINISTRAÇÃO</span><nav class="menu" aria-label="Administração"><a class="menu-item" routerLink="/admin" routerLinkActive="active" title="Painel administrativo" aria-label="Painel administrativo"><i class="bi bi-shield-check"></i><span>Administração</span></a></nav>}
   <div class="sidebar-footer">
 
     <i class="bi bi-book-half"></i>

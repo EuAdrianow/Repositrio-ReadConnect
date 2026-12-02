@@ -55,8 +55,8 @@
                     <i class="bi bi-book"></i>
                 </div>
                 <div>
-                    <small>Livros</small>
-                    <h3>{{ totalLivros() }}</h3>
+                    <small>Tipos disponíveis</small>
+                    <h3>{{ totalTipos() }}</h3>
                 </div>
             </div>
         </div>
@@ -67,8 +67,8 @@
                     <i class="bi bi-file-earmark-text"></i>
                 </div>
                 <div>
-                    <small>Artigos</small>
-                    <h3>{{ totalArtigos() }}</h3>
+                    <small>Categorias disponíveis</small>
+                    <h3>{{ totalCategorias() }}</h3>
                 </div>
             </div>
         </div>
@@ -83,7 +83,7 @@
             <div class="search-field">
                 <i class="bi bi-search"></i>
 
-                <input type="text" placeholder="Buscar por título, autor ou categoria..." aria-label="Pesquisar obras"
+                <input type="text" placeholder="Buscar por título, autor, tipo ou categoria..." aria-label="Pesquisar obras"
                     [value]="pesquisa()" (input)="alterarPesquisa($event)">
             </div>
 
@@ -99,6 +99,15 @@
 
         </div>
 
+        <div class="mb-3 mt-3">
+          <label for="filtroCategoria" class="form-label">Categoria</label>
+          <select id="filtroCategoria" class="form-select" [ngModel]="filtroCategoria()" (ngModelChange)="filtroCategoria.set($event)">
+            <option value="">Todas as categorias</option>
+            @for (categoria of categoriasDisponiveis(); track categoria) {
+              <option [value]="categoria">{{ categoria }}</option>
+            }
+          </select>
+        </div>
         <div class="filter-tabs">
 
             <button [class.active]="filtroTipo() === 'TODOS'" (click)="filtrar('TODOS')">
@@ -107,17 +116,12 @@
                 Todas as obras
             </button>
 
-            <button [class.active]="filtroTipo() === 'LIVRO'" (click)="filtrar('LIVRO')">
-
-                <i class="bi bi-book me-1"></i>
-                Livros
-            </button>
-
-            <button [class.active]="filtroTipo() === 'ARTIGO'" (click)="filtrar('ARTIGO')">
-
-                <i class="bi bi-file-earmark-text me-1"></i>
-                Artigos
-            </button>
+            @for (tipo of tiposObra; track tipo.valor) {
+              <button type="button" [class.active]="filtroTipo() === tipo.valor"
+                [attr.aria-pressed]="filtroTipo() === tipo.valor" (click)="filtrar(tipo.valor)">
+                <i [class]="'bi me-1 ' + tipo.icone"></i>{{ tipo.nome }}
+              </button>
+            }
 
         </div>
 
@@ -165,8 +169,7 @@
 
                     <h2>{{ obra.titulo }}</h2>
 
-                    <i class="bi" [class.bi-book-half]="obra.tipo === 'LIVRO'"
-                        [class.bi-file-earmark-text]="obra.tipo === 'ARTIGO'">
+                    <i [class]="'bi ' + iconeTipoObra(obra.tipo)">
                     </i>
 
                     }
@@ -179,7 +182,7 @@
                     <div class="d-flex gap-2 flex-wrap">
 
                         <span class="category-tag">
-                            {{ obra.tipo === 'LIVRO' ? 'Livro' : 'Artigo' }}
+                            {{ nomeTipoObra(obra.tipo) }}
                         </span>
 
                         <span class="category-tag">
@@ -330,8 +333,9 @@
 
                         <select id="tipo" class="form-select" name="tipo" [(ngModel)]="formulario.tipo">
 
-                            <option value="LIVRO">Livro</option>
-                            <option value="ARTIGO">Artigo</option>
+                            @for (tipo of tiposObra; track tipo.valor) {
+                              <option [value]="tipo.valor">{{ tipo.nome }}</option>
+                            }
 
                         </select>
                     </div>
@@ -342,7 +346,12 @@
                         </label>
 
                         <input id="categoria" class="form-control" name="categoria" [(ngModel)]="formulario.categoria"
-                            placeholder="Ex.: Educação" required>
+                            placeholder="Ex.: Educação" list="categoriasSugeridas" required>
+                        <datalist id="categoriasSugeridas">
+                          @for (categoria of categoriasSugeridas; track categoria) {
+                            <option [value]="categoria"></option>
+                          }
+                        </datalist>
                     </div>
 
                 </div>
@@ -364,6 +373,10 @@
 
                     <input id="capaUrl" type="url" class="form-control" name="capaUrl" [(ngModel)]="formulario.capaUrl"
                         placeholder="https://...">
+                    <small class="text-muted d-block mt-2">A capa preencherá o card sem deformar a imagem. As bordas poderão ser recortadas.</small>
+                    @if (formulario.capaUrl.trim()) {
+                      <div class="cover-preview mt-3"><img [src]="formulario.capaUrl" alt="Prévia da capa" referrerpolicy="no-referrer"></div>
+                    }
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">

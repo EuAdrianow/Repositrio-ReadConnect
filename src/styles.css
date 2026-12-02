@@ -426,3 +426,17 @@ body {
     font-size: 29px;
   }
 }
+
+/* ReadConnect - novas páginas */
+.rc-page{padding:32px;color:#253c33;max-width:1250px;margin:auto}.rc-page h1,.rc-page h2{font-weight:700;color:#244b3b}.rc-page h1{font-size:2rem}.rc-kicker{font-size:.75rem;letter-spacing:.14em;color:#315943}.rc-panel{background:white;border:1px solid #e2e7df;border-radius:14px;padding:20px;margin-bottom:16px;overflow-wrap:anywhere}.rc-primary{background:#315943;color:white;border:1px solid #315943}.rc-primary:hover,.rc-primary:focus{background:#244b3b;color:white}.rc-primary:disabled{background:#71877a;color:white}.rc-muted{color:#748277}.rc-avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#e6efe7;display:inline-flex;align-items:center;justify-content:center;color:#315943;font-weight:700;flex-shrink:0}.rc-profile-link{color:inherit;text-decoration:none}.rc-profile-link:hover{text-decoration:underline;color:#315943}.rc-pre{white-space:pre-wrap;overflow-wrap:anywhere}.rc-status{font-size:.85rem;color:#315943;background:#e6efe7;border-radius:20px;padding:4px 10px;display:inline-block}.rc-page .form-label{font-weight:600}.rc-page .form-control,.rc-page .form-select{border-color:#dce5dc}.rc-page .form-control:focus,.rc-page .form-select:focus{border-color:#71917b;box-shadow:0 0 0 .2rem #e6efe7}.rc-page .btn-outline-success{color:#315943;border-color:#315943}.rc-page .btn-outline-success:hover{background:#315943;color:white}@media(max-width:576px){.rc-page{padding:16px}.rc-panel{padding:14px}}
+
+/* Histórico de respostas e FAQ */
+.rc-response{background:#f7f8f4;border-left:3px solid #b5c8b7;border-radius:0 8px 8px 0;padding:12px 14px;margin:12px 0;color:#253c33}
+.rc-response-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:6px}
+.rc-response-meta time{font-size:.78rem;color:#748277;white-space:nowrap;font-weight:400}
+.rc-faq details{border:1px solid #dce5dc;border-radius:10px;margin-top:10px;overflow:hidden;background:#fff}
+.rc-faq summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;font-weight:600;color:#315943;list-style:none}
+.rc-faq summary::-webkit-details-marker{display:none}.rc-faq summary span{flex:1}.rc-faq summary:hover,.rc-faq details[open] summary{background:#e6efe7}
+.rc-faq summary:focus-visible{outline:2px solid #315943;outline-offset:-3px}.rc-faq-chevron{transition:transform .18s ease}.rc-faq details[open] .rc-faq-chevron{transform:rotate(180deg)}
+.rc-faq-answer{padding:14px 16px 14px 44px;color:#52675a;line-height:1.6;border-top:1px solid #e2e7df}.rc-faq-answer a{color:#315943;font-weight:600}
+@media(prefers-reduced-motion:reduce){.rc-faq-chevron{transition:none}}

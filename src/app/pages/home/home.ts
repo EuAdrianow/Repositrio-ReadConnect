@@ -1,3 +1,4 @@
+import { nomeTipoObra, iconeTipoObra } from '../../models/obra';
 
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -21,6 +22,9 @@ import { PermissaoService } from '../../services/permissao';
 })
 export class Home {
 
+  readonly nomeTipoObra = nomeTipoObra;
+  readonly iconeTipoObra = iconeTipoObra;
+
   readonly permissao = inject(PermissaoService);
 
   private obraService = inject(ObraService);
@@ -40,7 +44,7 @@ export class Home {
   });
 
   totalLeitores = computed(() =>
-    this.usuarioService.listar().length
+    this.usuarioService.listar().filter(usuario => usuario.tipo !== 'DEMO').length
   );
 
   analisesRecentes = computed(() =>
@@ -64,17 +68,9 @@ export class Home {
     this.obras().length
   );
 
-  totalLivros = computed(() =>
-    this.obras().filter(
-      obra => obra.tipo === 'LIVRO'
-    ).length
-  );
+  totalTipos = computed(() => new Set(this.obras().map(obra => obra.tipo)).size);
 
-  totalArtigos = computed(() =>
-    this.obras().filter(
-      obra => obra.tipo === 'ARTIGO'
-    ).length
-  );
+  totalAnalises = computed(() => this.analiseService.analises().length);
 
   obrasDestaque = computed(() =>
     [...this.obras()]

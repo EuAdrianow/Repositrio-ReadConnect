@@ -13,6 +13,7 @@ import {
 } from '@angular/router';
 
 import { AuthService } from '../../services/auth';
+import { EMAIL_DEMONSTRACAO } from '../../models/usuario';
 
 @Component({
   selector: 'app-login',
@@ -88,7 +89,7 @@ export class Login {
 
   preencherDemonstracao(): void {
 
-    this.email.set('aluno@readconnect.com');
+    this.email.set(EMAIL_DEMONSTRACAO);
     this.senha.set('ReadConnect123');
     this.erro.set('');
   }

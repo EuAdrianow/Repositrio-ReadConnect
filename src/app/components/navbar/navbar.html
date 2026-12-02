@@ -39,6 +39,9 @@
   <!-- ÁREA DO USUÁRIO -->
 
   <div class="user-area">
+    @if(permissao.podeInteragir()){
+      <a class="notification-link" routerLink="/notificacoes" aria-label="Notificações" title="Notificações"><i class="bi bi-bell"></i>@if(notificacoes.naoLidas()){<span>{{notificacoes.naoLidas()>99?'99+':notificacoes.naoLidas()}}</span>}</a>
+    }
 
     <div class="dropdown">
 
@@ -72,7 +75,7 @@
 
           <strong>
 
-            {{ usuario()?.nome }}
+            {{ permissao.isDemo() ? 'Visitante' : '@' + usuario()?.nickname }}
 
           </strong>
 
@@ -81,6 +84,11 @@
             @if (permissao.isDemo()) {
 
               Modo visitante
+
+            } @else if (permissao.isSuperAdmin()) {
+
+              <i class="bi bi-shield-lock-fill text-warning me-1" aria-hidden="true"></i>
+              Administrador Raiz
 
             } @else if (permissao.isAdmin()) {
 
@@ -104,7 +112,7 @@
 
         <li class="account-menu-header">
 
-          <strong>{{ usuario()?.nome }}</strong>
+          <strong>{{ permissao.isDemo() ? 'Visitante' : '@' + usuario()?.nickname }}</strong>
 
           @if (permissao.isDemo()) {
 
@@ -112,7 +120,7 @@
 
           } @else {
 
-            <small>{{ usuario()?.email }}</small>
+            <small>{{ usuario()?.nome }}</small><small>{{ usuario()?.email }}</small>
 
           }
 
@@ -168,6 +176,7 @@
 
           </li>
 
+          <li><a class="dropdown-item" routerLink="/privacidade"><i class="bi bi-shield-lock me-2"></i>Privacidade</a></li>
           <li>
 
             <a

@@ -1,6 +1,7 @@
 
 import { Injectable, inject, signal } from '@angular/core';
-import { Obra } from '../models/obra';
+import { Obra, tipoObraValido } from '../models/obra';
+import { CATALOGO_INICIAL } from '../models/catalogo-inicial';
 import { PermissaoService } from './permissao';
 
 @Injectable({
@@ -129,6 +130,18 @@ export class ObraService {
     return this.obras().find(obra => obra.id === id);
   }
 
+  importarCatalogo():number {
+    this.permissao.exigirAdministrador();
+    const normalizar=(t:string)=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('pt-BR');
+    const atuais=this.obras();
+    const existentes=new Set(atuais.map(o=>`${normalizar(o.titulo)}|${o.tipo}`));
+    let id=Math.max(0,...atuais.map(o=>o.id));
+    const novas:Obra[]=[];
+    for(const dados of CATALOGO_INICIAL){const chave=`${normalizar(dados.titulo)}|${dados.tipo}`;if(existentes.has(chave))continue;existentes.add(chave);novas.push({...dados,id:++id,avaliacao:0,quantidadeAnalises:0,dataCadastro:new Date().toISOString()});}
+    if(novas.length)this.salvarObras([...atuais,...novas]);
+    return novas.length;
+  }
+
   // CREATE - Cadastrar uma nova obra
   cadastrar(
     dados: Omit<Obra, 'id' | 'avaliacao' |
@@ -136,6 +149,10 @@ export class ObraService {
   ): Obra {
 
     this.permissao.exigirAdministrador();
+
+    if (!tipoObraValido(dados.tipo)) {
+      throw new Error('Tipo de obra inválido.');
+    }
 
     const novoId = Math.max(
       0,
@@ -180,6 +197,10 @@ export class ObraService {
       throw new Error(
         'Obra não encontrada.'
       );
+    }
+
+    if (dados.tipo !== undefined && !tipoObraValido(dados.tipo)) {
+      throw new Error('Tipo de obra inválido.');
     }
 
     const obrasAtualizadas = this.obras().map(item =>

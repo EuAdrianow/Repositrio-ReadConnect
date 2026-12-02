@@ -7,7 +7,7 @@
 
     <div class="review-user">
 
-      <div class="avatar">
+      <a class="avatar profile-avatar-link" [routerLink]="['/perfil',analise().usuarioId]" [attr.aria-label]="'Abrir perfil de ' + obterNomeUsuario(analise().usuarioId)">
 
         @if (obterFotoUsuario(analise().usuarioId); as foto) {
 
@@ -19,13 +19,11 @@
 
         }
 
-      </div>
+      </a>
 
       <div class="user-info">
 
-        <strong>
-          {{ obterNomeUsuario(analise().usuarioId) }}
-        </strong>
+        <strong><a class="rc-profile-link" [routerLink]="['/perfil',analise().usuarioId]">{{ obterNomeUsuario(analise().usuarioId) }}</a></strong>
 
         <small>
 
@@ -164,6 +162,8 @@
     {{ analise().conteudo }}
 
   </p>
+
+  @if (analise().imagens?.length) { <app-image-gallery [ids]="analise().imagens ?? []"/> }
 
   @if (resumido()) {
 
@@ -305,7 +305,7 @@
 
           <div class="comment-item">
 
-            <div class="comment-avatar">
+            <a class="comment-avatar profile-avatar-link" [routerLink]="['/perfil',comentario.usuarioId]" [attr.aria-label]="'Abrir perfil de ' + obterNomeUsuario(comentario.usuarioId)">
 
               @if (obterFotoUsuario(comentario.usuarioId); as foto) {
 
@@ -317,7 +317,7 @@
 
               }
 
-            </div>
+            </a>
 
             <div class="comment-content">
 
@@ -325,7 +325,7 @@
 
                 <strong>
 
-                  {{ obterNomeUsuario(comentario.usuarioId) }}
+                  <a class="rc-profile-link" [routerLink]="['/perfil',comentario.usuarioId]">{{ obterNomeUsuario(comentario.usuarioId) }}</a>
 
                   @if (
                     permissao.podeInteragir() &&

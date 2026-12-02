@@ -9,4 +9,5 @@ export interface Analise {
   quantidadeComentarios: number;
   dataPublicacao: string;
   dataAtualizacao?: string;
+  imagens?: string[];
 }

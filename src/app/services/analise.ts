@@ -10,6 +10,7 @@ import { Analise } from '../models/analise';
 import { ObraService } from './obra';
 import { InteracaoService } from './interacao';
 import { PermissaoService } from './permissao';
+import { ImagemAnaliseService } from './imagem-analise';
 
 type DadosAnalise = Pick<
   Analise,
@@ -17,7 +18,7 @@ type DadosAnalise = Pick<
   'obraId' |
   'titulo' |
   'conteudo' |
-  'nota'
+  'nota' | 'imagens'
 >;
 
 @Injectable({
@@ -26,6 +27,7 @@ type DadosAnalise = Pick<
 export class AnaliseService {
 
   private obraService = inject(ObraService);
+  private imagens = inject(ImagemAnaliseService);
 
   private interacaoService =
     inject(InteracaoService);
@@ -107,6 +109,9 @@ export class AnaliseService {
       );
     }
 
+    if (dados.imagens && (dados.imagens.length > 3 || new Set(dados.imagens).size !== dados.imagens.length || dados.imagens.some(id => !/^[0-9a-f-]{36}$/i.test(id)))) {
+      throw new Error('Anexe até três imagens válidas.');
+    }
     const titulo = dados.titulo.trim();
 
     const conteudo = dados.conteudo.trim();
@@ -192,6 +197,7 @@ export class AnaliseService {
       titulo: dados.titulo.trim(),
       conteudo: dados.conteudo.trim(),
       nota: dados.nota,
+      imagens: dados.imagens ?? [],
       quantidadeCurtidas: 0,
       quantidadeComentarios: 0,
       dataPublicacao: new Date().toISOString()
@@ -213,7 +219,7 @@ export class AnaliseService {
       Analise,
       'titulo' |
       'conteudo' |
-      'nota'
+      'nota' | 'imagens'
     >>
   ): void {
 
@@ -235,6 +241,7 @@ export class AnaliseService {
       titulo: dados.titulo ?? analise.titulo,
       conteudo: dados.conteudo ?? analise.conteudo,
       nota: dados.nota ?? analise.nota,
+      imagens: dados.imagens ?? analise.imagens ?? [],
       dataAtualizacao: new Date().toISOString()
     };
 
@@ -253,6 +260,19 @@ export class AnaliseService {
           : item
       )
     );
+    this.limparImagens((analise.imagens ?? []).filter(id => !atualizada.imagens?.includes(id)));
+  }
+
+  async excluirDoProprietario(id: number): Promise<void> {
+    this.permissao.exigirProprietario(id);
+    const proprias = this.analisesSignal().filter(a=>a.usuarioId===id);
+    const restantes = this.analisesSignal().filter(a=>a.usuarioId!==id);
+    const anexos = new Set(proprias.flatMap(a=>a.imagens??[]));
+    for (const imagem of anexos) if (!restantes.some(a=>a.imagens?.includes(imagem))) await this.imagens.excluir(imagem);
+    this.permissao.exigirProprietario(id);
+    this.interacaoService.excluirPorAnalises(proprias.map(a=>a.id));
+    this.salvarAnalises(restantes);
+    this.interacaoService.excluirDoProprietario(id);
   }
 
   // DELETE
@@ -279,6 +299,7 @@ export class AnaliseService {
         analise => analise.id !== id
       )
     );
+    this.limparImagens(analise.imagens ?? []);
   }
 
   // EXCLUIR ANÁLISES DE UMA OBRA
@@ -287,6 +308,7 @@ export class AnaliseService {
 
     this.permissao.exigirAdministrador();
 
+    const anexos = this.listarPorObra(obraId).flatMap(a => a.imagens ?? []);
     const ids = this.listarPorObra(obraId).map(
       analise => analise.id
     );
@@ -298,6 +320,15 @@ export class AnaliseService {
         analise => analise.obraId !== obraId
       )
     );
+    this.limparImagens(anexos);
+  }
+
+  private limparImagens(ids: string[]): void {
+    for (const id of ids) {
+      if (!this.analisesSignal().some(a => a.imagens?.includes(id))) {
+        void this.imagens.excluir(id).catch(e => console.warn('Não foi possível limpar imagem local', e));
+      }
+    }
   }
 
   // SINCRONIZAR AVALIAÇÕES DAS OBRAS

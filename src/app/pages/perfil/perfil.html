@@ -13,6 +13,7 @@
             </p>
         </div>
 
+        <a class="btn btn-outline-success" routerLink="/privacidade"><i class="bi bi-shield-lock me-2"></i>Privacidade</a>
     </header>
 
     @if (usuario(); as user) {
@@ -80,13 +81,11 @@
 
                     <i class="bi bi-person-check me-1"></i>
 
-                    {{ user.tipo === 'ADMIN'
-                    ? 'Administrador'
-                    : 'Membro da comunidade' }}
+                    {{ user.tipo === 'LEITOR' ? 'Membro da comunidade' : nomeTipoUsuario(user.tipo) }}
 
                 </span>
 
-                <h2>{{ user.nome }}</h2>
+                <h2>{{ '@' + user.nickname }}</h2><p class="text-muted">{{ user.nome }}</p>
 
                 <p>
 
@@ -485,9 +484,7 @@
 
                 <span class="account-value">
 
-                    {{ user.tipo === 'ADMIN'
-                    ? 'Administrador'
-                    : 'Leitor' }}
+                    {{ nomeTipoUsuario(user.tipo) }}
 
                 </span>
 
@@ -521,6 +518,18 @@
 
     </section>
 
+    <section class="account-section border border-danger-subtle rounded p-3 mt-4">
+      <h3 class="h5 text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Zona de perigo</h3>
+      @if(user.tipo==='SUPER_ADMIN'||user.tipo==='DEMO'){<p class="text-muted mb-0">Esta conta é protegida contra exclusão.</p>}@else{
+      <p>Exclua sua conta, perfil e publicações. O e-mail e o nickname ficarão disponíveis para novo cadastro. O histórico administrativo e mensagens já enviadas poderão permanecer sem identificação do perfil. Textos que você escreveu podem conter informações pessoais.</p>
+      @if(!exclusaoAberta()){<button type="button" class="btn btn-outline-danger" (click)="exclusaoAberta.set(true)">Excluir minha conta</button>}@else{
+      <form (ngSubmit)="excluirConta()" class="d-grid gap-2">
+        <label for="senhaExclusao">Confirme sua senha</label><input id="senhaExclusao" name="senhaExclusao" type="password" autocomplete="current-password" class="form-control" [ngModel]="senhaExclusao()" (ngModelChange)="senhaExclusao.set($event)" [disabled]="excluindo()">
+        <label for="confirmarExclusao">Digite EXCLUIR para confirmar</label><input id="confirmarExclusao" name="confirmarExclusao" autocomplete="off" class="form-control" [ngModel]="confirmarExclusao()" (ngModelChange)="confirmarExclusao.set($event)" [disabled]="excluindo()">
+        @if(erroExclusao()){<p class="text-danger" role="alert">{{erroExclusao()}}</p>}
+        <div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-outline-secondary" [disabled]="excluindo()" (click)="cancelarExclusao()">Cancelar</button><button class="btn btn-danger" type="submit" [disabled]="excluindo()||confirmarExclusao()!=='EXCLUIR'||!senhaExclusao()">{{excluindo()?'Excluindo...':'Excluir definitivamente'}}</button></div>
+      </form>}}
+    </section>
     <!-- RODAPÉ -->
 
     <footer class="profile-footer">
@@ -677,6 +686,7 @@
 
                 </div>
 
+                <div class="form-field"><label for="nicknamePerfil">Nickname</label><input id="nicknamePerfil" name="nicknamePerfil" class="form-control" [ngModel]="nickname()" (ngModelChange)="nickname.set($event)" minlength="3" maxlength="30" required><small>Seu identificador único na comunidade.</small></div>
                 <!-- BIOGRAFIA -->
 
                 <div class="form-field">

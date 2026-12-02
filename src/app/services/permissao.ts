@@ -26,8 +26,13 @@ export class PermissaoService {
     this.tipoUsuario() === 'LEITOR'
   );
 
+  readonly isSuperAdmin = computed(() =>
+    this.tipoUsuario() === 'SUPER_ADMIN'
+  );
+
+  // Inclui o proprietário em todas as permissões administrativas existentes.
   readonly isAdmin = computed(() =>
-    this.tipoUsuario() === 'ADMIN'
+    this.tipoUsuario() === 'ADMIN' || this.isSuperAdmin()
   );
 
   readonly podeLer = computed(() =>
@@ -64,8 +69,9 @@ export class PermissaoService {
   readonly podeGerenciarSugestoes =
     this.isAdmin;
 
-  readonly podeGerenciarUsuarios =
-    this.isAdmin;
+  readonly podeGerenciarUsuarios = this.isAdmin;
+
+  readonly podeAlterarPermissoes = this.isSuperAdmin;
 
   readonly podeModerar =
     this.isAdmin;

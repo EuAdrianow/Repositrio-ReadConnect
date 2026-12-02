@@ -20,6 +20,7 @@ import { InteracaoService } from '../../services/interacao';
 import { AuthService } from '../../services/auth';
 import { UsuarioService } from '../../services/usuario';
 import { PermissaoService } from '../../services/permissao';
+import { ImageGallery } from '../image-gallery/image-gallery';
 
 @Component({
   selector: 'app-review-card',
@@ -27,7 +28,8 @@ import { PermissaoService } from '../../services/permissao';
   imports: [
     DatePipe,
     FormsModule,
-    RouterLink
+    RouterLink,
+    ImageGallery
   ],
   templateUrl: './review-card.html',
   styleUrl: './review-card.css'
@@ -44,9 +46,8 @@ export class ReviewCard {
 
   obterNomeUsuario(id: number): string {
 
-    return this.usuarioService
-      .buscarPorId(id)?.nome
-      ?? 'Usuário indisponível';
+    const usuario = this.usuarioService.buscarPorId(id);
+    return usuario ? '@' + usuario.nickname : 'Usuário indisponível';
   }
 
   obterFotoUsuario(id: number): string {
@@ -58,7 +59,7 @@ export class ReviewCard {
 
   obterIniciais(id: number): string {
 
-    return this.obterNomeUsuario(id)
+    return (this.usuarioService.buscarPorId(id)?.nome ?? 'Usuário indisponível')
       .trim()
       .split(/\s+/)
       .slice(0, 2)

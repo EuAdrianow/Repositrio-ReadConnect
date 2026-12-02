@@ -3,32 +3,24 @@ import { Routes } from '@angular/router';
 
 import { MainLayout } from './layouts/main-layout/main-layout';
 
-import { Home } from './pages/home/home';
-import { Biblioteca } from './pages/biblioteca/biblioteca';
-import { DetalhesObra } from './pages/detalhes-obra/detalhes-obra';
-import { NovaAnalise } from './pages/nova-analise/nova-analise';
-import { MinhasAnalises } from './pages/minhas-analises/minhas-analises';
-import { Perfil } from './pages/perfil/perfil';
-import { Login } from './pages/login/login';
-import { Cadastro } from './pages/cadastro/cadastro';
-import { NotFound } from './pages/not-found/not-found';
 import {
     authGuard,
     guestGuard
 } from './guards/auth-guard';
 import { interacaoGuard } from './guards/interacao-guard';
+import { adminGuard } from './guards/admin-guard';
 
 export const routes: Routes = [
 
     {
         path: 'login',
-        component: Login,
+        loadComponent: () => import('./pages/login/login').then(m => m.Login),
         canActivate: [guestGuard]
     },
 
     {
         path: 'cadastro',
-        component: Cadastro,
+        loadComponent: () => import('./pages/cadastro/cadastro').then(m => m.Cadastro),
         canActivate: [guestGuard]
     },
 
@@ -39,40 +31,47 @@ export const routes: Routes = [
         canActivateChild: [authGuard],
 
         children: [
+            { path: 'notificacoes', canActivate: [interacaoGuard], loadComponent: () => import('./pages/notificacoes/notificacoes').then(m => m.Notificacoes) },
+            { path: 'privacidade', canActivate: [interacaoGuard], loadComponent: () => import('./pages/privacidade/privacidade').then(m => m.Privacidade) },
+            { path: 'perfil/:id', loadComponent: () => import('./pages/perfil-publico/perfil-publico').then(m => m.PerfilPublico) },
+            { path: 'comunidade', loadComponent: () => import('./pages/comunidade/comunidade').then(m => m.Comunidade) },
+            { path: 'sugestoes', loadComponent: () => import('./pages/sugestoes/sugestoes').then(m => m.Sugestoes) },
+            { path: 'suporte', loadComponent: () => import('./pages/suporte/suporte').then(m => m.Suporte) },
+            { path: 'admin', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/admin').then(m => m.Admin) },
 
             {
                 path: '',
-                component: Home
+                loadComponent: () => import('./pages/home/home').then(m => m.Home)
             },
 
             {
                 path: 'biblioteca',
-                component: Biblioteca
+                loadComponent: () => import('./pages/biblioteca/biblioteca').then(m => m.Biblioteca)
             },
 
             {
                 path: 'obra/:id',
-                component: DetalhesObra
+                loadComponent: () => import('./pages/detalhes-obra/detalhes-obra').then(m => m.DetalhesObra)
             },
 
             {
                 path: 'nova-analise',
-                component: NovaAnalise,
+                loadComponent: () => import('./pages/nova-analise/nova-analise').then(m => m.NovaAnalise),
                 canActivate: [interacaoGuard]
             },
             {
                 path: 'editar-analise/:id',
-                component: NovaAnalise,
+                loadComponent: () => import('./pages/nova-analise/nova-analise').then(m => m.NovaAnalise),
                 canActivate: [interacaoGuard]
             },
             {
                 path: 'minhas-analises',
-                component: MinhasAnalises,
+                loadComponent: () => import('./pages/minhas-analises/minhas-analises').then(m => m.MinhasAnalises),
                 canActivate: [interacaoGuard]
             },
             {
                 path: 'perfil',
-                component: Perfil,
+                loadComponent: () => import('./pages/perfil/perfil').then(m => m.Perfil),
                 canActivate: [interacaoGuard]
             },
 
@@ -81,7 +80,7 @@ export const routes: Routes = [
 
     {
         path: '404',
-        component: NotFound
+        loadComponent: () => import('./pages/not-found/not-found').then(m => m.NotFound)
     },
 
     {

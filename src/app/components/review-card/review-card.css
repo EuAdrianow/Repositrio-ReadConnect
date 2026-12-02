@@ -546,3 +546,5 @@
     font-size: 22px;
   }
 }
+.profile-avatar-link{text-decoration:none;color:#315943;cursor:pointer;transition:box-shadow .15s ease}
+.profile-avatar-link:hover,.profile-avatar-link:focus-visible{box-shadow:0 0 0 3px #a6b59a;outline:none;color:#315943}

@@ -1,0 +1,7 @@
+@if(urls().length){<div class="rc-gallery">@for(item of urls();track item.id){<button type="button"
+        (click)="ampliada.set(item.url)" aria-label="Ampliar imagem da análise"><img [src]="item.url"
+            alt="Imagem anexada à análise" loading="lazy"></button>}</div>}@if(erro()){<small class="rc-muted">Uma ou
+    mais imagens estão indisponíveis neste navegador.</small>}@if(ampliada()){<div class="rc-image-overlay"
+    (click)="ampliada.set('')" (keydown.escape)="ampliada.set('')"><button type="button" class="btn btn-light"
+        (click)="ampliada.set('')" aria-label="Fechar imagem">Fechar ×</button><img [src]="ampliada()"
+        alt="Imagem ampliada"></div>}

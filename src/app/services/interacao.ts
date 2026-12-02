@@ -288,6 +288,12 @@ export class InteracaoService {
     return true;
   }
 
+  excluirDoProprietario(id: number): void {
+    this.permissao.exigirProprietario(id);
+    const d = this.dadosSignal();
+    this.salvar({comentarios:d.comentarios.filter(c=>c.usuarioId!==id),curtidas:d.curtidas.filter(c=>c.usuarioId!==id)});
+  }
+
   // REMOVER INTERAÇÕES DE ANÁLISES EXCLUÍDAS
 
   excluirPorAnalises(analiseIds: number[]): void {

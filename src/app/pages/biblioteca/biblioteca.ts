@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AnaliseService } from '../../services/analise';
 
-import { Obra } from '../../models/obra';
+import { Obra, TipoObra, TIPOS_OBRA, CATEGORIAS_OBRA, nomeTipoObra, iconeTipoObra } from '../../models/obra';
 import { ObraService } from '../../services/obra';
 
 import { ActivatedRoute } from '@angular/router';
@@ -18,6 +18,9 @@ import { PermissaoService } from '../../services/permissao';
   styleUrl: './biblioteca.css'
 })
 export class Biblioteca {
+
+  readonly nomeTipoObra = nomeTipoObra;
+  readonly iconeTipoObra = iconeTipoObra;
 
   readonly permissao = inject(PermissaoService);
   private obraService = inject(ObraService);
@@ -40,7 +43,11 @@ export class Biblioteca {
   obras = this.obraService.obras;
 
   pesquisa = signal('');
-  filtroTipo = signal('TODOS');
+  readonly tiposObra = TIPOS_OBRA;
+  readonly categoriasSugeridas = CATEGORIAS_OBRA;
+  filtroTipo = signal<TipoObra | 'TODOS'>('TODOS');
+  filtroCategoria = signal('');
+  categoriasDisponiveis = computed(() => [...new Set(this.obras().map(obra => obra.categoria))].sort((a,b) => a.localeCompare(b, 'pt-BR')));
   ordenacao = signal('POPULAR');
 
   formularioAberto = false;
@@ -84,12 +91,14 @@ export class Biblioteca {
       const correspondePesquisa =
         this.normalizar(obra.titulo).includes(pesquisa) ||
         this.normalizar(obra.autor).includes(pesquisa) ||
-        this.normalizar(obra.categoria).includes(pesquisa);
+        this.normalizar(obra.categoria).includes(pesquisa) ||
+        this.normalizar(this.nomeTipoObra(obra.tipo)).includes(pesquisa);
 
       const correspondeTipo =
         tipo === 'TODOS' || obra.tipo === tipo;
 
-      return correspondePesquisa && correspondeTipo;
+      return correspondePesquisa && correspondeTipo &&
+        (!this.filtroCategoria() || obra.categoria === this.filtroCategoria());
     });
 
     switch (ordem) {
@@ -119,17 +128,9 @@ export class Biblioteca {
     }
   });
 
-  totalLivros = computed(() =>
-    this.obras().filter(
-      obra => obra.tipo === 'LIVRO'
-    ).length
-  );
+  totalTipos = computed(() => new Set(this.obras().map(obra => obra.tipo)).size);
 
-  totalArtigos = computed(() =>
-    this.obras().filter(
-      obra => obra.tipo === 'ARTIGO'
-    ).length
-  );
+  totalCategorias = computed(() => new Set(this.obras().map(obra => obra.categoria.trim().toLocaleLowerCase('pt-BR'))).size);
 
   alterarPesquisa(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -141,13 +142,14 @@ export class Biblioteca {
     this.ordenacao.set(select.value);
   }
 
-  filtrar(tipo: string): void {
+  filtrar(tipo: TipoObra | 'TODOS'): void {
     this.filtroTipo.set(tipo);
   }
 
   limparFiltros(): void {
     this.pesquisa.set('');
     this.filtroTipo.set('TODOS');
+    this.filtroCategoria.set('');
     this.ordenacao.set('POPULAR');
   }
 

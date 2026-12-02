@@ -2,6 +2,7 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { NotificacaoService } from '../../services/notificacao';
 import { AuthService } from '../../services/auth';
 import { PermissaoService } from '../../services/permissao';
 
@@ -14,6 +15,7 @@ import { PermissaoService } from '../../services/permissao';
 })
 export class Navbar {
 
+  readonly notificacoes = inject(NotificacaoService);
   readonly permissao = inject(PermissaoService);
 
   readonly authService = inject(AuthService);

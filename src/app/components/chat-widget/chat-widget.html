@@ -1,0 +1,31 @@
+@if(permissao.podeInteragir()){<aside class="chat-widget" aria-label="Chat privado">@if(chat.aberto()){
+    <header class="chat-header chat-open-header">@if(pessoa();as u){<button type="button" class="chat-icon"
+            aria-label="Voltar às conversas" (click)="chat.selecionado.set(null)"><i
+                class="bi bi-arrow-left"></i></button>}<button type="button" class="chat-toggle"
+            aria-label="Minimizar chat" [attr.aria-expanded]="true" (click)="chat.aberto.set(false)"><span
+                class="chat-title">@if(pessoa();as u){ {{u.nickname?'@'+u.nickname:u.nome}} }@else{<i
+                    class="bi bi-chat-dots me-2"></i>Conversas}</span><i class="bi bi-dash-lg"
+                aria-hidden="true"></i></button></header>
+    @if(erro){<p class="text-danger small p-2 mb-0" role="alert">{{erro}}</p>}
+    @if(pessoa();as u){<div class="chat-history">@for(m of mensagens();track m.id){<div class="chat-bubble"
+            [class.mine]="m.origem===auth.usuarioId()"><span>{{m.texto}}</span><small>{{m.data | date:'dd/MM
+                HH:mm'}}</small></div>}@empty{<p class="rc-muted small">Inicie a conversa com uma mensagem.</p>}</div>
+    @if(!service.podeEnviarMensagem(u.id)){<p class="small p-3 mb-0">Este leitor não está aceitando mensagens no
+        momento.</p>}@else{<form class="chat-form" autocomplete="off" (ngSubmit)="enviar()"><input aria-label="Mensagem"
+            class="form-control" autocomplete="off" [ngModelOptions]="{standalone:true}" [(ngModel)]="texto"
+            maxlength="1000" placeholder="Digite uma mensagem..."><button class="btn rc-primary" type="submit"
+            [disabled]="!texto.trim()" aria-label="Enviar"><i class="bi bi-send"></i></button></form>}}@else{<div
+        class="p-2"><input class="form-control" aria-label="Pesquisar leitores" placeholder="Nome ou nickname..."
+            [ngModel]="busca()" (ngModelChange)="busca.set($event)"></div>
+    <div class="chat-history">@for(u of pessoas();track u.id){<button class="chat-person" (click)="abrir(u.id)"><span
+                class="rc-avatar">@if(u.fotoUrl){<img [src]="u.fotoUrl" alt="" class="rc-avatar">}@else {
+                {{u.nome.slice(0,2).toUpperCase()}} }</span><span>{{u.nickname?'@'+u.nickname:u.nome}}
+                @if(u.nickname){<small class="d-block rc-muted">{{u.nome}}</small>} @if(naoLidas(u.id)){<span
+                    class="rc-status">{{naoLidas(u.id)}}</span>}</span></button>}@empty{<p class="rc-muted small">{{
+            busca().trim() ? 'Nenhum contato encontrado.' : 'Siga leitores ou inicie uma conversa pelo perfil de
+            alguém.' }}</p>}</div>}
+    <footer class="chat-footer">Protótipo local · sem conexão entre dispositivos</footer>
+    }@else{<button class="chat-header chat-launch" type="button" aria-label="Expandir chat" [attr.aria-expanded]="false"
+        (click)="chat.aberto.set(true)"><i class="bi bi-chat-dots"></i> Conversas @if(service.naoLidas()){<span
+            class="badge text-bg-light">{{service.naoLidas()}}</span>}<i class="bi bi-chevron-up ms-auto"></i></button>}
+</aside>}

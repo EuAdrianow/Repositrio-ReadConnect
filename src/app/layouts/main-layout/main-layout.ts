@@ -4,6 +4,7 @@ import { RouterOutlet } from '@angular/router';
 
 import { Navbar } from '../../components/navbar/navbar';
 import { Sidebar } from '../../components/sidebar/sidebar';
+import { ChatWidget } from '../../components/chat-widget/chat-widget';
 
 @Component({
   selector: 'app-main-layout',
@@ -11,7 +12,8 @@ import { Sidebar } from '../../components/sidebar/sidebar';
   imports: [
     RouterOutlet,
     Navbar,
-    Sidebar
+    Sidebar,
+    ChatWidget
   ],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.css'

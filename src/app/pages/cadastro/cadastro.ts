@@ -31,6 +31,7 @@ export class Cadastro {
   private router = inject(Router);
 
   nome = signal('');
+  nickname = signal('');
   email = signal('');
   senha = signal('');
   confirmarSenha = signal('');
@@ -52,6 +53,7 @@ export class Cadastro {
   );
 
   formularioValido = computed(() =>
+    /^[a-zA-Z0-9._]{3,30}$/.test(this.nickname().trim()) &&
     this.nome().trim().length >= 3 &&
     this.nome().trim().length <= 100 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -76,6 +78,7 @@ export class Cadastro {
 
       await this.authService.cadastrar({
         nome: this.nome(),
+          nickname: this.nickname(),
         email: this.email(),
         senha: this.senha()
       });

@@ -349,3 +349,5 @@
     display: none;
   }
 }
+
+.notification-link{position:relative;color:#315943;font-size:21px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px}.notification-link:hover{background:#e6efe7;color:#244b3b}.notification-link span{position:absolute;top:-4px;right:-4px;background:#315943;color:white;font-size:10px;font-weight:700;padding:2px 5px;border-radius:12px;border:1px solid white}@media(max-width:576px){.user-area{gap:7px}.notification-link{width:28px}}

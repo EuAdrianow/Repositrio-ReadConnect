@@ -21,11 +21,13 @@ import {
 import { ObraService } from '../../services/obra';
 import { AnaliseService } from '../../services/analise';
 import { AuthService } from '../../services/auth';
+import { ImagemAnaliseService } from '../../services/imagem-analise';
+import { ImageGallery } from '../../components/image-gallery/image-gallery';
 
 @Component({
   selector: 'app-nova-analise',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, ImageGallery],
   templateUrl: './nova-analise.html',
   styleUrl: './nova-analise.css'
 })
@@ -37,6 +39,27 @@ export class NovaAnalise {
   private router = inject(Router);
 
   private authService = inject(AuthService);
+  private armazenamento = inject(ImagemAnaliseService);
+  readonly imagens = signal<string[]>([]);
+  readonly novosAnexos = signal<{nome:string;blob:Blob}[]>([]);
+  readonly carregandoAnexos = signal(false);
+  readonly salvando = signal(false);
+  async selecionarImagens(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []); input.value = '';
+    if (this.carregandoAnexos() || this.salvando()) return;
+    this.erro = '';
+    if (this.imagens().length + this.novosAnexos().length + files.length > 3) { this.erro = 'Você pode anexar até três imagens.'; return; }
+    this.carregandoAnexos.set(true);
+    try {
+      const anexos = await Promise.all(files.map(async file => ({nome:file.name,blob:await this.armazenamento.preparar(file)})));
+      this.novosAnexos.update(atual => [...atual,...anexos]);
+    } catch(e) { this.erro = e instanceof Error ? e.message : 'Imagem inválida.'; }
+    finally { this.carregandoAnexos.set(false); }
+  }
+  removerAnexo(index:number):void { if(!this.salvando()&&!this.carregandoAnexos()) this.novosAnexos.update(a=>a.filter((_,i)=>i!==index)); }
+  removerImagem(id:string):void { if(!this.salvando()&&!this.carregandoAnexos()) this.imagens.update(a=>a.filter(x=>x!==id)); }
+
 
   private get usuarioId(): number {
 
@@ -147,6 +170,8 @@ export class NovaAnalise {
     this.titulo.set('');
     this.conteudo.set('');
     this.nota.set(0);
+    this.imagens.set([]);
+    this.novosAnexos.set([]);
     this.erro = '';
   }
 
@@ -191,6 +216,7 @@ export class NovaAnalise {
     this.titulo.set(analise.titulo);
     this.conteudo.set(analise.conteudo);
     this.nota.set(analise.nota);
+    this.imagens.set(analise.imagens ?? []);
   }
 
   selecionarNota(nota: number): void {
@@ -199,7 +225,8 @@ export class NovaAnalise {
 
   // CADASTRAR OU ATUALIZAR
 
-  publicar(): void {
+  async publicar(): Promise<void> {
+    if(this.salvando() || this.carregandoAnexos()) return;
 
     this.erro = '';
 
@@ -212,11 +239,14 @@ export class NovaAnalise {
       return;
     }
 
+    this.salvando.set(true);
+    const gravados: string[] = [];
     try {
-
+      for (const anexo of this.novosAnexos()) gravados.push(await this.armazenamento.salvar(anexo.blob));
+      const imagens = [...this.imagens(),...gravados];
       if (this.modoEdicao()) {
 
-        this.atualizarAnalise();
+        this.atualizarAnalise(imagens);
 
       } else {
 
@@ -225,21 +255,22 @@ export class NovaAnalise {
           obraId: obraId,
           titulo: this.titulo(),
           conteudo: this.conteudo(),
-          nota: this.nota()
+          nota: this.nota(),
+          imagens
         });
 
         this.router.navigate(['/obra', obraId]);
       }
 
     } catch (erro) {
-
+      for (const id of gravados) void this.armazenamento.excluir(id).catch(() => {});
       this.erro = erro instanceof Error
         ? erro.message
         : 'Não foi possível salvar a análise.';
-    }
+    } finally { this.salvando.set(false); }
   }
 
-  private atualizarAnalise(): void {
+  private atualizarAnalise(imagens: string[]): void {
 
     const id = this.analiseId();
 
@@ -259,13 +290,15 @@ export class NovaAnalise {
     this.analiseService.atualizar(id, {
       titulo: this.titulo(),
       conteudo: this.conteudo(),
-      nota: this.nota()
+      nota: this.nota(),
+      imagens
     });
 
     this.router.navigate(['/minhas-analises']);
   }
 
   cancelar(): void {
+    if(this.salvando() || this.carregandoAnexos()) return;
 
     const possuiTexto =
       this.titulo().trim() ||

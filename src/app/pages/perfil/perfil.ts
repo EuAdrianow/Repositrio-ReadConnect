@@ -1,3 +1,4 @@
+import { nomeTipoUsuario } from '../../models/usuario';
 import {
   Component,
   inject,
@@ -7,7 +8,10 @@ import {
 
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
+import { ComunidadeService } from '../../services/comunidade';
+import { PrivacidadeService } from '../../services/privacidade';
+import { NotificacaoService } from '../../services/notificacao';
 
 import { AuthService } from '../../services/auth';
 import { UsuarioService } from '../../services/usuario';
@@ -26,6 +30,7 @@ import { ObraService } from '../../services/obra';
   styleUrl: './perfil.css'
 })
 export class Perfil {
+  readonly nomeTipoUsuario = nomeTipoUsuario;
 
   private authService = inject(AuthService);
   private usuarioService = inject(UsuarioService);
@@ -53,6 +58,7 @@ export class Perfil {
   // FORMULÁRIO
 
   nome = signal('');
+  nickname = signal('');
 
   biografia = signal('');
 
@@ -63,6 +69,7 @@ export class Perfil {
   );
 
   formularioValido = computed(() =>
+    /^[a-zA-Z0-9._]{3,30}$/.test(this.nickname().trim()) &&
     this.nome().trim().length >= 3 &&
     this.nome().trim().length <= 100 &&
     this.biografia().length <= 500
@@ -170,6 +177,7 @@ export class Perfil {
     }
 
     this.nome.set(usuario.nome);
+    this.nickname.set(usuario.nickname);
     this.biografia.set(usuario.biografia);
     this.fotoUrl.set(usuario.fotoUrl);
 
@@ -215,6 +223,7 @@ export class Perfil {
         id,
         {
           nome: this.nome(),
+          nickname: this.nickname(),
           biografia: this.biografia(),
           fotoUrl: this.fotoUrl()
         }
@@ -234,6 +243,33 @@ export class Perfil {
           : 'Não foi possível atualizar o perfil.'
       );
     }
+  }
+
+  private router = inject(Router);
+  private social = inject(ComunidadeService);
+  private privacidade = inject(PrivacidadeService);
+  private notificacoes = inject(NotificacaoService);
+  exclusaoAberta = signal(false);
+  excluindo = signal(false);
+  senhaExclusao = signal('');
+  confirmarExclusao = signal('');
+  erroExclusao = signal('');
+  cancelarExclusao(): void { if(this.excluindo())return;this.exclusaoAberta.set(false);this.senhaExclusao.set('');this.confirmarExclusao.set('');this.erroExclusao.set(''); }
+  async excluirConta(): Promise<void> {
+    if(this.excluindo()||this.confirmarExclusao()!=='EXCLUIR'||!this.senhaExclusao())return;
+    this.excluindo.set(true);this.erroExclusao.set('');
+    try {
+      const id=this.authService.obterUsuarioId();
+      await this.usuarioService.excluirConta(id,this.senhaExclusao(),async()=>{
+        await this.analiseService.excluirDoProprietario(id);
+        this.social.excluirDoProprietario(id);
+        this.privacidade.excluirDoProprietario(id);
+        this.notificacoes.excluirDoProprietario(id);
+      });
+      this.authService.logout();
+      await this.router.navigate(['/login']);
+    }catch(e){this.erroExclusao.set(e instanceof Error?e.message:'Não foi possível excluir a conta.');}
+    finally{this.excluindo.set(false);this.senhaExclusao.set('');}
   }
 
   // FOTO DE PERFIL

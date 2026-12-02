@@ -57,8 +57,13 @@ export class AuthService {
     this.tipoUsuario() === 'LEITOR'
   );
 
+  readonly isSuperAdmin = computed(() =>
+    this.tipoUsuario() === 'SUPER_ADMIN'
+  );
+
+  // Inclui o proprietário em todas as permissões administrativas existentes.
   readonly isAdmin = computed(() =>
-    this.tipoUsuario() === 'ADMIN'
+    this.tipoUsuario() === 'ADMIN' || this.isSuperAdmin()
   );
 
   readonly iniciais = computed(() => {

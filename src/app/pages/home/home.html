@@ -93,7 +93,7 @@
             </div>
         </div>
 
-        <!-- TOTAL DE LIVROS -->
+        <!-- TOTAL DE TIPOS -->
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card h-100">
 
@@ -102,14 +102,14 @@
                 </div>
 
                 <div>
-                    <span>Livros cadastrados</span>
-                    <h3>{{ totalLivros() }}</h3>
+                    <span>Tipos de obras</span>
+                    <h3>{{ totalTipos() }}</h3>
                 </div>
 
             </div>
         </div>
 
-        <!-- TOTAL DE ARTIGOS -->
+        <!-- TOTAL DE ANÁLISES -->
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card h-100">
 
@@ -118,8 +118,8 @@
                 </div>
 
                 <div>
-                    <span>Artigos cadastrados</span>
-                    <h3>{{ totalArtigos() }}</h3>
+                    <span>Análises publicadas</span>
+                    <h3>{{ totalAnalises() }}</h3>
                 </div>
 
             </div>
@@ -181,8 +181,7 @@
 
                         <h2>{{ obra.titulo }}</h2>
 
-                        <i class="bi" [class.bi-book-half]="obra.tipo === 'LIVRO'"
-                            [class.bi-file-earmark-text]="obra.tipo === 'ARTIGO'">
+                        <i [class]="'bi ' + iconeTipoObra(obra.tipo)">
                         </i>
 
                         }
@@ -192,7 +191,7 @@
                     <div class="book-info">
 
                         <span class="category-tag">
-                            {{ obra.categoria }}
+                            {{ nomeTipoObra(obra.tipo) }} · {{ obra.categoria }}
                         </span>
 
                         <h3>{{ obra.titulo }}</h3>
@@ -269,8 +268,7 @@
                 <div class="recent-icon" [style.background-color]="obterCorCapa(obra.id)"
                     [style.color]="obterCorTexto(obra.id)">
 
-                    <i class="bi" [class.bi-book]="obra.tipo === 'LIVRO'"
-                        [class.bi-file-earmark-text]="obra.tipo === 'ARTIGO'">
+                    <i [class]="'bi ' + iconeTipoObra(obra.tipo)">
                     </i>
 
                 </div>
@@ -284,7 +282,7 @@
                 </div>
 
                 <span class="category-tag">
-                    {{ obra.tipo === 'LIVRO' ? 'Livro' : 'Artigo' }}
+                    {{ nomeTipoObra(obra.tipo) }}
                 </span>
 
             </article>

@@ -9,6 +9,8 @@
 
   </a>
 
+  @if (mensagem) { <div class="alert alert-success" role="status">{{mensagem}}</div> }
+  @if (erro && !formularioAberto) { <div class="alert alert-danger" role="alert">{{erro}}</div> }
   @if (obra(); as item) {
 
     <!-- INFORMAÇÕES DA OBRA -->
@@ -41,13 +43,12 @@
 
       <div class="obra-info">
 
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
         <div class="tags">
 
           <span class="category-tag">
 
-            {{ item.tipo === 'LIVRO'
-              ? 'Livro'
-              : 'Artigo' }}
+            {{ nomeTipoObra(item.tipo) }}
 
           </span>
 
@@ -59,6 +60,13 @@
 
         </div>
 
+        @if (permissao.podeGerenciarBiblioteca()) {
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-success btn-sm" (click)="editarObra(item)"><i class="bi bi-pencil me-1"></i> Editar obra</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" (click)="excluirObra(item)"><i class="bi bi-trash me-1"></i> Excluir obra</button>
+          </div>
+        }
+        </div>
         <h1>{{ item.titulo }}</h1>
 
         <p class="author">{{ item.autor }}</p>
@@ -141,6 +149,128 @@
       </div>
 
     </section>
+
+    @if (formularioAberto && permissao.podeGerenciarBiblioteca()) {
+
+    <div class="custom-overlay" (click)="fecharFormulario()">
+
+        <section class="custom-modal" role="dialog" aria-modal="true" aria-labelledby="form-title"
+            (click)="$event.stopPropagation()">
+
+            <div class="modal-heading">
+
+                <div>
+                    <h2 id="form-title">
+                        {{ idEdicao !== null ? 'Editar obra' : 'Adicionar obra' }}
+                    </h2>
+
+                    <p>Compartilhe conhecimento com a comunidade.</p>
+                </div>
+
+                <button class="btn-close" aria-label="Fechar" (click)="fecharFormulario()">
+                </button>
+
+            </div>
+
+            @if (erro) {
+            <div class="alert alert-danger">
+                {{ erro }}
+            </div>
+            }
+
+            <form (ngSubmit)="salvarObra()">
+
+                <div class="mb-3">
+                    <label for="titulo" class="form-label">Título *</label>
+
+                    <input id="titulo" class="form-control" name="titulo" [(ngModel)]="formulario.titulo"
+                        placeholder="Título da obra" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="autor" class="form-label">Autor *</label>
+
+                    <input id="autor" class="form-control" name="autor" [(ngModel)]="formulario.autor"
+                        placeholder="Nome do autor" required>
+                </div>
+
+                <div class="row g-3 mb-3">
+
+                    <div class="col-6">
+                        <label for="tipo" class="form-label">Tipo *</label>
+
+                        <select id="tipo" class="form-select" name="tipo" [(ngModel)]="formulario.tipo">
+
+                            @for (tipo of tiposObra; track tipo.valor) {
+                              <option [value]="tipo.valor">{{ tipo.nome }}</option>
+                            }
+
+                        </select>
+                    </div>
+
+                    <div class="col-6">
+                        <label for="categoria" class="form-label">
+                            Categoria *
+                        </label>
+
+                        <input id="categoria" class="form-control" name="categoria" [(ngModel)]="formulario.categoria"
+                            placeholder="Ex.: Educação" list="categoriasSugeridas" required>
+                        <datalist id="categoriasSugeridas">
+                          @for (categoria of categoriasSugeridas; track categoria) {
+                            <option [value]="categoria"></option>
+                          }
+                        </datalist>
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+                    <label for="descricao" class="form-label">
+                        Descrição *
+                    </label>
+
+                    <textarea id="descricao" class="form-control" name="descricao" [(ngModel)]="formulario.descricao"
+                        rows="4" placeholder="Escreva uma breve descrição..." required>
+            </textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label for="capaUrl" class="form-label">
+                        URL da capa (opcional)
+                    </label>
+
+                    <input id="capaUrl" type="url" class="form-control" name="capaUrl" [(ngModel)]="formulario.capaUrl"
+                        placeholder="https://...">
+                    <small class="text-muted d-block mt-2">A capa preencherá o card sem deformar a imagem. As bordas poderão ser recortadas.</small>
+                    @if (formulario.capaUrl.trim()) {
+                      <div class="cover-preview mt-3"><img [src]="formulario.capaUrl" alt="Prévia da capa" referrerpolicy="no-referrer"></div>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <button type="button" class="btn btn-outline-secondary" (click)="fecharFormulario()">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit" class="btn btn-green">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Salvar obra
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+    }
+
+
 
     <!-- ANÁLISES DA COMUNIDADE -->
 

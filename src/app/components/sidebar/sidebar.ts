@@ -56,6 +56,8 @@ export class Sidebar {
   ].filter(item => item.visivel));
 
   readonly menuComunidade = computed(() => [
+    { nome: 'Comunidade', icone: 'bi-people', rota: '/comunidade', visivel: true },
+    { nome: 'Sugestões', icone: 'bi-lightbulb', rota: '/sugestoes', visivel: true },
 
     {
       nome: 'Nova análise',

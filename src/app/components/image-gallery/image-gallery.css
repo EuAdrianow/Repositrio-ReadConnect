@@ -1,0 +1,41 @@
+.rc-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0
+}
+
+.rc-gallery button {
+    border: 1px solid #dce5dc;
+    border-radius: 9px;
+    background: #f7f8f4;
+    padding: 0;
+    overflow: hidden;
+    width: min(30%, 180px);
+    min-width: 80px
+}
+
+.rc-gallery img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover
+}
+
+.rc-image-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    background: #15261de8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px
+}
+
+.rc-image-overlay img {
+    max-width: 95vw;
+    max-height: 80vh;
+    object-fit: contain
+}

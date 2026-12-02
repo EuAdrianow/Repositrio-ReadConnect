@@ -6,4 +6,4 @@ import { Component } from '@angular/core';
   styleUrl: './book-card.css',
   templateUrl: './book-card.html',
 })
-export class BookCard {}
+export class BookCard { }

@@ -277,6 +277,14 @@
 
           <!-- BOTÕES DO FORMULÁRIO -->
 
+          <div class="form-group mb-3">
+            <label class="form-label" for="anexos">Imagens da análise (opcional)</label>
+            <p class="small text-muted">Até 3 imagens JPG, PNG ou WEBP, de até 5 MB cada. Armazenamento local neste protótipo.</p>
+            <input id="anexos" class="form-control" type="file" multiple accept="image/jpeg,image/png,image/webp" (change)="selecionarImagens($event)" [disabled]="salvando() || carregandoAnexos() || imagens().length + novosAnexos().length >= 3">
+            @for(id of imagens();track id){<div class="d-flex align-items-center gap-2"><app-image-gallery [ids]="[id]"/><button type="button" class="btn btn-sm btn-outline-danger" (click)="removerImagem(id)" [disabled]="salvando() || carregandoAnexos()">Remover</button></div>}
+            @for(anexo of novosAnexos();track $index){<div class="d-flex align-items-center justify-content-between gap-2 border rounded p-2 mt-2"><span class="text-break">{{anexo.nome}}</span><button type="button" class="btn btn-sm btn-outline-danger" (click)="removerAnexo($index)" [disabled]="salvando() || carregandoAnexos()">Remover</button></div>}
+            @if(carregandoAnexos()){<small>Validando imagens...</small>}
+          </div>
           <div class="form-actions">
 
             <button
@@ -291,7 +299,7 @@
             <button
               type="submit"
               class="btn btn-green"
-              [disabled]="!formularioValido()">
+              [disabled]="!formularioValido() || salvando() || carregandoAnexos()">
 
               <i
                 class="bi me-2"
