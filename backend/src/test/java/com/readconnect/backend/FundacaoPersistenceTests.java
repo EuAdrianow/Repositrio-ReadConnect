@@ -6,6 +6,8 @@ import com.readconnect.backend.repository.CategoriaRepository;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest
 class FundacaoPersistenceTests {
- @Autowired CategoriaRepository categorias;
- @Test void categoriasMigradas(){assertTrue(categorias.count()>=19);}
+    @Autowired CategoriaRepository categorias;
+    @Test void categoriasMigradas() {
+        assertTrue(categorias.count()>=19);
+    }
 }

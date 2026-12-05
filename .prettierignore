@@ -1,0 +1,5 @@
+backend/src/main/resources/db/migration/
+backend/target/
+node_modules/
+dist/
+.angular/

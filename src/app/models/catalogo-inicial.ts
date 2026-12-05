@@ -1,5 +1,5 @@
 import { Obra } from './obra';
-export type DadosCatalogo = Pick<Obra,'titulo'|'autor'|'tipo'|'categoria'|'descricao'|'capaUrl'>;
+export type DadosCatalogo = Pick<Obra, 'titulo' | 'autor' | 'tipo' | 'categoria' | 'descricao' | 'capaUrl'>;
 export const CATALOGO_INICIAL: DadosCatalogo[] = [
   {
     "titulo": "O Hobbit",

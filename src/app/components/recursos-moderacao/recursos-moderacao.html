@@ -1,0 +1,9 @@
+<div class="mt-3 border rounded p-3">
+<button type="button" class="btn btn-outline-success w-100" [disabled]="ocupado()" (click)="aberto?fechar():aberto=true">{{aberto?'Fechar consulta':'Consultar punições ou solicitar revisão'}}</button>
+@if(aberto){<p class="small mt-3">Consulta à conta do banco de dados. Não concede acesso ao site.</p>
+@if(erro()){<div class="alert alert-danger" role="alert">{{erro()}}</div>}
+@if(mensagem()){<div class="alert alert-success" role="status">{{mensagem()}}</div>}
+<form (ngSubmit)="executar()"><label for="rec-email">E-mail</label><input id="rec-email" name="email" class="form-control mb-2" type="email" autocomplete="email" [(ngModel)]="email" [disabled]="ocupado()" required><label for="rec-senha">Senha da conta</label><input id="rec-senha" name="senha" class="form-control mb-2" type="password" autocomplete="current-password" maxlength="128" [(ngModel)]="senha" required><button class="btn btn-success" [disabled]="ocupado()||!email||!senha">Consultar histórico</button></form>
+@if(resultado();as dados){<hr><h3 class="h6">Histórico de moderação</h3>@for(p of dados.punicoes;track p.id){<div class="border rounded p-2 mb-2"><strong>{{p.tipo}}</strong> · {{p.data_revogacao?'Revogada':vigente(p)?'Vigente':'Expirada'}}<p>{{p.motivo}}</p><small>Início UTC: {{p.data_inicio}}<br>Término UTC: {{p.data_termino||'Sem prazo'}}</small><p>{{p.funcionalidades_bloqueadas}}</p>@if(recurso(p.id);as r){<p>Recurso: {{r.situacao}}</p><p>{{r.resposta}}</p>}@else if(vigente(p)){<label [attr.for]="'just-'+p.id">Justificativa</label><textarea class="form-control mb-2" [id]="'just-'+p.id" maxlength="2000" [(ngModel)]="texto[p.id]"></textarea><p class="small">Digite novamente a senha acima para enviar.</p><button type="button" class="btn btn-outline-success" [disabled]="ocupado()||!senha||!texto[p.id]?.trim()" (click)="executar(p.id)">Enviar recurso</button>}</div>}@empty{<p>Nenhuma punição registrada.</p>}}
+}
+</div>

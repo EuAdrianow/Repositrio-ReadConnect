@@ -1,9 +1,7 @@
-
 :host {
   display: block;
   color: #253c33;
 }
-
 .review-card {
   background: white;
   border: 1px solid #e2e7df;
@@ -12,11 +10,9 @@
   margin-bottom: 18px;
   transition: box-shadow 0.2s;
 }
-
 .review-card:hover {
   box-shadow: 0 4px 18px rgba(36, 75, 59, 0.05);
 }
-
 /* CABEÇALHO */
 
 .review-header {
@@ -27,13 +23,11 @@
   gap: 15px;
   margin-bottom: 20px;
 }
-
 .review-user {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-
 .avatar {
   width: 46px;
   height: 46px;
@@ -45,21 +39,17 @@
   place-items: center;
   font-size: 22px;
 }
-
 .user-info strong {
   display: block;
   font-size: 14px;
 }
-
 .user-info small {
   color: #748277;
   font-size: 12px;
 }
-
 .edited-label {
   color: #71917b;
 }
-
 .stars {
   display: flex;
   align-items: center;
@@ -67,13 +57,11 @@
   color: #ba8b3b;
   font-size: 14px;
 }
-
 .stars span {
   font-size: 12px;
   color: #748277;
   margin-left: 5px;
 }
-
 /* OBRA */
 
 .book-tag {
@@ -87,11 +75,9 @@
   font-size: 12px;
   margin-bottom: 12px;
 }
-
 .book-tag:hover {
   background: #d5e4d5;
 }
-
 /* ANÁLISE */
 
 .review-title {
@@ -100,7 +86,6 @@
   margin: 0 0 12px;
   overflow-wrap: anywhere;
 }
-
 .review-content {
   color: #647268;
   font-size: 14px;
@@ -109,14 +94,12 @@
   overflow-wrap: anywhere;
   margin-bottom: 12px;
 }
-
 .content-resumido {
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-
 .read-more {
   border: none;
   background: transparent;
@@ -126,11 +109,9 @@
   font-weight: 600;
   margin-bottom: 10px;
 }
-
 .read-more:hover {
   text-decoration: underline;
 }
-
 /* INTERAÇÕES */
 
 .review-actions {
@@ -142,7 +123,6 @@
   margin-top: 18px;
   border-top: 1px solid #e2e7df;
 }
-
 .interaction-button {
   display: inline-flex;
   align-items: center;
@@ -155,42 +135,33 @@
   font-size: 13px;
   transition: color 0.2s;
 }
-
 .interaction-button i {
   font-size: 17px;
 }
-
 .interaction-button:hover,
 .interaction-button.active {
   color: #315943;
 }
-
 .interaction-button.liked {
   color: #c45c5c;
 }
-
 .interaction-button.liked i {
   animation: heart-pop 0.25s ease;
 }
-
 .obra-link {
   margin-left: auto;
 }
-
 @keyframes heart-pop {
   0% {
     transform: scale(0.8);
   }
-
   50% {
     transform: scale(1.3);
   }
-
   100% {
     transform: scale(1);
   }
 }
-
 /* COMENTÁRIOS */
 
 .comments-section {
@@ -198,13 +169,11 @@
   margin-top: 15px;
   padding-top: 22px;
 }
-
 .comments-section h4 {
   font-size: 16px;
   font-weight: 700;
   margin-bottom: 20px;
 }
-
 .comment-count {
   background: #e6efe7;
   color: #315943;
@@ -213,20 +182,17 @@
   font-size: 11px;
   margin-left: 5px;
 }
-
 .comments-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
   margin-bottom: 22px;
 }
-
 .comment-item {
   display: flex;
   align-items: flex-start;
   gap: 12px;
 }
-
 .comment-avatar {
   width: 36px;
   height: 36px;
@@ -238,7 +204,6 @@
   flex-shrink: 0;
   font-size: 17px;
 }
-
 .comment-content {
   flex: 1;
   min-width: 0;
@@ -246,31 +211,26 @@
   border-radius: 0 12px 12px 12px;
   padding: 13px 16px;
 }
-
 .comment-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
-
 .comment-header strong {
   font-size: 13px;
   color: #315943;
 }
-
 .you-tag {
   color: #71917b;
   font-size: 10px;
   font-weight: 500;
   margin-left: 5px;
 }
-
 .comment-content small {
   color: #748277;
   font-size: 10px;
 }
-
 .comment-content p {
   color: #647268;
   font-size: 13px;
@@ -279,18 +239,15 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-
 .delete-comment {
   border: none;
   background: transparent;
   color: #748277;
   font-size: 13px;
 }
-
 .delete-comment:hover {
   color: #c45c5c;
 }
-
 /* ESTADO VAZIO */
 
 .comments-empty {
@@ -300,17 +257,14 @@
   text-align: center;
   color: #748277;
 }
-
 .comments-empty i {
   font-size: 25px;
   color: #a6b59a;
 }
-
 .comments-empty p {
   font-size: 13px;
   margin: 8px 0 0;
 }
-
 /* FORMULÁRIO */
 
 .comment-form {
@@ -318,12 +272,10 @@
   align-items: flex-start;
   gap: 12px;
 }
-
 .comment-form-content {
   flex: 1;
   min-width: 0;
 }
-
 .comment-form textarea {
   font-size: 13px;
   border-color: #dce4da;
@@ -333,12 +285,10 @@
   color: #253c33;
   line-height: 1.7;
 }
-
 .comment-form textarea:focus {
   border-color: #315943;
   box-shadow: 0 0 0 3px rgba(49, 89, 67, 0.1);
 }
-
 .comment-form-footer {
   display: flex;
   align-items: center;
@@ -346,12 +296,10 @@
   gap: 10px;
   margin-top: 10px;
 }
-
 .comment-form-footer small {
   color: #748277;
   font-size: 11px;
 }
-
 .btn-comment {
   background: #315943;
   color: white;
@@ -360,85 +308,67 @@
   font-weight: 600;
   padding: 9px 15px;
 }
-
 .btn-comment:hover {
   background: #244b3b;
   color: white;
 }
-
 .btn-comment:disabled {
   background: #a6b59a;
   color: white;
   opacity: 0.7;
 }
-
 /* RESPONSIVIDADE */
 
 @media (max-width: 768px) {
-
   .review-card {
     padding: 17px;
   }
-
   .review-title {
     font-size: 18px;
   }
-
   .review-actions {
     gap: 15px;
   }
-
   .interaction-button {
     font-size: 12px;
   }
-
   .obra-link {
     margin-left: 0;
   }
-
   .comment-avatar {
     width: 30px;
     height: 30px;
   }
-
   .comment-content {
     padding: 10px 12px;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
-
   .interaction-button.liked i {
     animation: none;
   }
-
   .review-card,
   .interaction-button {
     transition: none;
   }
 }
-
 .avatar,
 .comment-avatar {
   overflow: hidden;
   font-weight: 700;
 }
-
 .avatar {
   font-size: 15px;
 }
-
 .comment-avatar {
   font-size: 12px;
 }
-
 .avatar img,
 .comment-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-
 /* MENU DE GERENCIAMENTO */
 
 .review-header-actions {
@@ -446,7 +376,6 @@
   align-items: center;
   gap: 14px;
 }
-
 .review-menu-button {
   border: none;
   background: #f7f8f4;
@@ -458,12 +387,10 @@
   place-items: center;
   transition: all 0.2s;
 }
-
 .review-menu-button:hover {
   background: #e6efe7;
   color: #315943;
 }
-
 .review-menu {
   min-width: 180px;
   padding: 6px;
@@ -471,27 +398,22 @@
   border-radius: 10px;
   box-shadow: 0 8px 25px rgba(36, 75, 59, 0.1);
 }
-
 .review-menu .dropdown-item {
   font-size: 13px;
   padding: 10px 12px;
   border-radius: 6px;
 }
-
 .review-menu .dropdown-item:hover {
   background: #f7f8f4;
 }
-
 /* INTERAÇÕES SOMENTE LEITURA */
 
 .interaction-readonly {
   cursor: default;
 }
-
 .interaction-readonly:hover {
   color: #748277;
 }
-
 /* AVISO PARA VISITANTES */
 
 .guest-interaction-notice {
@@ -503,48 +425,48 @@
   border: 1px solid #dce8dc;
   border-radius: 12px;
 }
-
 .guest-interaction-notice > i {
   font-size: 26px;
   color: #315943;
 }
-
 .guest-interaction-notice strong {
   font-size: 14px;
   color: #315943;
 }
-
 .guest-interaction-notice p {
   font-size: 13px;
   color: #647268;
   line-height: 1.7;
   margin: 7px 0 10px;
 }
-
 .guest-interaction-notice a {
   color: #315943;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
 }
-
 .guest-interaction-notice a:hover {
   text-decoration: underline;
 }
-
 @media (max-width: 576px) {
-
   .review-header-actions {
     gap: 8px;
   }
-
   .guest-interaction-notice {
     padding: 15px;
   }
-
   .guest-interaction-notice > i {
     font-size: 22px;
   }
 }
-.profile-avatar-link{text-decoration:none;color:#315943;cursor:pointer;transition:box-shadow .15s ease}
-.profile-avatar-link:hover,.profile-avatar-link:focus-visible{box-shadow:0 0 0 3px #a6b59a;outline:none;color:#315943}
+.profile-avatar-link {
+  text-decoration:none;
+  color:#315943;
+  cursor:pointer;
+  transition:box-shadow .15s ease
+}
+.profile-avatar-link:hover,.profile-avatar-link:focus-visible {
+  box-shadow:0 0 0 3px #a6b59a;
+  outline:none;
+  color:#315943
+}

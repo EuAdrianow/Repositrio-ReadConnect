@@ -1,7 +1,6 @@
 :host {
   display: block;
 }
-
 .not-found {
   min-height: 100vh;
   background: #f7f8f4;
@@ -11,7 +10,6 @@
   align-items: center;
   padding: 30px 20px;
 }
-
 .brand {
   color: #244b3b;
   font-size: 26px;
@@ -19,11 +17,9 @@
   letter-spacing: -1px;
   text-decoration: none;
 }
-
 .brand span {
   color: #71917b;
 }
-
 .error-content {
   flex: 1;
   display: flex;
@@ -34,7 +30,6 @@
   max-width: 650px;
   padding: 40px 0;
 }
-
 .illustration {
   width: 150px;
   height: 150px;
@@ -46,12 +41,10 @@
   position: relative;
   margin-bottom: 25px;
 }
-
 .illustration > i:first-child {
   font-size: 75px;
   transform: rotate(-12deg);
 }
-
 .search-icon {
   position: absolute;
   right: 0;
@@ -61,14 +54,12 @@
   padding: 10px;
   font-size: 38px;
 }
-
 .error-label {
   font-size: 11px;
   letter-spacing: 3px;
   font-weight: 700;
   color: #71917b;
 }
-
 h1 {
   font-size: clamp(85px, 15vw, 140px);
   font-weight: 800;
@@ -77,20 +68,17 @@ h1 {
   color: #315943;
   margin: 10px 0;
 }
-
 h2 {
   font-family: Georgia, serif;
   font-size: 30px;
   margin-bottom: 15px;
 }
-
 p {
   color: #748277;
   font-size: 15px;
   line-height: 1.8;
   max-width: 460px;
 }
-
 .actions {
   display: flex;
   justify-content: center;
@@ -98,7 +86,6 @@ p {
   gap: 12px;
   margin-top: 15px;
 }
-
 .btn-home,
 .btn-library {
   padding: 12px 20px;
@@ -106,27 +93,22 @@ p {
   font-size: 14px;
   font-weight: 600;
 }
-
 .btn-home {
   background: #315943;
   color: white;
 }
-
 .btn-home:hover {
   background: #244b3b;
   color: white;
 }
-
 .btn-library {
   border: 1px solid #315943;
   color: #315943;
 }
-
 .btn-library:hover {
   background: #e6efe7;
   color: #315943;
 }
-
 footer {
   font-size: 12px;
   color: #748277;

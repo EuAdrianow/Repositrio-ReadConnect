@@ -1,17 +1,13 @@
-
 import { Injectable, inject, signal } from '@angular/core';
 import { Obra, tipoObraValido } from '../models/obra';
 import { CATALOGO_INICIAL } from '../models/catalogo-inicial';
 import { PermissaoService } from './permissao';
-
 @Injectable({
   providedIn: 'root'
 })
 export class ObraService {
   private permissao = inject(PermissaoService);
-
   private readonly storageKey = 'readconnect_obras';
-
   private readonly obrasIniciais: Obra[] = [
     {
       id: 1,
@@ -86,79 +82,60 @@ export class ObraService {
       dataCadastro: '2026-11-25'
     }
   ];
-
-  private readonly obrasSignal = signal<Obra[]>(
-    this.carregarObras()
-  );
-
+  private readonly obrasSignal = signal<Obra[]>(this.carregarObras());
   readonly obras = this.obrasSignal.asReadonly();
-
   private carregarObras(): Obra[] {
     try {
       const dados = localStorage.getItem(this.storageKey);
-
       if (dados) {
         const obras = JSON.parse(dados);
-
         if (Array.isArray(obras)) {
           return obras;
         }
       }
-    } catch (erro) {
+    }
+    catch (erro) {
       console.error('Erro ao carregar obras:', erro);
     }
-
     return [...this.obrasIniciais];
   }
-
   private salvarObras(obras: Obra[]): void {
-    localStorage.setItem(
-      this.storageKey,
-      JSON.stringify(obras)
-    );
-
+    localStorage.setItem(this.storageKey, JSON.stringify(obras));
     this.obrasSignal.set(obras);
   }
-
   // READ - Listar todas as obras
   listar(): Obra[] {
     return this.obras();
   }
-
   // READ - Buscar uma obra pelo ID
   buscarPorId(id: number): Obra | undefined {
     return this.obras().find(obra => obra.id === id);
   }
-
-  importarCatalogo():number {
+  importarCatalogo(): number {
     this.permissao.exigirAdministrador();
-    const normalizar=(t:string)=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('pt-BR');
-    const atuais=this.obras();
-    const existentes=new Set(atuais.map(o=>`${normalizar(o.titulo)}|${o.tipo}`));
-    let id=Math.max(0,...atuais.map(o=>o.id));
-    const novas:Obra[]=[];
-    for(const dados of CATALOGO_INICIAL){const chave=`${normalizar(dados.titulo)}|${dados.tipo}`;if(existentes.has(chave))continue;existentes.add(chave);novas.push({...dados,id:++id,avaliacao:0,quantidadeAnalises:0,dataCadastro:new Date().toISOString()});}
-    if(novas.length)this.salvarObras([...atuais,...novas]);
+    const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase('pt-BR');
+    const atuais = this.obras();
+    const existentes = new Set(atuais.map(o => `${normalizar(o.titulo)}|${o.tipo}`));
+    let id = Math.max(0, ...atuais.map(o => o.id));
+    const novas: Obra[] = [];
+    for (const dados of CATALOGO_INICIAL) {
+      const chave = `${normalizar(dados.titulo)}|${dados.tipo}`;
+      if (existentes.has(chave))
+        continue;
+      existentes.add(chave);
+      novas.push({ ...dados, id: ++id, avaliacao: 0, quantidadeAnalises: 0, dataCadastro: new Date().toISOString() });
+    }
+    if (novas.length)
+      this.salvarObras([...atuais, ...novas]);
     return novas.length;
   }
-
   // CREATE - Cadastrar uma nova obra
-  cadastrar(
-    dados: Omit<Obra, 'id' | 'avaliacao' |
-      'quantidadeAnalises' | 'dataCadastro'>
-  ): Obra {
-
+  cadastrar(dados: Omit<Obra, 'id' | 'avaliacao' | 'quantidadeAnalises' | 'dataCadastro'>): Obra {
     this.permissao.exigirAdministrador();
-
     if (!tipoObraValido(dados.tipo)) {
       throw new Error('Tipo de obra inválido.');
     }
-
-    const novoId = Math.max(
-      0,
-      ...this.obras().map(obra => obra.id)
-    ) + 1;
-
+    const novoId = Math.max(0, ...this.obras().map(obra => obra.id)) + 1;
     const novaObra: Obra = {
       ...dados,
       id: novoId,
@@ -166,110 +143,60 @@ export class ObraService {
       quantidadeAnalises: 0,
       dataCadastro: new Date().toISOString()
     };
-
     this.salvarObras([
       ...this.obras(),
       novaObra
     ]);
-
     return novaObra;
   }
-
   // UPDATE - Atualizar uma obra
-
-  atualizar(
-    id: number,
-    dados: Partial<Omit<
-      Obra,
-      'id' |
-      'avaliacao' |
-      'quantidadeAnalises' |
-      'dataCadastro'
-    >>
-  ): void {
-
+  atualizar(id: number, dados: Partial<Omit<Obra, 'id' | 'avaliacao' | 'quantidadeAnalises' | 'dataCadastro'>>): void {
     this.permissao.exigirAdministrador();
-
     const obra = this.buscarPorId(id);
-
     if (!obra) {
-
-      throw new Error(
-        'Obra não encontrada.'
-      );
+      throw new Error('Obra não encontrada.');
     }
-
     if (dados.tipo !== undefined && !tipoObraValido(dados.tipo)) {
       throw new Error('Tipo de obra inválido.');
     }
-
-    const obrasAtualizadas = this.obras().map(item =>
-      item.id === id
-        ? {
-          ...item,
-          titulo: dados.titulo ?? item.titulo,
-          autor: dados.autor ?? item.autor,
-          tipo: dados.tipo ?? item.tipo,
-          categoria: dados.categoria ?? item.categoria,
-          descricao: dados.descricao ?? item.descricao,
-          capaUrl: dados.capaUrl ?? item.capaUrl
-        }
-        : item
-    );
-
+    const obrasAtualizadas = this.obras().map(item => item.id === id
+      ? {
+        ...item,
+        titulo: dados.titulo ?? item.titulo,
+        autor: dados.autor ?? item.autor,
+        tipo: dados.tipo ?? item.tipo,
+        categoria: dados.categoria ?? item.categoria,
+        descricao: dados.descricao ?? item.descricao,
+        capaUrl: dados.capaUrl ?? item.capaUrl
+      }
+      : item);
     this.salvarObras(obrasAtualizadas);
   }
-
   // SINCRONIZAÇÃO AUTOMÁTICA DAS AVALIAÇÕES
-
-  sincronizarAvaliacoes(
-    id: number,
-    avaliacao: number,
-    quantidadeAnalises: number
-  ): void {
-
-    if (
-      !Number.isFinite(avaliacao) ||
+  sincronizarAvaliacoes(id: number, avaliacao: number, quantidadeAnalises: number): void {
+    if (!Number.isFinite(avaliacao) ||
       avaliacao < 0 ||
       avaliacao > 5 ||
       !Number.isInteger(quantidadeAnalises) ||
-      quantidadeAnalises < 0
-    ) {
-
-      throw new Error(
-        'Dados de avaliação inválidos.'
-      );
+      quantidadeAnalises < 0) {
+      throw new Error('Dados de avaliação inválidos.');
     }
-
-    const obrasAtualizadas = this.obras().map(obra =>
-      obra.id === id
-        ? {
-          ...obra,
-          avaliacao,
-          quantidadeAnalises
-        }
-        : obra
-    );
-
+    const obrasAtualizadas = this.obras().map(obra => obra.id === id
+      ? {
+        ...obra,
+        avaliacao,
+        quantidadeAnalises
+      }
+      : obra);
     this.salvarObras(obrasAtualizadas);
   }
-
   // DELETE - Excluir uma obra
   excluir(id: number): void {
-
     this.permissao.exigirAdministrador();
-
     if (!this.buscarPorId(id)) {
-
-      throw new Error(
-        'Obra não encontrada.'
-      );
+      throw new Error('Obra não encontrada.');
     }
-
-    const obrasAtualizadas = this.obras().filter(
-      obra => obra.id !== id
-    );
-
+    const obrasAtualizadas = this.obras().filter(obra => obra.id !== id);
     this.salvarObras(obrasAtualizadas);
   }
 }

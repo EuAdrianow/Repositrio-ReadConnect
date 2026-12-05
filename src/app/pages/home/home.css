@@ -8,19 +8,15 @@
   --muted: #748277;
   --border: #e2e7df;
   --gold: #ba8b3b;
-
   display: block;
   color: var(--text);
 }
-
 .main-content {
   padding: 32px;
 }
-
 a {
   text-decoration: none;
 }
-
 /* BOAS-VINDAS */
 
 .welcome h2 {
@@ -28,13 +24,11 @@ a {
   font-weight: 700;
   margin-bottom: 5px;
 }
-
 .welcome p {
   color: var(--muted);
   margin: 0;
   font-size: 14px;
 }
-
 /* BANNER */
 
 .hero-banner {
@@ -48,19 +42,16 @@ a {
   display: flex;
   align-items: center;
 }
-
 .hero-content {
   position: relative;
   z-index: 2;
 }
-
 .hero-label {
   color: #c3d7c5;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 2.5px;
 }
-
 .hero-banner h1 {
   font-family: Georgia, serif;
   font-size: clamp(28px, 3.2vw, 46px);
@@ -68,7 +59,6 @@ a {
   font-weight: 500;
   margin: 18px 0;
 }
-
 .hero-banner p {
   max-width: 460px;
   font-size: 15px;
@@ -76,7 +66,6 @@ a {
   color: #d4e1d6;
   margin-bottom: 24px;
 }
-
 .btn-explore {
   background: #e7ead8;
   color: var(--primary-dark);
@@ -86,13 +75,11 @@ a {
   font-size: 14px;
   transition: all 0.2s;
 }
-
 .btn-explore:hover {
   background: var(--white);
   color: var(--primary-dark);
   transform: translateY(-2px);
 }
-
 .hero-decoration {
   position: absolute;
   right: 30px;
@@ -101,7 +88,6 @@ a {
   opacity: 0.08;
   transform: rotate(-15deg);
 }
-
 /* ESTATÍSTICAS */
 
 .stat-card {
@@ -114,7 +100,6 @@ a {
   border-radius: 12px;
   padding: 20px;
 }
-
 .stat-icon {
   width: 48px;
   height: 48px;
@@ -126,18 +111,15 @@ a {
   place-items: center;
   font-size: 22px;
 }
-
 .stat-card span {
   color: var(--muted);
   font-size: 12px;
 }
-
 .stat-card h3 {
   font-size: 25px;
   font-weight: 700;
   margin: 3px 0 0;
 }
-
 /* SEÇÕES */
 
 .section-header {
@@ -147,30 +129,25 @@ a {
   gap: 15px;
   margin-bottom: 20px;
 }
-
 .section-header h2 {
   font-size: 23px;
   font-weight: 700;
   margin-bottom: 5px;
 }
-
 .section-header p {
   color: var(--muted);
   font-size: 13px;
   margin: 0;
 }
-
 .view-all {
   color: var(--primary);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
-
 .view-all:hover {
   text-decoration: underline;
 }
-
 /* CARDS */
 
 .book-card {
@@ -183,12 +160,10 @@ a {
   flex-direction: column;
   transition: transform 0.25s, box-shadow 0.25s;
 }
-
 .book-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 8px 24px rgba(36, 75, 59, 0.09);
 }
-
 .book-cover {
   height: 210px;
   border-radius: 7px;
@@ -202,35 +177,29 @@ a {
   box-shadow: inset 7px 0 rgba(0, 0, 0, 0.08);
   font-family: Georgia, serif;
 }
-
 .book-cover:has(img) {
   padding: 0;
 }
-
 .book-cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
 }
-
 .book-cover span {
   font-size: 10px;
   letter-spacing: 2px;
   text-transform: uppercase;
 }
-
 .book-cover h2 {
   font-size: 28px;
   font-weight: 500;
   margin: 16px 0;
   overflow-wrap: anywhere;
 }
-
 .book-cover i {
   font-size: 32px;
 }
-
 .book-info {
   padding: 16px 3px 3px;
   display: flex;
@@ -238,7 +207,6 @@ a {
   align-items: flex-start;
   flex: 1;
 }
-
 .category-tag {
   display: inline-block;
   background: #edf2e9;
@@ -248,19 +216,16 @@ a {
   font-size: 11px;
   font-weight: 500;
 }
-
 .book-info h3 {
   font-size: 17px;
   font-weight: 700;
   margin: 12px 0 5px;
 }
-
 .book-info p {
   color: var(--muted);
   font-size: 13px;
   margin-bottom: 15px;
 }
-
 .book-footer {
   width: 100%;
   display: flex;
@@ -273,25 +238,21 @@ a {
   font-size: 12px;
   color: var(--muted);
 }
-
 .rating {
   color: #96702c;
   font-weight: 600;
 }
-
 /* OBRAS RECENTES */
 
 .recent-section {
   margin-top: 35px;
 }
-
 .recent-list {
   background: var(--white);
   border: 1px solid var(--border);
   border-radius: 13px;
   padding: 5px 20px;
 }
-
 .recent-item {
   display: flex;
   align-items: center;
@@ -299,11 +260,9 @@ a {
   padding: 16px 0;
   border-bottom: 1px solid var(--border);
 }
-
 .recent-item:last-child {
   border-bottom: none;
 }
-
 .recent-icon {
   width: 48px;
   height: 58px;
@@ -313,31 +272,26 @@ a {
   border-radius: 6px;
   font-size: 22px;
 }
-
 .recent-info {
   flex: 1;
   min-width: 0;
 }
-
 .recent-info h4 {
   font-size: 15px;
   font-weight: 700;
   margin: 0 0 5px;
   overflow-wrap: anywhere;
 }
-
 .recent-info p {
   color: var(--muted);
   font-size: 13px;
   margin: 0;
 }
-
 /* COMUNIDADE */
 
 .community-section {
   margin-top: 38px;
 }
-
 .btn-primary-custom {
   background: var(--primary);
   color: var(--white);
@@ -347,12 +301,10 @@ a {
   font-weight: 600;
   white-space: nowrap;
 }
-
 .btn-primary-custom:hover {
   background: var(--primary-dark);
   color: var(--white);
 }
-
 .community-empty {
   background: var(--white);
   border: 1px solid var(--border);
@@ -360,7 +312,6 @@ a {
   padding: 40px 20px;
   text-align: center;
 }
-
 .community-icon {
   width: 65px;
   height: 65px;
@@ -372,12 +323,10 @@ a {
   place-items: center;
   font-size: 28px;
 }
-
 .community-empty h3 {
   font-size: 20px;
   font-weight: 700;
 }
-
 .community-empty p {
   max-width: 440px;
   margin: 12px auto 22px;
@@ -385,7 +334,6 @@ a {
   font-size: 14px;
   line-height: 1.8;
 }
-
 /* FOOTER */
 
 .main-footer {
@@ -394,57 +342,46 @@ a {
   font-size: 12px;
   padding: 30px 0 5px;
 }
-
 /* RESPONSIVIDADE */
 
 @media (max-width: 1200px) {
   .main-content {
     padding: 24px;
   }
-
   .stat-card {
     padding: 15px;
     gap: 10px;
   }
 }
-
 @media (max-width: 992px) {
   .hero-banner {
     padding: 30px;
   }
 }
-
 @media (max-width: 576px) {
   .main-content {
     padding: 18px 15px;
   }
-
   .hero-banner {
     padding: 24px;
     min-height: 260px;
   }
-
   .hero-banner h1 {
     font-size: 30px;
   }
-
   .hero-banner p {
     font-size: 13px;
   }
-
   .hero-decoration {
     font-size: 200px;
     right: -25px;
   }
-
   .section-header {
     flex-wrap: wrap;
   }
-
   .section-header h2 {
     font-size: 20px;
   }
-
   .recent-list {
     padding: 5px 12px;
   }
@@ -458,20 +395,17 @@ a {
   padding: 22px;
   margin-bottom: 15px;
 }
-
 .community-review-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 18px;
 }
-
 .community-user {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-
 .community-avatar {
   width: 42px;
   height: 42px;
@@ -482,23 +416,19 @@ a {
   place-items: center;
   font-size: 20px;
 }
-
 .community-user strong {
   display: block;
   font-size: 14px;
 }
-
 .community-user small {
   color: #748277;
   font-size: 12px;
 }
-
 .community-review h3 {
   font-size: 19px;
   font-weight: 700;
   margin: 15px 0 10px;
 }
-
 .review-preview {
   color: #647268;
   font-size: 14px;
@@ -509,67 +439,57 @@ a {
   overflow: hidden;
   overflow-wrap: anywhere;
 }
-
-
 /* MODO VISITANTE */
 
 .demo-notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 18px;
-    padding: 24px;
-    margin-bottom: 25px;
-    background: #eef3eb;
-    border: 1px solid #d5e4d5;
-    border-left: 4px solid #315943;
-    border-radius: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 24px;
+  margin-bottom: 25px;
+  background: #eef3eb;
+  border: 1px solid #d5e4d5;
+  border-left: 4px solid #315943;
+  border-radius: 12px;
 }
-
 .demo-notice-icon {
-    width: 45px;
-    height: 45px;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    background: #dce9dc;
-    color: #315943;
-    font-size: 23px;
-    border-radius: 12px;
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #dce9dc;
+  color: #315943;
+  font-size: 23px;
+  border-radius: 12px;
 }
-
 .demo-notice-content {
-    flex: 1;
+  flex: 1;
 }
-
 .demo-notice-content h3 {
-    font-family: Georgia, serif;
-    font-size: 19px;
-    font-weight: 700;
-    color: #253c33;
-    margin-bottom: 8px;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: #253c33;
+  margin-bottom: 8px;
 }
-
 .demo-notice-content p {
-    color: #748277;
-    font-size: 13px;
-    line-height: 1.8;
-    margin-bottom: 15px;
+  color: #748277;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 15px;
 }
-
 @media (max-width: 576px) {
-
-    .demo-notice {
-        padding: 18px;
-        gap: 12px;
-    }
-
-    .demo-notice-icon {
-        width: 35px;
-        height: 35px;
-        font-size: 18px;
-    }
-
-    .demo-notice-content h3 {
-        font-size: 17px;
-    }
+  .demo-notice {
+    padding: 18px;
+    gap: 12px;
+  }
+  .demo-notice-icon {
+    width: 35px;
+    height: 35px;
+    font-size: 18px;
+  }
+  .demo-notice-content h3 {
+    font-size: 17px;
+  }
 }

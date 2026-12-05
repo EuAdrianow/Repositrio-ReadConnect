@@ -12,27 +12,21 @@ export const TIPOS_OBRA = [
   { valor: 'WEB_NOVEL', nome: 'Web novel', icone: 'bi-globe' },
   { valor: 'OUTRO', nome: 'Outros', icone: 'bi-collection' },
 ] as const;
-
 export type TipoObra = typeof TIPOS_OBRA[number]['valor'];
-
 export function nomeTipoObra(tipo: TipoObra): string {
   return TIPOS_OBRA.find(item => item.valor === tipo)?.nome ?? 'Outros';
 }
-
 export function iconeTipoObra(tipo: TipoObra): string {
   return TIPOS_OBRA.find(item => item.valor === tipo)?.icone ?? 'bi-collection';
 }
-
 export function tipoObraValido(tipo: unknown): tipo is TipoObra {
   return TIPOS_OBRA.some(item => item.valor === tipo);
 }
-
 export const CATEGORIAS_OBRA = [
   'Ação', 'Aventura', 'Biografia', 'Ciência', 'Comédia', 'Drama', 'Educação',
   'Fantasia', 'Ficção', 'Ficção científica', 'Filosofia', 'História', 'Literatura',
   'Mistério', 'Mitologia', 'Romance', 'Suspense', 'Tecnologia', 'Terror'
 ];
-
 export interface Obra {
   id: number;
   titulo: string;

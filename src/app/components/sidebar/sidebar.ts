@@ -1,17 +1,6 @@
-
-import {
-  Component,
-  computed,
-  inject
-} from '@angular/core';
-
-import {
-  RouterLink,
-  RouterLinkActive
-} from '@angular/router';
-
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { PermissaoService } from '../../services/permissao';
-
 @Component({
   selector: 'app-sidebar',
   standalone: true,
@@ -23,11 +12,8 @@ import { PermissaoService } from '../../services/permissao';
   styleUrl: './sidebar.css'
 })
 export class Sidebar {
-
   readonly permissao = inject(PermissaoService);
-
   readonly menuPrincipal = computed(() => [
-
     {
       nome: 'Início',
       icone: 'bi-house-door',
@@ -52,13 +38,10 @@ export class Sidebar {
       rota: '/perfil',
       visivel: this.permissao.podeEditarPerfil()
     }
-
   ].filter(item => item.visivel));
-
   readonly menuComunidade = computed(() => [
     { nome: 'Comunidade', icone: 'bi-people', rota: '/comunidade', visivel: true },
     { nome: 'Sugestões', icone: 'bi-lightbulb', rota: '/sugestoes', visivel: true },
-
     {
       nome: 'Nova análise',
       icone: 'bi-pencil-square',
@@ -71,6 +54,5 @@ export class Sidebar {
       rota: '/cadastro',
       visivel: this.permissao.isDemo()
     }
-
   ].filter(item => item.visivel));
 }

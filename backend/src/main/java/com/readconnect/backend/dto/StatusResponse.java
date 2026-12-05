@@ -1,2 +1,3 @@
 package com.readconnect.backend.dto;
-public record StatusResponse(String aplicacao,String status,long categorias) {}
+public record StatusResponse(String aplicacao,String status,long categorias) {
+}

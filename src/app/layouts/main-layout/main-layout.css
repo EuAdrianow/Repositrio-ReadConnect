@@ -1,25 +1,20 @@
-
 :host {
   display: block;
 }
-
 .app-layout {
   min-height: 100vh;
   background: #f7f8f4;
 }
-
 .layout-navbar {
   display: block;
   position: sticky;
   top: 0;
   z-index: 1000;
 }
-
 .page-layout {
   display: flex;
   min-height: calc(100vh - 76px);
 }
-
 .layout-sidebar {
   display: block;
   width: 245px;
@@ -28,14 +23,12 @@
   top: 76px;
   height: calc(100vh - 76px);
 }
-
 .layout-content {
   flex: 1;
   min-width: 0;
   max-width: 1600px;
   margin: 0 auto;
 }
-
 /* RESPONSIVIDADE */
 
 @media (max-width: 1200px) {
@@ -43,26 +36,22 @@
     width: 215px;
   }
 }
-
 @media (max-width: 992px) {
   .layout-sidebar {
     width: 76px;
   }
 }
-
 @media (max-width: 576px) {
   .page-layout {
     flex-direction: column;
     min-height: calc(100vh - 65px);
   }
-
   .layout-sidebar {
     width: 100%;
     height: auto;
     top: 65px;
     z-index: 900;
   }
-
   .layout-content {
     width: 100%;
   }

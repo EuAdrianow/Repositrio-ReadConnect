@@ -1,94 +1,59 @@
-import {
-  Component,
-  inject,
-  signal,
-  computed
-} from '@angular/core';
-
+import { RecursosModeracao } from '../../components/recursos-moderacao/recursos-moderacao';
+import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-
-import {
-  Router,
-  RouterLink
-} from '@angular/router';
-
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { EMAIL_DEMONSTRACAO } from '../../models/usuario';
-
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [
     FormsModule,
-    RouterLink
+    RouterLink,
+    RecursosModeracao
   ],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
 export class Login {
-
   private authService = inject(AuthService);
   private router = inject(Router);
-
   email = signal('');
   senha = signal('');
-
   mostrarSenha = signal(false);
   carregando = signal(false);
-
   erro = signal('');
-
-  formularioValido = computed(() =>
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-      .test(this.email().trim()) &&
+  formularioValido = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    .test(this.email().trim()) &&
     this.senha().length > 0 &&
-    this.senha().length <= 128
-  );
-
+    this.senha().length <= 128);
   alternarSenha(): void {
-
-    this.mostrarSenha.update(
-      valor => !valor
-    );
+    this.mostrarSenha.update(valor => !valor);
   }
-
   async entrar(): Promise<void> {
-
-    if (
-      !this.formularioValido() ||
-      this.carregando()
-    ) {
+    if (!this.formularioValido() ||
+      this.carregando()) {
       return;
     }
-
     this.erro.set('');
     this.carregando.set(true);
-
     try {
-
       await this.authService.login({
         email: this.email(),
         senha: this.senha()
       });
-
       await this.router.navigate(['/']);
-
-    } catch (erro) {
-
-      this.erro.set(
-        erro instanceof Error
-          ? erro.message
-          : 'Não foi possível entrar.'
-      );
-
-    } finally {
-
+    }
+    catch (erro) {
+      this.erro.set(erro instanceof Error
+        ? erro.message
+        : 'Não foi possível entrar.');
+    }
+    finally {
       this.carregando.set(false);
     }
   }
-
   preencherDemonstracao(): void {
-
     this.email.set(EMAIL_DEMONSTRACAO);
     this.senha.set('ReadConnect123');
     this.erro.set('');
