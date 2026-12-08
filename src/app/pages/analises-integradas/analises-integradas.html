@@ -1,0 +1,17 @@
+<section class="rc-page">
+  <p class="rc-kicker">COMUNIDADE LITERÁRIA</p>
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+    <div><h1>Análises literárias</h1><p class="rc-muted">Descubra diferentes perspectivas sobre as obras.</p></div>
+    @if (!auth.isDemo()) { <a class="btn rc-primary" routerLink="/nova-analise"><i class="bi bi-pencil-square me-2"></i>Nova análise</a> }
+  </div>
+  @if (erro()) { <div class="alert alert-danger">{{ erro() }}</div> }
+  <div class="rc-panel">
+    <label for="filtro" class="form-label">Filtrar por obra</label>
+    <select id="filtro" class="form-select" [ngModel]="filtro" (ngModelChange)="filtrar($event)" [disabled]="ocupado()">
+      <option [ngValue]="0">Todas as obras</option>
+      @for (obra of obras(); track obra.id) { <option [ngValue]="obra.id">{{ obra.titulo }}</option> }
+    </select>
+  </div>
+  @for (item of analises(); track item.id) { <div class="mb-3"><app-review-card [analise]="item" [mostrarObra]="true" [resumido]="true" /></div> }
+  @empty { <p class="rc-panel rc-muted">{{ ocupado() ? 'Carregando...' : 'Nenhuma análise encontrada.' }}</p> }
+</section>

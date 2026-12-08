@@ -1,40 +1,129 @@
-import { nomeTipoUsuario } from '../../models/usuario';
-import { Component, inject, computed, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ColecaoFavoritos } from '../../components/colecao-favoritos/colecao-favoritos';
+import { Personalizacao } from '../../models/personalizacao';
+import { ChatService } from '../../services/chat';
+import { Component, inject, signal, computed } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { UsuarioService } from '../../services/usuario';
-import { AnaliseService } from '../../services/analise';
 import { AuthService } from '../../services/auth';
-import { PermissaoService } from '../../services/permissao';
-import { ComunidadeService } from '../../services/comunidade';
-import { ChatService } from '../../services/chat';
+import { LeitorIntegrado } from '../comunidade/comunidade';
+import { Analise } from '../../models/analise';
 import { ReviewCard } from '../../components/review-card/review-card';
-@Component({ selector: 'app-perfil-publico', standalone: true, imports: [RouterLink, DatePipe, ReviewCard], templateUrl: './perfil-publico.html' })
+import { listarApi } from '../../services/api-lista';
+
+@Component({
+  standalone: true,
+  imports: [RouterLink, DatePipe, ReviewCard, ColecaoFavoritos],
+  templateUrl: './perfil-publico.html',
+  styleUrl: './perfil-publico.css'
+})
 export class PerfilPublico {
-  readonly nomeTipoUsuario = nomeTipoUsuario;
-  private route = inject(ActivatedRoute);
-  private usuarios = inject(UsuarioService);
-  private analiseService = inject(AnaliseService);
-  readonly auth = inject(AuthService);
-  readonly permissao = inject(PermissaoService);
-  readonly comunidade = inject(ComunidadeService);
   readonly chat = inject(ChatService);
-  id = signal(0);
-  erro = '';
-  readonly usuario = computed(() => { const u = this.usuarios.buscarPorId(this.id()); return u?.tipo === 'DEMO' ? undefined : u; });
-  readonly analises = computed(() => this.analiseService.listarPorUsuario(this.id()).slice().sort((a, b) => b.dataPublicacao.localeCompare(a.dataPublicacao)));
-  readonly curtidas = computed(() => this.analises().reduce((n, a) => n + a.quantidadeCurtidas, 0));
-  readonly obras = computed(() => new Set(this.analises().map(a => a.obraId)).size);
-  readonly media = computed(() => this.analises().length ? (this.analises().reduce((n, a) => n + a.nota, 0) / this.analises().length).toFixed(1) : '—');
-  constructor() { this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p => { this.id.set(Number(p.get('id'))); this.erro = ''; }); }
-  executar(fn: () => void): void { this.erro = ''; try {
-    fn();
+  readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  readonly usuario = signal<LeitorIntegrado | null>(null);
+  readonly personalizacao = signal<Personalizacao>({ bannerUrl: '', favoritas: [] });
+  readonly analises = signal<Analise[]>([]);
+  readonly estatisticas = computed(() => {
+    const a = this.analises();
+    return [
+      { n: a.length, t: 'Análises', icone: 'bi-journal-text' },
+      { n: a.reduce((n, v) => n + v.quantidadeCurtidas, 0), t: 'Curtidas', icone: 'bi-heart' },
+      { n: this.personalizacao().favoritas.length, t: 'Favoritos', icone: 'bi-bookmark-heart' },
+      { n: new Set(a.map(v => v.obraId)).size, t: 'Obras analisadas', icone: 'bi-book' },
+      { n: a.length ? (a.reduce((n, v) => n + v.nota, 0) / a.length).toFixed(1).replace('.', ',') : '0,0', t: 'Média das notas', icone: 'bi-star' }
+    ];
+  });
+  readonly vinculos = signal<LeitorIntegrado[]>([]);
+  readonly lista = signal('');
+  readonly ocupado = signal(false);
+  readonly erro = signal('');
+  readonly podeEnviar = signal(false);
+  private id = 0;
+  private versao = 0;
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      this.id = Number(params.get('id'));
+      void this.carregar();
+    });
   }
-  catch (e) {
-    this.erro = e instanceof Error ? e.message : 'Operação indisponível.';
-  } }
-  seguir(): void { this.executar(() => this.comunidade.alternarSeguir(this.id())); }
-  bloquear(): void { this.executar(() => this.comunidade.alternarBloqueio(this.id())); }
-  conversar(): void { this.executar(() => this.chat.abrir(this.id())); }
+
+  async carregar(): Promise<void> {
+    const id = this.id;
+    const versao = ++this.versao;
+    this.ocupado.set(true);
+    this.erro.set('');
+    this.usuario.set(null);
+    this.personalizacao.set({ bannerUrl: '', favoritas: [] });
+    this.analises.set([]);
+    this.vinculos.set([]);
+    this.lista.set('');
+    this.podeEnviar.set(false);
+    try {
+      const usuario = await this.auth.requisicao<LeitorIntegrado>('GET', `/comunidade/leitores/${id}`);
+      const personalizacao = await this.auth.requisicao<Personalizacao>('GET', `/personalizacao/${id}`);
+      const analises = await listarApi<Analise>(this.auth, `/analises?usuarioId=${id}`);
+      const permissao = !this.auth.isDemo() && id !== this.auth.usuarioId()
+        ? await this.auth.requisicao<{ podeEnviarMensagem: boolean }>('GET', `/comunidade/leitores/${id}/permissao-mensagem`)
+        : { podeEnviarMensagem: false };
+      if (versao !== this.versao) return;
+      this.usuario.set(usuario);
+      this.personalizacao.set(personalizacao);
+      this.analises.set(analises);
+      this.podeEnviar.set(permissao.podeEnviarMensagem);
+    } catch (erro) {
+      if (versao === this.versao) this.erro.set(erro instanceof Error ? erro.message : 'Perfil indisponível.');
+    } finally {
+      if (versao === this.versao) this.ocupado.set(false);
+    }
+  }
+
+  async seguir(): Promise<void> {
+    const usuario = this.usuario();
+    if (!usuario || this.ocupado()) return;
+    this.ocupado.set(true);
+    this.erro.set('');
+    try {
+      await this.auth.requisicao<void>(usuario.segue ? 'DELETE' : 'PUT', `/comunidade/leitores/${usuario.id}/seguir`);
+      if (this.id === usuario.id) await this.carregar();
+    } catch (erro) {
+      this.erro.set(erro instanceof Error ? erro.message : 'Falha na operação.');
+    } finally {
+      this.ocupado.set(false);
+    }
+  }
+
+  async bloquear(): Promise<void> {
+    const usuario = this.usuario();
+    if (!usuario || this.ocupado() || !confirm(`Bloquear @${usuario.nickname}?`)) return;
+    this.ocupado.set(true);
+    this.erro.set('');
+    try {
+      await this.auth.requisicao<void>('PUT', `/comunidade/leitores/${usuario.id}/bloqueio`);
+      await this.router.navigate(['/privacidade']);
+    } catch (erro) {
+      this.erro.set(erro instanceof Error ? erro.message : 'Falha ao bloquear.');
+    } finally {
+      this.ocupado.set(false);
+    }
+  }
+
+  async mostrarLista(tipo: 'seguidores' | 'seguindo'): Promise<void> {
+    if (this.ocupado()) return;
+    const id = this.id;
+    this.ocupado.set(true);
+    this.erro.set('');
+    try {
+      const itens = await listarApi<LeitorIntegrado>(this.auth, `/comunidade/leitores/${id}/${tipo}`);
+      if (id !== this.id) return;
+      this.vinculos.set(itens);
+      this.lista.set(tipo);
+    } catch (erro) {
+      this.erro.set(erro instanceof Error ? erro.message : 'Falha ao consultar vínculos.');
+    } finally {
+      this.ocupado.set(false);
+    }
+  }
 }

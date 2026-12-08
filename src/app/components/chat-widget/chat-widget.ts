@@ -1,68 +1,96 @@
-import { Component, inject, computed, signal, effect, untracked } from '@angular/core';
+import { Component, inject, signal, computed, effect, DestroyRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { AuthService } from '../../services/auth';
 import { PermissaoService } from '../../services/permissao';
-import { UsuarioService } from '../../services/usuario';
-import { ComunidadeService } from '../../services/comunidade';
 import { ChatService } from '../../services/chat';
+import { listarApi } from '../../services/api-lista';
+
+interface Contato { id: number; nome: string; nickname: string; foto_url?: string; fotoUrl?: string; naoLidas?: number; }
+interface Mensagem { id: string; origem: number; destino: number; texto: string; data: string; }
+
 @Component({ selector: 'app-chat-widget', standalone: true, imports: [FormsModule, DatePipe], templateUrl: './chat-widget.html', styleUrl: './chat-widget.css' })
 export class ChatWidget {
   readonly auth = inject(AuthService);
   readonly permissao = inject(PermissaoService);
-  readonly service = inject(ComunidadeService);
   readonly chat = inject(ChatService);
-  private usuarios = inject(UsuarioService);
-  busca = signal('');
+  readonly busca = signal('');
+  readonly contatos = signal<Contato[]>([]);
+  readonly pessoa = signal<Contato | null>(null);
+  readonly mensagens = signal<Mensagem[]>([]);
+  readonly total = signal(0);
+  readonly permitido = signal(false);
+  readonly erro = signal('');
+  readonly ocupado = signal(false);
   texto = '';
-  erro = '';
-  private usuariosAtivos = computed(() => {
-    const eu = this.auth.usuarioId();
-    return this.usuarios.listar().filter(u => u.tipo !== 'DEMO' && u.id !== eu);
-  });
-  private idsConversas = computed(() => {
-    const eu = this.auth.usuarioId();
-    if (eu === null)
-      return new Set<number>();
-    return new Set(this.service.mensagens()
-      .filter(m => m.origem === eu || m.destino === eu)
-      .map(m => m.origem === eu ? m.destino : m.origem));
-  });
-  private contatos = computed(() => {
-    const ativos = this.usuariosAtivos();
-    const ids = this.idsConversas();
-    return [
-      ...ativos.filter(u => this.service.segue(u.id) || ids.has(u.id)),
-      ...[...ids].filter(id => !ativos.some(u => u.id === id))
-        .map(id => ({ id, nome: 'Conta excluída', nickname: '', fotoUrl: '' }))
-    ];
-  });
+  private versao = 0;
   readonly pessoas = computed(() => this.contatos().filter(u => `${u.nome} @${u.nickname}`.toLowerCase().includes(this.busca().trim().toLowerCase())));
-  readonly pessoa = computed(() => {
+
+  constructor() {
+    effect(() => {
+      const id = this.chat.selecionado();
+      const aberto = this.chat.aberto();
+      this.auth.usuarioId();
+      this.pessoa.set(null);
+      this.mensagens.set([]);
+      this.permitido.set(false);
+      void this.atualizar();
+    });
+    const timer = setInterval(() => void this.atualizar(), 5000);
+    inject(DestroyRef).onDestroy(() => { clearInterval(timer); this.versao++; this.chat.aberto.set(false); this.chat.selecionado.set(null); });
+  }
+
+  async atualizar(): Promise<void> {
+    if (!this.permissao.podeInteragir()) return;
+    const versao = ++this.versao;
     const id = this.chat.selecionado();
-    if (id === null)
-      return undefined;
-    return this.usuariosAtivos().find(u => u.id === id)
-      ?? this.contatos().find(u => u.id === id);
-  });
-  readonly mensagens = computed(() => { const id = this.chat.selecionado(); return id === null ? [] : this.service.conversa(id); });
-  constructor() { effect(() => { this.auth.usuarioId(); this.chat.selecionado(); this.texto = ''; this.erro = ''; this.busca.set(''); }); effect(() => { const eu = this.auth.usuarioId(); const id = this.chat.selecionado(); if (eu === null || id === null || !this.chat.aberto() || !this.permissao.podeInteragir())
-    return; const pendentes = this.service.conversa(id).some(m => m.destino === eu && m.origem === id && !m.lida); if (pendentes)
-    untracked(() => this.service.marcarLidas(id)); }); }
-  abrir(id: number): void { try {
+    try {
+      const [contatos, total] = await Promise.all([
+        listarApi<Contato>(this.auth, '/comunicacao/conversas'),
+        this.auth.requisicao<{ quantidade: number }>('GET', '/comunicacao/mensagens/nao-lidas')
+      ]);
+      if (versao !== this.versao) return;
+      this.erro.set('');
+      this.contatos.set(contatos);
+      this.total.set(total.quantidade);
+      if (!this.chat.aberto() || id === null) return;
+      const [pessoa, mensagens, permissao] = await Promise.all([
+        this.auth.requisicao<Contato>('GET', `/comunidade/leitores/${id}`),
+        this.auth.requisicao<Mensagem[]>('GET', `/comunicacao/mensagens/${id}?tamanho=100`),
+        this.auth.requisicao<{ podeEnviarMensagem: boolean }>('GET', `/comunidade/leitores/${id}/permissao-mensagem`)
+      ]);
+      if (versao !== this.versao) return;
+      this.pessoa.set(pessoa);
+      this.mensagens.set(mensagens.reverse());
+      this.permitido.set(permissao.podeEnviarMensagem);
+      await this.auth.requisicao('PUT', `/comunicacao/mensagens/${id}/lidas`);
+      if (versao === this.versao) {
+        this.contatos.update(itens => itens.map(u => u.id === id ? { ...u, naoLidas: 0 } : u));
+        this.total.update(n => Math.max(0, n - (contatos.find(u => u.id === id)?.naoLidas ?? 0)));
+      }
+    } catch (e) {
+      if (versao === this.versao) { this.erro.set(e instanceof Error ? e.message : 'Conversa indisponível.'); this.permitido.set(false); this.mensagens.set([]); }
+    }
+  }
+
+  abrir(id: number): void {
+    this.texto = '';
+    this.erro.set('');
+    this.pessoa.set(null);
+    this.mensagens.set([]);
     this.chat.abrir(id);
-    this.erro = '';
   }
-  catch (e) {
-    this.erro = e instanceof Error ? e.message : 'Não foi possível abrir.';
-  } }
-  enviar(): void { const id = this.chat.selecionado(); if (id === null)
-    return; try {
-    this.service.enviarMensagem(id, this.texto);
-    this.texto = this.erro = '';
+
+  async enviar(): Promise<void> {
+    const id = this.chat.selecionado();
+    if (id === null || !this.texto.trim() || this.ocupado() || !this.permitido()) return;
+    this.ocupado.set(true);
+    try {
+      await this.auth.requisicao('POST', '/comunicacao/mensagens', { destino: id, texto: this.texto.trim() });
+      this.texto = '';
+      this.erro.set('');
+      await this.atualizar();
+    } catch (e) { this.erro.set(e instanceof Error ? e.message : 'Falha ao enviar.'); }
+    finally { this.ocupado.set(false); }
   }
-  catch (e) {
-    this.erro = e instanceof Error ? e.message : 'Não foi possível enviar.';
-  } }
-  naoLidas(id: number): number { return this.service.conversa(id).filter(m => m.origem === id && m.destino === this.auth.usuarioId() && !m.lida).length; }
 }

@@ -245,3 +245,24 @@ textarea.form-control {
   color: #748277;
   cursor: not-allowed;
 }
+
+.obra-resultados {
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid #e2e7df;
+  border-radius: 8px;
+  margin-top: 6px;
+}
+.obra-resultado {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #e2e7df;
+  background: #fff;
+  color: #253c33;
+}
+.obra-resultado:hover, .obra-resultado:focus-visible { background: #e6efe7; }
+.obra-resultado small { color: #748277; }

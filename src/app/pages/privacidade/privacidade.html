@@ -1,1 +1,45 @@
-<section class="rc-page"><p class="rc-kicker">MINHA CONTA</p><h1>Privacidade</h1><p class="rc-muted">Escolha quem pode enviar mensagens privadas para você.</p><div class="rc-panel"><h2 class="h5"><i class="bi bi-shield-lock me-2"></i>Mensagens privadas</h2><form (ngSubmit)="salvar()"><label class="form-label" for="mensagens">Quem pode me enviar mensagens?</label><select class="form-select mb-3" id="mensagens" name="mensagens" [(ngModel)]="valor"><option value="TODOS">Todos os leitores cadastrados</option><option value="SEGUIDOS">Somente leitores que eu sigo</option><option value="NINGUEM">Ninguém</option></select><p class="rc-muted small">Bloqueios continuam tendo prioridade. O histórico de conversas não será apagado.</p><button class="btn rc-primary" type="submit">Salvar preferências</button></form>@if(mensagem()){<p class="alert alert-success mt-3" role="status">{{mensagem()}}</p>}@if(erro()){<p class="alert alert-danger mt-3" role="alert">{{erro()}}</p>}</div></section>
+<section class="rc-page">
+<p class="rc-kicker">MINHA CONTA</p>
+  <h1>Privacidade</h1>
+  <p class="rc-muted">Escolha quem pode enviar mensagens privadas para você.</p>
+  @if (auth.isDemo()) {
+    <p>Crie uma conta para configurar sua privacidade.</p>
+  } @else {
+    @if (erro()) {
+      <p class="alert alert-danger" role="alert">{{ erro() }}</p>
+      <button class="btn btn-outline-success mb-3" [disabled]="ocupado()" (click)="carregar()">Recarregar</button>
+    }
+    @if (mensagem()) {
+      <p class="alert alert-success" role="status">{{ mensagem() }}</p>
+    }
+    @if (ocupado()) {
+      <p role="status">Aguarde...</p>
+    }
+    <div class="rc-panel">
+      <h2 class="h5"><i class="bi bi-shield-lock me-2"></i>Mensagens privadas</h2>
+      <form (ngSubmit)="salvar()">
+        <label class="form-label" for="mensagens">Quem pode me enviar mensagens?</label>
+        <select class="form-select mb-3" id="mensagens" name="mensagens" [(ngModel)]="valor" [disabled]="ocupado() || !pronto()">
+          <option value="TODOS">Todos os leitores cadastrados</option>
+          <option value="SEGUIDOS">Somente leitores que eu sigo</option>
+          <option value="NINGUEM">Ninguém</option>
+        </select>
+        <p class="rc-muted small">Bloqueios continuam tendo prioridade. O histórico de conversas não será apagado.</p>
+        <button class="btn rc-primary" type="submit" [disabled]="ocupado() || !pronto()">Salvar preferências</button>
+      </form>
+    </div>
+    <div class="rc-panel">
+      <h2 class="h5">Leitores bloqueados</h2>
+      @for (u of bloqueados(); track u.id) {
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+          <span>{{ '@' + u.nickname }}</span>
+          <button class="btn btn-outline-success" [disabled]="ocupado()" (click)="desbloquear(u.id)">Desbloquear</button>
+        </div>
+      } @empty {
+        @if (pronto()) {
+          <p>Nenhum leitor bloqueado.</p>
+        }
+      }
+    </div>
+  }
+</section>

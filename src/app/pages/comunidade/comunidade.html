@@ -1,1 +1,57 @@
-<section class="rc-page"><p class="rc-kicker">CONECTE-SE COM LEITORES</p><h1>Comunidade</h1><p class="rc-muted">Descubra novos leitores e perspectivas.</p><div class="rc-panel"><h2 class="h5">Encontrar leitores</h2><input class="form-control mb-3" aria-label="Pesquisar leitores" placeholder="Buscar por nome ou nickname..." [ngModel]="busca()" (ngModelChange)="busca.set($event)"><div class="row g-2">@for(u of leitores();track u.id){<div class="col-sm-6 col-xl-4"><a class="rc-profile-link d-flex gap-2 align-items-center border rounded p-2" [routerLink]="['/perfil',u.id]">@if(u.fotoUrl){<img class="rc-avatar" [src]="u.fotoUrl" alt="">}@else{<span class="rc-avatar">{{u.nome.slice(0,2).toUpperCase()}}</span>}<span><strong>{{'@'+u.nickname}}</strong><br><small class="rc-muted">{{u.nome}}</small><br><small class="rc-muted">{{social.seguidores(u.id)}} seguidores</small></span></a></div>}@empty{<p class="rc-muted">Nenhum leitor encontrado.</p>}</div></div><div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3"><h2 class="h5 mb-0">Publicações recentes</h2>@if(permissao.podeInteragir()){<label class="form-check"><input type="checkbox" class="form-check-input" [ngModel]="seguindo()" (ngModelChange)="seguindo.set($event)"> Somente quem sigo</label>}</div>@for(a of analises();track a.id){<div class="mb-3"><app-review-card [analise]="a" [mostrarObra]="true" [resumido]="true"/></div>}@empty{<p class="rc-panel rc-muted">Nenhuma publicação encontrada.</p>}</section>
+<section class="rc-page">
+  <p class="rc-kicker">CONECTE-SE COM LEITORES</p>
+  <h1>Comunidade</h1>
+  <p class="rc-muted">Descubra novos leitores e perspectivas.</p>
+
+  @if (erro()) {
+    <div class="alert alert-danger">{{ erro() }}</div>
+  }
+
+  <div class="rc-panel">
+    <h2 class="h5">Encontrar leitores</h2>
+    <input
+      class="form-control mb-3"
+      aria-label="Pesquisar leitores"
+      placeholder="Buscar por nome ou nickname..."
+      [ngModel]="buscaLocal()"
+      (ngModelChange)="buscaLocal.set($event)">
+
+    <div class="row g-2">
+      @for (u of leitoresFiltrados(); track u.id) {
+        <div class="col-sm-6 col-xl-4">
+          <a class="rc-profile-link d-flex gap-2 align-items-center border rounded p-2" [routerLink]="['/perfil', u.id]">
+            @if (u.fotoUrl) {
+              <img class="rc-avatar" [src]="u.fotoUrl" alt="">
+            } @else {
+              <span class="rc-avatar">{{ u.nickname.slice(0, 2).toUpperCase() }}</span>
+            }
+            <span class="text-break">
+              <strong>{{ '@' + u.nickname }}</strong>
+              <small class="d-block rc-muted">{{ u.seguidores }} {{ u.seguidores === 1 ? 'seguidor' : 'seguidores' }}</small>
+            </span>
+          </a>
+        </div>
+      } @empty {
+        <p class="rc-muted">Nenhum leitor encontrado.</p>
+      }
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <h2 class="h5 mb-0">Publicações recentes</h2>
+    @if (!auth.isDemo()) {
+      <label class="form-check">
+        <input type="checkbox" class="form-check-input" [ngModel]="seguindo()" (ngModelChange)="seguindo.set($event)">
+        Somente quem sigo
+      </label>
+    }
+  </div>
+
+  @for (a of feed(); track a.id) {
+    <div class="mb-3">
+      <app-review-card [analise]="a" [mostrarObra]="true" [resumido]="true" />
+    </div>
+  } @empty {
+    <p class="rc-panel rc-muted">Nenhuma publicação encontrada.</p>
+  }
+</section>

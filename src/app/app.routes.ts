@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { MainLayout } from './layouts/main-layout/main-layout';
 import { authGuard, guestGuard } from './guards/auth-guard';
 import { interacaoGuard } from './guards/interacao-guard';
 import { adminGuard } from './guards/admin-guard';
@@ -16,11 +15,14 @@ export const routes: Routes = [
   },
   {
     path: '',
-    component: MainLayout,
+    loadComponent: () => import('./layouts/main-layout/main-layout').then(m => m.MainLayout),
     canActivate: [authGuard],
     canActivateChild: [authGuard],
     children: [
       { path: 'notificacoes', canActivate: [interacaoGuard], loadComponent: () => import('./pages/notificacoes/notificacoes').then(m => m.Notificacoes) },
+      { path: 'analises', loadComponent: () => import('./pages/analises-integradas/analises-integradas').then(m => m.AnalisesIntegradas) },
+      { path: 'conta', redirectTo: 'perfil', pathMatch: 'full' },
+      { path: 'comunicacao', redirectTo: 'notificacoes', pathMatch: 'full' },
       { path: 'privacidade', canActivate: [interacaoGuard], loadComponent: () => import('./pages/privacidade/privacidade').then(m => m.Privacidade) },
       { path: 'perfil/:id', loadComponent: () => import('./pages/perfil-publico/perfil-publico').then(m => m.PerfilPublico) },
       { path: 'comunidade', loadComponent: () => import('./pages/comunidade/comunidade').then(m => m.Comunidade) },

@@ -73,7 +73,7 @@
 .sidebar-footer small {
   font-size: 11px;
 }
-/* TABLETS */
+
 
 @media (max-width: 992px) {
   .sidebar {
@@ -93,7 +93,7 @@
     font-size: 22px;
   }
 }
-/* CELULARES */
+
 
 @media (max-width: 576px) {
   .sidebar {
@@ -105,11 +105,32 @@
   }
   .menu {
     flex-direction: row;
+    flex-shrink: 0;
   }
   .sidebar hr {
     display: none;
   }
   .menu-item {
     padding: 10px 13px;
+  }
+}
+
+.sidebar { overflow-y: auto; }
+
+
+@media (max-width: 576px) {
+  .sidebar {
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    overflow: visible;
+  }
+  .menu {
+    display: contents;
+  }
+  .menu-item {
+    flex: 0 0 auto;
+    padding: 9px 11px;
   }
 }

@@ -1,7 +1,4 @@
-
 <header class="topbar">
-
-  <!-- LOGOTIPO -->
 
   <a
     class="brand"
@@ -13,8 +10,6 @@
     Read<span>Connect.</span>
 
   </a>
-
-  <!-- PESQUISA GLOBAL -->
 
   <form
     class="search-box"
@@ -36,11 +31,19 @@
 
   </form>
 
-  <!-- ÁREA DO USUÁRIO -->
-
   <div class="user-area">
     @if(permissao.podeInteragir()){
-      <a class="notification-link" routerLink="/notificacoes" aria-label="Notificações" title="Notificações"><i class="bi bi-bell"></i>@if(notificacoes.naoLidas()){<span>{{notificacoes.naoLidas()>99?'99+':notificacoes.naoLidas()}}</span>}</a>
+      <button type="button" class="notification-link" (click)="alternarNotificacoes()" aria-label="Notificações" [attr.aria-expanded]="notificacoesAbertas"><i class="bi bi-bell"></i>@if(naoLidas()){<span>{{naoLidas()}}</span>}</button>
+      @if (notificacoesAbertas) {
+        <section class="avisos-overlay" aria-label="Notificações">
+          <div class="d-flex align-items-center justify-content-between mb-3"><strong>Notificações</strong><button class="btn-close" aria-label="Fechar" (click)="fecharMenus()"></button></div>
+          <div class="d-flex flex-wrap gap-2 mb-3"><button class="btn btn-sm btn-outline-success" (click)="acaoAviso('PUT', '/lidas')">Marcar todas como lidas</button><button class="btn btn-sm btn-outline-danger" (click)="apagarTodas()">Apagar todas</button></div>
+          @if (erroAvisos()) { <p class="text-danger">{{erroAvisos()}}</p> }
+          @for (a of avisos(); track a.id) {
+            <div class="aviso-item" [class.aviso-novo]="!a.lida"><button class="aviso-texto" (click)="abrirAviso(a)"><i class="bi" [class]="a.icone"></i> {{a.texto}}</button>@if (!a.lida) { <button class="btn btn-sm btn-outline-success" type="button" title="Marcar como lida" aria-label="Marcar como lida" (click)="acaoAviso('PUT', '/' + a.id + '/lida')"><i class="bi bi-check2"></i></button> }<button class="btn btn-sm" aria-label="Excluir notificação" (click)="acaoAviso('DELETE', '/' + a.id)"><i class="bi bi-trash"></i></button></div>
+          } @empty { <p class="rc-muted">Nenhuma notificação.</p> }
+        </section>
+      }
     }
 
     <div class="dropdown">
@@ -185,7 +188,7 @@
 
               <i class="bi bi-journal-text me-2"></i>
 
-              Minhas análises
+              Análises
 
             </a>
 

@@ -1,11 +1,15 @@
 <div class="main-content">
+    @if (ocupado()) {
+        <p role="status">Carregando dados...</p>
+    }
+    @if (erro()) {
+        <div class="alert alert-danger">{{ erro() }} <button class="btn btn-sm btn-outline-danger" (click)="carregar()">Tentar novamente</button></div>
+    }
 
-    <!-- BOAS-VINDAS -->
     <div class="welcome mb-4">
         <h1>Olá, {{ primeiroNome() }}!</h1>
         <p>O que vamos descobrir hoje?</p>
     </div>
-
 
     @if (permissao.isDemo()) {
 
@@ -43,8 +47,6 @@
 
     }
 
-
-    <!-- BANNER PRINCIPAL -->
     <section class="hero-banner">
 
         <div class="hero-content">
@@ -74,10 +76,8 @@
 
     </section>
 
-    <!-- ESTATÍSTICAS DINÂMICAS -->
     <section class="row g-3 mt-3 mb-4">
 
-        <!-- TOTAL DE OBRAS -->
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card h-100">
 
@@ -93,7 +93,6 @@
             </div>
         </div>
 
-        <!-- TOTAL DE TIPOS -->
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card h-100">
 
@@ -109,7 +108,6 @@
             </div>
         </div>
 
-        <!-- TOTAL DE ANÁLISES -->
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card h-100">
 
@@ -118,14 +116,13 @@
                 </div>
 
                 <div>
-                    <span>Análises publicadas</span>
+                    <span>Análises visíveis</span>
                     <h3>{{ totalAnalises() }}</h3>
                 </div>
 
             </div>
         </div>
 
-        <!-- TOTAL DE LEITORES -->
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card h-100">
 
@@ -134,7 +131,7 @@
                 </div>
 
                 <div>
-                    <span>Leitores cadastrados</span>
+                    <span>Leitores visíveis</span>
                     <h3>{{ totalLeitores() }}</h3>
                 </div>
 
@@ -143,7 +140,6 @@
 
     </section>
 
-    <!-- OBRAS EM DESTAQUE -->
     <section class="featured-section">
 
         <div class="section-header">
@@ -242,7 +238,6 @@
 
     </section>
 
-    <!-- OBRAS RECENTES -->
     <section class="recent-section">
 
         <div class="section-header">
@@ -299,7 +294,6 @@
 
     </section>
 
-    <!-- COMUNIDADE -->
     <section class="community-section">
 
         <div class="section-header">
@@ -331,8 +325,7 @@
 
         @for (analise of analisesRecentes(); track analise.id) {
 
-        <app-review-card [analise]="analise" [mostrarObra]="true" [resumido]="true">
-        </app-review-card>
+        <div class="mb-3"><app-review-card [analise]="analise" [mostrarObra]="true" [resumido]="true" /></div>
 
         } @empty {
 
@@ -351,11 +344,11 @@
                 e participe das discussões da comunidade.
             </p>
 
-            <a routerLink="/nova-analise" class="btn btn-primary-custom">
-
-                Escrever uma análise
-
-            </a>
+            @if (permissao.podePublicarAnalises()) {
+              <a routerLink="/nova-analise" class="btn btn-primary-custom">Escrever uma análise</a>
+            } @else {
+              <a routerLink="/cadastro" class="btn btn-primary-custom">Criar minha conta</a>
+            }
 
         </div>
 
@@ -363,9 +356,8 @@
 
     </section>
 
-    <!-- RODAPÉ -->
     <footer class="main-footer">
-        ReadConnect © 2026 — Projeto Integrador
+        ReadConnect © 2026
     </footer>
 
 </div>

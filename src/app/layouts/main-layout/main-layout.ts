@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Navbar } from '../../components/navbar/navbar';
-import { Sidebar } from '../../components/sidebar/sidebar';
 import { ChatWidget } from '../../components/chat-widget/chat-widget';
+import { Sidebar } from '../../components/sidebar/sidebar';
 @Component({
   selector: 'app-main-layout',
   standalone: true,

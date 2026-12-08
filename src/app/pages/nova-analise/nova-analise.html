@@ -1,7 +1,4 @@
-
 <div class="nova-analise-page">
-
-  <!-- CABEÇALHO -->
 
   <header class="page-header">
 
@@ -37,8 +34,6 @@
 
       <section class="form-panel">
 
-        <!-- INDICADOR DE EDIÇÃO -->
-
         @if (modoEdicao()) {
 
           <div class="editing-notice">
@@ -59,19 +54,15 @@
 
         }
 
-        <!-- MENSAGEM DE ERRO -->
-
-        @if (erro) {
+        @if (erro()) {
 
           <div class="alert alert-danger">
-            {{ erro }}
+            {{ erro() }}
           </div>
 
         }
 
         <form (ngSubmit)="publicar()">
-
-          <!-- SELEÇÃO DA OBRA -->
 
           <div class="form-group">
 
@@ -79,29 +70,22 @@
               Selecione uma obra *
             </label>
 
-            <select
-              id="obra"
-              name="obra"
-              class="form-select"
-              [ngModel]="obraId()"
-              (ngModelChange)="obraId.set($event)"
-              [disabled]="modoEdicao()"
-              required>
-
-              <option [ngValue]="null">
-                Escolha um livro ou artigo
-              </option>
-
-              @for (obra of obras(); track obra.id) {
-
-                <option [ngValue]="obra.id">
-                  {{ obra.titulo }} — {{ obra.autor }}
-                </option>
-
-              }
-
-            </select>
-
+            <input id="obra" name="buscaObra" class="form-control" type="search"
+              [ngModel]="buscaObra()" (ngModelChange)="pesquisarObra($event)"
+              placeholder="Digite o título ou autor da obra" autocomplete="off"
+              [disabled]="modoEdicao() || salvando()">
+            @if (!modoEdicao() && !obraId()) {
+              <div class="obra-resultados" role="group" aria-label="Resultados da pesquisa">
+                @for (obra of obrasFiltradas(); track obra.id) {
+                  <button type="button" class="obra-resultado" (click)="selecionarObra(obra)">
+                    <strong>{{ obra.titulo }}</strong>
+                    <small>{{ obra.autor }}</small>
+                  </button>
+                } @empty {
+                  <p class="text-muted p-2 mb-0">Nenhuma obra encontrada.</p>
+                }
+              </div>
+            }
             @if (modoEdicao()) {
 
               <small class="field-hint">
@@ -130,8 +114,6 @@
             }
 
           </div>
-
-          <!-- AVALIAÇÃO -->
 
           <div class="form-group">
 
@@ -168,8 +150,6 @@
 
           </div>
 
-          <!-- TÍTULO DA ANÁLISE -->
-
           <div class="form-group">
 
             <label for="titulo">
@@ -193,8 +173,6 @@
             </small>
 
           </div>
-
-          <!-- CONTEÚDO DA ANÁLISE -->
 
           <div class="form-group">
 
@@ -220,8 +198,6 @@
             </small>
 
           </div>
-
-          <!-- ESTATÍSTICAS DO TEXTO -->
 
           <div class="row g-2 mb-4">
 
@@ -275,15 +251,33 @@
 
           </div>
 
-          <!-- BOTÕES DO FORMULÁRIO -->
-
+          @if (lambdaHabilitada()) {
+            <div class="mb-3 p-3 rounded border">
+              <button type="button" class="btn btn-outline-success" (click)="calcularLambda()" [disabled]="consultandoLambda() || !conteudo().trim()">
+                <i class="bi bi-cloud-check me-2"></i>{{ consultandoLambda() ? 'Calculando...' : 'Calcular estatísticas na nuvem' }}
+              </button>
+              @if (resultadoAtual() && resultadoLambda(); as resultado) {
+                <p class="small mt-2 mb-0">AWS Lambda: {{ resultado.palavras }} palavras · {{ resultado.caracteres }} caracteres · {{ resultado.minutosLeitura }} min de leitura</p>
+              }
+              @if (erroLambda()) { <p class="text-danger small mb-0 mt-2">{{ erroLambda() }}</p> }
+            </div>
+          }
           <div class="form-group mb-3">
-            <label class="form-label" for="anexos">Imagens da análise (opcional)</label>
-            <p class="small text-muted">Até 3 imagens JPG, PNG ou WEBP, de até 5 MB cada. Armazenamento local neste protótipo.</p>
-            <input id="anexos" class="form-control" type="file" multiple accept="image/jpeg,image/png,image/webp" (change)="selecionarImagens($event)" [disabled]="salvando() || carregandoAnexos() || imagens().length + novosAnexos().length >= 3">
-            @for(id of imagens();track id){<div class="d-flex align-items-center gap-2"><app-image-gallery [ids]="[id]"/><button type="button" class="btn btn-sm btn-outline-danger" (click)="removerImagem(id)" [disabled]="salvando() || carregandoAnexos()">Remover</button></div>}
-            @for(anexo of novosAnexos();track $index){<div class="d-flex align-items-center justify-content-between gap-2 border rounded p-2 mt-2"><span class="text-break">{{anexo.nome}}</span><button type="button" class="btn btn-sm btn-outline-danger" (click)="removerAnexo($index)" [disabled]="salvando() || carregandoAnexos()">Remover</button></div>}
-            @if(carregandoAnexos()){<small>Validando imagens...</small>}
+            <label>Imagens da análise (opcional)</label>
+            @if (midia.habilitado()) {
+              <div class="d-flex flex-wrap gap-3 my-3">
+                @for (imagem of imagens(); track imagem) {
+                  <div>
+                    <img [src]="imagem" alt="Anexo da análise" class="rounded" style="width:120px;height:90px;object-fit:cover" loading="lazy">
+                    <button type="button" class="btn btn-sm btn-outline-danger d-block mt-1" [disabled]="salvando()" (click)="removerImagem(imagem)">Remover</button>
+                  </div>
+                }
+              </div>
+              <input type="file" class="form-control" multiple accept="image/jpeg,image/png,image/webp" (change)="selecionarImagens($event)" [disabled]="salvando() || imagens().length >= 3">
+              <p class="field-hint">Até três imagens JPG, PNG ou WEBP de 5 MB cada. {{ novasImagens().length }} novas selecionadas.</p>
+            } @else {
+              <p class="field-hint">O armazenamento de imagens está desativado neste ambiente.</p>
+            }
           </div>
           <div class="form-actions">
 
@@ -299,7 +293,7 @@
             <button
               type="submit"
               class="btn btn-green"
-              [disabled]="!formularioValido() || salvando() || carregandoAnexos()">
+              [disabled]="!formularioValido() || salvando()">
 
               <i
                 class="bi me-2"
@@ -321,11 +315,7 @@
 
     </div>
 
-    <!-- PAINEL LATERAL -->
-
     <div class="col-12 col-xl-4">
-
-      <!-- OBRA SELECIONADA -->
 
       @if (obraSelecionada(); as obra) {
 
@@ -356,8 +346,6 @@
         </section>
 
       }
-
-      <!-- DICAS DE ESCRITA -->
 
       <section class="side-panel">
 

@@ -1,4 +1,3 @@
-
 <div class="detalhes-page">
 
   <a routerLink="/biblioteca" class="back-link">
@@ -9,11 +8,9 @@
 
   </a>
 
-  @if (mensagem) { <div class="alert alert-success" role="status">{{mensagem}}</div> }
-  @if (erro && !formularioAberto) { <div class="alert alert-danger" role="alert">{{erro}}</div> }
+  @if (mensagem()) { <div class="alert alert-success" role="status">{{mensagem()}}</div> }
+  @if (erro() && !formularioAberto()) { <div class="alert alert-danger" role="alert">{{erro()}}</div> }
   @if (obra(); as item) {
-
-    <!-- INFORMAÇÕES DA OBRA -->
 
     <section class="obra-panel">
 
@@ -117,8 +114,6 @@
 
         </div>
 
-        <!-- PUBLICAÇÃO COM CONTROLE DE PERMISSÃO -->
-
         @if (permissao.podePublicarAnalises()) {
 
           <a
@@ -150,7 +145,7 @@
 
     </section>
 
-    @if (formularioAberto && permissao.podeGerenciarBiblioteca()) {
+    @if (formularioAberto() && permissao.podeGerenciarBiblioteca()) {
 
     <div class="custom-overlay" (click)="fecharFormulario()">
 
@@ -172,9 +167,9 @@
 
             </div>
 
-            @if (erro) {
+            @if (erro()) {
             <div class="alert alert-danger">
-                {{ erro }}
+                {{ erro() }}
             </div>
             }
 
@@ -216,7 +211,7 @@
                         <input id="categoria" class="form-control" name="categoria" [(ngModel)]="formulario.categoria"
                             placeholder="Ex.: Educação" list="categoriasSugeridas" required>
                         <datalist id="categoriasSugeridas">
-                          @for (categoria of categoriasSugeridas; track categoria) {
+                          @for (categoria of categoriasSugeridas(); track categoria) {
                             <option [value]="categoria"></option>
                           }
                         </datalist>
@@ -232,19 +227,6 @@
                     <textarea id="descricao" class="form-control" name="descricao" [(ngModel)]="formulario.descricao"
                         rows="4" placeholder="Escreva uma breve descrição..." required>
             </textarea>
-                </div>
-
-                <div class="mb-4">
-                    <label for="capaUrl" class="form-label">
-                        URL da capa (opcional)
-                    </label>
-
-                    <input id="capaUrl" type="url" class="form-control" name="capaUrl" [(ngModel)]="formulario.capaUrl"
-                        placeholder="https://...">
-                    <small class="text-muted d-block mt-2">A capa preencherá o card sem deformar a imagem. As bordas poderão ser recortadas.</small>
-                    @if (formulario.capaUrl.trim()) {
-                      <div class="cover-preview mt-3"><img [src]="formulario.capaUrl" alt="Prévia da capa" referrerpolicy="no-referrer"></div>
-                    }
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">
@@ -269,10 +251,6 @@
     </div>
 
     }
-
-
-
-    <!-- ANÁLISES DA COMUNIDADE -->
 
     <section class="reviews-section">
 
@@ -369,8 +347,6 @@
     </section>
 
   } @else {
-
-    <!-- OBRA NÃO ENCONTRADA -->
 
     <div class="empty-state">
 

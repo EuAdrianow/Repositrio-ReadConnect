@@ -1,12 +1,11 @@
-import { nomeTipoObra, iconeTipoObra } from '../../models/obra';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AnaliseService } from '../../services/analise';
-import { ReviewCard } from '../../components/review-card/review-card';
-import { ObraService } from '../../services/obra';
 import { AuthService } from '../../services/auth';
-import { UsuarioService } from '../../services/usuario';
 import { PermissaoService } from '../../services/permissao';
+import { Obra, nomeTipoObra, iconeTipoObra } from '../../models/obra';
+import { Analise } from '../../models/analise';
+import { ReviewCard } from '../../components/review-card/review-card';
+
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -15,53 +14,61 @@ import { PermissaoService } from '../../services/permissao';
   styleUrl: './home.css'
 })
 export class Home {
+  private readonly auth = inject(AuthService);
+  readonly permissao = inject(PermissaoService);
   readonly nomeTipoObra = nomeTipoObra;
   readonly iconeTipoObra = iconeTipoObra;
-  readonly permissao = inject(PermissaoService);
-  private obraService = inject(ObraService);
-  private analiseService = inject(AnaliseService);
-  private authService = inject(AuthService);
-  private usuarioService = inject(UsuarioService);
-  primeiroNome = computed(() => {
-    const nome = this.authService.usuario()?.nome;
-    return nome?.trim().split(/\s+/)[0]
-      ?? 'Leitor';
-  });
-  totalLeitores = computed(() => this.usuarioService.listar().filter(usuario => usuario.tipo !== 'DEMO').length);
-  analisesRecentes = computed(() => [...this.analiseService.analises()]
-    .sort((a, b) => new Date(b.dataPublicacao).getTime() -
-    new Date(a.dataPublicacao).getTime())
-    .slice(0, 3));
-  obterTituloObra(id: number): string {
-    return this.obraService.buscarPorId(id)?.titulo
-      ?? 'Obra indisponível';
+  readonly obras = signal<Obra[]>([]);
+  readonly analises = signal<Analise[]>([]);
+  readonly totalLeitores = signal(0);
+  readonly erro = signal('');
+  readonly ocupado = signal(false);
+  readonly primeiroNome = computed(() => this.auth.usuario()?.nome.trim().split(/\s+/)[0] ?? 'Leitor');
+  readonly totalObras = computed(() => this.obras().length);
+  readonly totalTipos = computed(() => new Set(this.obras().map(obra => obra.tipo)).size);
+  readonly totalAnalises = computed(() => this.analises().length);
+  readonly analisesRecentes = computed(() => this.analises().slice(0, 3));
+  readonly obrasDestaque = computed(() => [...this.obras()].sort((a, b) => b.quantidadeAnalises - a.quantidadeAnalises).slice(0, 3));
+  readonly obrasRecentes = computed(() => [...this.obras()].sort((a, b) => b.dataCadastro.localeCompare(a.dataCadastro)).slice(0, 3));
+
+  constructor() {
+    void this.carregar();
   }
-  obras = this.obraService.obras;
-  totalObras = computed(() => this.obras().length);
-  totalTipos = computed(() => new Set(this.obras().map(obra => obra.tipo)).size);
-  totalAnalises = computed(() => this.analiseService.analises().length);
-  obrasDestaque = computed(() => [...this.obras()]
-    .sort((a, b) => b.quantidadeAnalises - a.quantidadeAnalises)
-    .slice(0, 3));
-  obrasRecentes = computed(() => [...this.obras()]
-    .sort((a, b) => new Date(b.dataCadastro).getTime() -
-    new Date(a.dataCadastro).getTime())
-    .slice(0, 3));
+
+  private async listar<T>(rota: string): Promise<T[]> {
+    const itens: T[] = [];
+    for (let pagina = 0; ; pagina++) {
+      const lote = await this.auth.requisicao<T[]>('GET', `${rota}?pagina=${pagina}&tamanho=100`);
+      itens.push(...lote);
+      if (lote.length < 100) return itens;
+    }
+  }
+
+  async carregar(): Promise<void> {
+    if (this.ocupado()) return;
+    this.ocupado.set(true);
+    this.erro.set('');
+    try {
+      const [obras, analises, leitores] = await Promise.all([
+        this.listar<Obra>('/biblioteca/obras'),
+        this.listar<Analise>('/analises'),
+        this.listar<{ id: number }>('/comunidade/leitores')
+      ]);
+      this.obras.set(obras);
+      this.analises.set(analises);
+      this.totalLeitores.set(leitores.length + (this.auth.isDemo() ? 0 : 1));
+    } catch (erro) {
+      this.erro.set(erro instanceof Error ? erro.message : 'Falha ao carregar a página.');
+    } finally {
+      this.ocupado.set(false);
+    }
+  }
+
   obterCorCapa(id: number): string {
-    const cores = [
-      '#ded3b7',
-      '#536c87',
-      '#a6b59a',
-      '#d9e4df',
-      '#b56f50',
-      '#e3ded3'
-    ];
-    return cores[(id - 1) % cores.length];
+    return ['#ded3b7', '#536c87', '#a6b59a', '#d9e4df', '#b56f50', '#e3ded3'][(id - 1) % 6];
   }
+
   obterCorTexto(id: number): string {
-    const indice = (id - 1) % 6;
-    return indice === 1 || indice === 4
-      ? '#ffffff'
-      : '#253c33';
+    return [1, 4].includes((id - 1) % 6) ? '#ffffff' : '#253c33';
   }
 }

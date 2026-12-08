@@ -60,3 +60,20 @@ Thumbs.db
 # Sistema operacional
 .DS_Store
 Thumbs.db
+
+node_modules/
+dist/
+.angular/
+backend/target/
+
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+
+readconnect_backup.sql
+readconnect.env
+
+.metadata/

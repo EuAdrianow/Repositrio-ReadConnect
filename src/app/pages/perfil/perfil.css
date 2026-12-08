@@ -16,7 +16,7 @@
   background: var(--background);
   color: var(--text);
 }
-/* CABEÇALHO */
+
 
 .page-header {
   margin-bottom: 25px;
@@ -32,7 +32,7 @@
   font-size: 14px;
   margin: 0;
 }
-/* BANNER */
+
 
 .profile-banner {
   position: relative;
@@ -82,7 +82,7 @@
   opacity: 0.07;
   transform: rotate(-15deg);
 }
-/* CARD DO PERFIL */
+
 
 .profile-card {
   position: relative;
@@ -168,7 +168,7 @@
   background: var(--border);
   margin: 25px 0;
 }
-/* BIOGRAFIA */
+
 
 .profile-biography h3 {
   font-size: 16px;
@@ -193,7 +193,7 @@
   font-weight: 600;
   padding: 10px 0 0;
 }
-/* SEÇÕES */
+
 
 .statistics-section,
 .activity-section,
@@ -228,7 +228,7 @@
 .view-all:hover {
   text-decoration: underline;
 }
-/* ESTATÍSTICAS */
+
 
 .stat-card {
   height: 100%;
@@ -271,7 +271,7 @@
   margin: 0;
   color: var(--text);
 }
-/* PUBLICAÇÕES */
+
 
 .activity-card,
 .account-card {
@@ -355,7 +355,7 @@
   background: var(--primary);
   color: #ffffff;
 }
-/* ESTADO VAZIO */
+
 
 .activity-empty {
   text-align: center;
@@ -384,7 +384,7 @@
   margin: 0 auto 20px;
   line-height: 1.8;
 }
-/* INFORMAÇÕES DA CONTA */
+
 
 .account-row {
   display: flex;
@@ -426,7 +426,7 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-/* MODAL */
+
 
 .profile-modal-backdrop {
   position: fixed;
@@ -477,7 +477,7 @@
 .modal-close:hover {
   color: var(--text);
 }
-/* EDITOR DE FOTO */
+
 
 .photo-editor {
   display: flex;
@@ -519,7 +519,7 @@
   font-size: 12px;
   padding: 0;
 }
-/* FORMULÁRIO */
+
 
 .form-field {
   margin-bottom: 22px;
@@ -595,7 +595,7 @@
   padding: 11px 18px;
   font-size: 13px;
 }
-/* RODAPÉ */
+
 
 .profile-footer {
   margin-top: 35px;
@@ -605,7 +605,7 @@
   font-size: 11px;
   border-top: 1px solid var(--border);
 }
-/* RESPONSIVIDADE */
+
 
 @media (max-width: 1200px) {
   .perfil-page {
@@ -690,3 +690,15 @@
     gap: 15px;
   }
 }
+
+.personalizar-perfil {
+  margin: 24px 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e2e7df;
+  border-radius: 16px;
+}
+.personalizar-perfil h2 { font: 700 23px Georgia, serif; }
+.banner-imagem { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.banner-personalizado .banner-content { visibility: hidden; }
+.banner-personalizado .banner-decoration { display: none; }

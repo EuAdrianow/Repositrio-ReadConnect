@@ -3,21 +3,21 @@
   <div class="d-flex justify-content-between flex-wrap gap-3 align-items-start">
     <div><h1>Notificações</h1><p class="rc-muted">Acompanhe as interações e respostas recebidas.</p></div>
     <div class="d-flex flex-wrap gap-2">
-      <button type="button" class="btn btn-outline-success" [disabled]="!service.naoLidas()" (click)="marcarTodas()"><i class="bi bi-check2-all me-1" aria-hidden="true"></i> Marcar todas como lidas</button>
-      <button type="button" class="btn btn-outline-danger" [disabled]="!service.itens().length" (click)="excluirTodas()"><i class="bi bi-trash me-1" aria-hidden="true"></i> Excluir todas</button>
+      <button type="button" class="btn btn-outline-success" [disabled]="!naoLidas()" (click)="marcarTodas()"><i class="bi bi-check2-all me-1" aria-hidden="true"></i> Marcar todas como lidas</button>
+      <button type="button" class="btn btn-outline-danger" [disabled]="!itens().length" (click)="excluirTodas()"><i class="bi bi-trash me-1" aria-hidden="true"></i> Excluir todas</button>
     </div>
   </div>
-  @if(erro){<p class="alert alert-danger" role="alert">{{erro}}</p>}
-  @for(n of service.itens();track n.id){
-    <article class="rc-panel d-flex flex-wrap gap-3 align-items-center" [style.border-left]="service.estaLida(n.id)?'':'4px solid #315943'">
+  @if(erro()){<p class="alert alert-danger" role="alert">{{erro()}}</p>}
+  @for(n of itens();track n.id){
+    <article class="rc-panel d-flex flex-wrap gap-3 align-items-center" [style.border-left]="n.lida?'':'4px solid #315943'">
       <i class="bi fs-4 text-success {{n.icone}}" aria-hidden="true"></i>
       <div class="flex-grow-1" style="min-width: 0; overflow-wrap: anywhere;">
-        <a class="rc-profile-link" [routerLink]="n.rota" (click)="marcar([n.id])">{{n.texto}}</a>
-        <div class="rc-muted small">{{n.data|date:'dd/MM/yyyy HH:mm'}} @if(!service.estaLida(n.id)){ · Não lida }</div>
+        <button class="btn btn-link rc-profile-link p-0 text-start" (click)="abrir(n)">{{n.texto}}</button>
+        <div class="rc-muted small">{{n.data|date:'dd/MM/yyyy HH:mm'}} @if(!n.lida){ · Não lida }</div>
       </div>
       <div class="d-flex gap-2 ms-auto flex-shrink-0">
-        <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="service.estaLida(n.id)" (click)="marcar([n.id])" aria-label="Marcar como lida" title="Marcar como lida"><i class="bi bi-check2" aria-hidden="true"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-danger" (click)="excluir(n.id)" aria-label="Excluir notificação" title="Excluir notificação"><i class="bi bi-trash" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="n.lida" (click)="acao('PUT', '/' + n.id + '/lida')" aria-label="Marcar como lida" title="Marcar como lida"><i class="bi bi-check2" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="acao('DELETE', '/' + n.id)" aria-label="Excluir notificação" title="Excluir notificação"><i class="bi bi-trash" aria-hidden="true"></i></button>
       </div>
     </article>
   }@empty{

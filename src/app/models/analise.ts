@@ -10,4 +10,5 @@ export interface Analise {
   dataPublicacao: string;
   dataAtualizacao?: string;
   imagens?: string[];
+  curtidaPorMim?: boolean;
 }

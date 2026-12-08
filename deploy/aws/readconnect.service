@@ -1,0 +1,21 @@
+[Unit]
+Description=ReadConnect API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=readconnect
+Group=readconnect
+WorkingDirectory=/opt/readconnect
+EnvironmentFile=/etc/readconnect/readconnect.env
+ExecStart=/usr/bin/java -Xms256m -Xmx768m -jar /opt/readconnect/backend.jar
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

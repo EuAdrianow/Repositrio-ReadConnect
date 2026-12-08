@@ -73,6 +73,8 @@ import java.util.*;
         if(!"EXCLUIR".equals(confirmacao))throw erro(HttpStatus.BAD_REQUEST,"Confirmacao invalida");
         senha(c,atual);
         db.update("INSERT INTO arquivos_pendentes_exclusao(objeto_s3) SELECT a.objeto_s3 FROM anexos a JOIN analises b ON a.analise_id=b.id WHERE b.usuario_id=? ON DUPLICATE KEY UPDATE objeto_s3=arquivos_pendentes_exclusao.objeto_s3",id);
+        MidiaService.enfileirarUrl(db, db.queryForObject("SELECT foto_url FROM usuarios WHERE id = ?", String.class, id));
+        MidiaService.enfileirarUrl(db, db.queryForObject("SELECT banner_url FROM usuarios WHERE id = ?", String.class, id));
         db.update("DELETE FROM usuarios WHERE id=?",id);
     }
     @Transactional public void cargo(Long ator,Long alvo,TipoUsuario tipo) {

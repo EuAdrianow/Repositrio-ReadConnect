@@ -47,17 +47,22 @@ public class SecurityConfig {
                 }))
             .addFilterBefore(new OpaqueTokenAuthenticationFilter(auth), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(a -> a
-                .requestMatchers(HttpMethod.GET, "/api/status", "/actuator/health").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/status", "/actuator/health", "/api/midia/publica/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/cadastro", "/api/auth/login", "/api/auth/demo",
                     "/api/moderacao/recursos/consultar", "/api/moderacao/recursos/enviar").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/auth/me", "/api/auth/permissoes/admin",
                     "/api/auth/permissoes/raiz", "/api/auth/permissoes/interacao").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/auth/logout", "/api/auth/logout-todos").authenticated()
                 .requestMatchers("/api/usuarios/**", "/api/moderacao/**").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/personalizacao/**", "/api/midia/disponibilidade").authenticated()
+                .requestMatchers("/api/personalizacao/**", "/api/midia/**", "/api/estatisticas", "/api/estatisticas/**").hasAnyRole("LEITOR", "ADMIN", "SUPER_ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/biblioteca/**").authenticated()
                 .requestMatchers("/api/biblioteca/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/analises/**").authenticated()
                 .requestMatchers("/api/analises/**").hasAnyRole("LEITOR", "ADMIN", "SUPER_ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/comunidade/**").authenticated()
+                .requestMatchers("/api/comunidade/**").hasAnyRole("LEITOR", "ADMIN", "SUPER_ADMIN")
+                .requestMatchers("/api/comunicacao/**").hasAnyRole("LEITOR", "ADMIN", "SUPER_ADMIN")
                 .anyRequest().denyAll())
             .build();
     }

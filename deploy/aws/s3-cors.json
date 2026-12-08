@@ -1,0 +1,9 @@
+[
+  {
+    "AllowedOrigins": ["https://SEU-DOMINIO"],
+    "AllowedMethods": ["PUT", "GET", "HEAD"],
+    "AllowedHeaders": ["Content-Type", "Content-Length", "x-amz-*"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 300
+  }
+]

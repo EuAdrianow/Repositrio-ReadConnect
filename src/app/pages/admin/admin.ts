@@ -1,46 +1,61 @@
-import { Moderacao } from '../../components/moderacao/moderacao';
-import { PermissaoService } from '../../services/permissao';
-import { nomeTipoUsuario } from '../../models/usuario';
-import { Component, inject, computed } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../../services/auth';
 import { RouterLink } from '@angular/router';
-import { ComunidadeService } from '../../services/comunidade';
-import { UsuarioService } from '../../services/usuario';
-import { ObraService } from '../../services/obra';
-import { AnaliseService } from '../../services/analise';
-@Component({ selector: 'app-admin', standalone: true, imports: [RouterLink, FormsModule, Moderacao], templateUrl: './admin.html' })
+import { AuthService } from '../../services/auth';
+import { listarApi } from '../../services/api-lista';
+import { Moderacao } from '../../components/moderacao/moderacao';
+
+interface Categoria { id: number; nome: string; }
+interface Registro { status: string; }
+
+@Component({ selector: 'app-admin', standalone: true, imports: [FormsModule, RouterLink, Moderacao], templateUrl: './admin.html' })
 export class Admin {
-  readonly nomeTipoUsuario = nomeTipoUsuario;
-  readonly permissao = inject(PermissaoService);
-  readonly auth = inject(AuthService);
-  pesquisa = '';
-  erro = '';
-  mensagem = '';
-  listarUsuarios() { const termo = this.pesquisa.trim().toLocaleLowerCase('pt-BR'); return this.usuarios.listar().filter(u => u.tipo !== 'DEMO' && `${u.nome} @${u.nickname} ${u.email}`.toLocaleLowerCase('pt-BR').includes(termo)); }
-  alterarTipo(id: number, tipo: 'LEITOR' | 'ADMIN'): void { if (!window.confirm(`Alterar a função desta conta para ${tipo}?`))
-    return; try {
-    this.usuarios.alterarTipo(id, tipo);
-    this.mensagem = 'Permissão atualizada.';
-    this.erro = '';
+  private readonly auth = inject(AuthService);
+  readonly erro = signal('');
+  readonly mensagem = signal('');
+  readonly ocupado = signal(false);
+  readonly contagens = signal([0, 0, 0, 0, 0]);
+  readonly categorias = signal<Categoria[]>([]);
+  categoria = '';
+  idEdicao: number | null = null;
+  readonly cards = computed(() => [
+    { titulo: 'Obras', n: this.contagens()[0], rota: '/biblioteca' },
+    { titulo: 'Leitores', n: this.contagens()[1], rota: '/comunidade' },
+    { titulo: 'Análises', n: this.contagens()[2], rota: '/analises' },
+    { titulo: 'Sugestões pendentes', n: this.contagens()[3], rota: '/sugestoes' },
+    { titulo: 'Chamados em aberto', n: this.contagens()[4], rota: '/suporte' }
+  ]);
+  constructor() { void this.carregar(); }
+  private async carregar(): Promise<void> {
+    try {
+      const [obras, leitores, analises, sugestoes, chamados, categorias] = await Promise.all([
+        listarApi<unknown>(this.auth, '/biblioteca/obras'), listarApi<unknown>(this.auth, '/comunidade/leitores'),
+        listarApi<unknown>(this.auth, '/analises'), listarApi<Registro>(this.auth, '/comunicacao/sugestoes?todos=true'),
+        listarApi<Registro>(this.auth, '/comunicacao/chamados?todos=true'), this.auth.requisicao<Categoria[]>('GET', '/biblioteca/categorias')
+      ]);
+      this.contagens.set([obras.length, leitores.length + 1, analises.length, sugestoes.filter(s => ['Pendente', 'Em análise'].includes(s.status)).length, chamados.filter(c => c.status !== 'Resolvido').length]);
+      this.categorias.set(categorias);
+    } catch (e) { this.erro.set(e instanceof Error ? e.message : 'Falha ao carregar painel.'); }
   }
-  catch (e) {
-    this.erro = e instanceof Error ? e.message : 'Não foi possível alterar.';
-    this.mensagem = '';
-  } }
-  importarCatalogo(): void { if (!window.confirm('Adicionar as obras do catálogo de exemplo que ainda não existem? Nenhum cadastro atual será substituído.'))
-    return; try {
-    const n = this.obras.importarCatalogo();
-    this.mensagem = n ? `${n} obras adicionadas sem substituir as existentes.` : 'Todas as obras do catálogo já estão cadastradas.';
-    this.erro = '';
+  editar(c: Categoria): void { this.idEdicao = c.id; this.categoria = c.nome; }
+  cancelar(): void { this.idEdicao = null; this.categoria = ''; }
+  private async executar(fn: () => Promise<void>): Promise<void> {
+    if (!this.auth.isAdmin() || this.ocupado()) return;
+    this.ocupado.set(true);
+    this.erro.set('');
+    try { await fn(); this.categorias.set(await this.auth.requisicao('GET', '/biblioteca/categorias')); this.mensagem.set('Categorias atualizadas.'); }
+    catch (e) { this.erro.set(e instanceof Error ? e.message : 'Falha na operação.'); }
+    finally { this.ocupado.set(false); }
   }
-  catch (e) {
-    this.erro = e instanceof Error ? e.message : 'Não foi possível importar.';
-    this.mensagem = '';
-  } }
-  private social = inject(ComunidadeService);
-  private usuarios = inject(UsuarioService);
-  private obras = inject(ObraService);
-  private analises = inject(AnaliseService);
-  readonly cards = computed(() => [{ titulo: 'Obras', n: this.obras.listar().length, rota: '/biblioteca' }, { titulo: 'Leitores', n: this.usuarios.listar().filter(u => u.tipo !== 'DEMO').length, rota: '/comunidade' }, { titulo: 'Análises', n: this.analises.listar().length, rota: '/comunidade' }, { titulo: 'Sugestões pendentes', n: this.social.todasSugestoes().filter(s => s.status === 'Pendente' || s.status === 'Em análise').length, rota: '/sugestoes' }, { titulo: 'Chamados em aberto', n: this.social.todosChamados().filter(c => c.status !== 'Resolvido').length, rota: '/suporte' }]);
+  salvar(): void {
+    if (!this.categoria.trim()) return;
+    void this.executar(async () => {
+      await this.auth.requisicao(this.idEdicao === null ? 'POST' : 'PUT', this.idEdicao === null ? '/biblioteca/categorias' : `/biblioteca/categorias/${this.idEdicao}`, { nome: this.categoria.trim() });
+      this.cancelar();
+    });
+  }
+  excluir(c: Categoria): void {
+    if (!confirm(`Excluir a categoria ${c.nome}?`)) return;
+    void this.executar(async () => { await this.auth.requisicao('DELETE', `/biblioteca/categorias/${c.id}`); });
+  }
 }

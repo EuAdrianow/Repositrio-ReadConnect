@@ -1,0 +1,11 @@
+{
+  "Rules": [
+    {
+      "ID": "ExpirarUploadsTemporarios",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "readconnect/temporarios/" },
+      "Expiration": { "Days": 1 },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 1 }
+    }
+  ]
+}

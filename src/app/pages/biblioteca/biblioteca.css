@@ -17,7 +17,7 @@
   background: var(--background);
   padding: 32px;
 }
-/* CABEÇALHO */
+
 
 .page-header {
   display: flex;
@@ -56,7 +56,7 @@
   background: var(--primary-dark);
   color: var(--white);
 }
-/* ESTATÍSTICAS */
+
 
 .stat-card {
   background: var(--white);
@@ -88,7 +88,7 @@
   font-weight: 700;
   margin: 3px 0 0;
 }
-/* PESQUISA E FILTROS */
+
 
 .filter-panel {
   background: var(--white);
@@ -155,7 +155,7 @@
   color: var(--white);
   border-color: var(--primary);
 }
-/* RESULTADOS */
+
 
 .results-header {
   display: flex;
@@ -173,7 +173,7 @@
   font-size: 13px;
   font-weight: 500;
 }
-/* CARDS */
+
 
 .book-card {
   display: flex;
@@ -294,7 +294,7 @@
   background: var(--primary);
   color: var(--white);
 }
-/* ESTADO VAZIO */
+
 
 .empty-state {
   text-align: center;
@@ -315,7 +315,7 @@
   color: var(--muted);
   font-size: 14px;
 }
-/* MODAIS */
+
 
 .custom-overlay {
   position: fixed;
@@ -383,7 +383,7 @@
   line-height: 1.8;
   font-size: 14px;
 }
-/* RESPONSIVIDADE */
+
 
 @media (max-width: 768px) {
   .biblioteca {

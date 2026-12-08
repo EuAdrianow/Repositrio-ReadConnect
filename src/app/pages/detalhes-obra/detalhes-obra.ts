@@ -1,109 +1,90 @@
-import { Obra, TIPOS_OBRA, CATEGORIAS_OBRA, nomeTipoObra } from '../../models/obra';
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink, Router } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ObraService } from '../../services/obra';
-import { AnaliseService } from '../../services/analise';
-import { ReviewCard } from '../../components/review-card/review-card';
+import { RouterLink, ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AuthService } from '../../services/auth';
 import { PermissaoService } from '../../services/permissao';
-@Component({
-  selector: 'app-detalhes-obra',
-  standalone: true,
-  imports: [
-    RouterLink,
-    ReviewCard, FormsModule
-  ],
-  templateUrl: './detalhes-obra.html',
-  styleUrl: './detalhes-obra.css'
-})
+import { Obra, TIPOS_OBRA, nomeTipoObra } from '../../models/obra';
+import { Analise } from '../../models/analise';
+import { listarApi } from '../../services/api-lista';
+import { ReviewCard } from '../../components/review-card/review-card';
+
+@Component({ selector: 'app-detalhes-obra', standalone: true, imports: [FormsModule, RouterLink, ReviewCard], templateUrl: './detalhes-obra.html', styleUrl: './detalhes-obra.css' })
 export class DetalhesObra {
-  readonly nomeTipoObra = nomeTipoObra;
+  private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   readonly permissao = inject(PermissaoService);
-  private route = inject(ActivatedRoute);
-  private obraService = inject(ObraService);
-  private analiseService = inject(AnaliseService);
-  private router = inject(Router);
+  readonly nomeTipoObra = nomeTipoObra;
   readonly tiposObra = TIPOS_OBRA;
-  readonly categoriasSugeridas = CATEGORIAS_OBRA;
-  formularioAberto = false;
+  readonly obraId = signal(0);
+  readonly obra = signal<Obra | null>(null);
+  readonly analises = signal<Analise[]>([]);
+  readonly categorias = signal<{ id: number; nome: string }[]>([]);
+  readonly categoriasSugeridas = computed(() => this.categorias().map(c => c.nome));
+  readonly estrelas = [1, 2, 3, 4, 5];
+  readonly erro = signal('');
+  readonly mensagem = signal('');
+  readonly formularioAberto = signal(false);
+  readonly ocupado = signal(false);
   idEdicao: number | null = null;
-  erro = '';
-  mensagem = '';
-  formulario = { titulo: '', autor: '', tipo: 'LIVRO' as Obra['tipo'], categoria: '', descricao: '', capaUrl: '' };
-  editarObra(item: Obra): void {
-    if (!this.permissao.podeGerenciarBiblioteca())
-      return;
-    this.formulario = { titulo: item.titulo, autor: item.autor, tipo: item.tipo, categoria: item.categoria, descricao: item.descricao, capaUrl: item.capaUrl };
-    this.idEdicao = item.id;
-    this.erro = this.mensagem = '';
-    this.formularioAberto = true;
-  }
-  fecharFormulario(): void { this.formularioAberto = false; this.idEdicao = null; this.erro = ''; }
-  salvarObra(): void {
-    if (!this.permissao.podeGerenciarBiblioteca() || this.idEdicao !== this.obraId())
-      return;
-    const f = this.formulario;
-    const dados = { ...f, titulo: f.titulo.trim(), autor: f.autor.trim(), categoria: f.categoria.trim(), descricao: f.descricao.trim(), capaUrl: f.capaUrl.trim() };
-    if (!dados.titulo || !dados.autor || !dados.categoria || !dados.descricao) {
-      this.erro = 'Preencha os campos obrigatórios.';
-      return;
-    }
-    try {
-      this.obraService.atualizar(this.obraId(), dados);
-      this.fecharFormulario();
-      this.mensagem = 'Obra atualizada com sucesso!';
-    }
-    catch (e) {
-      this.erro = e instanceof Error ? e.message : 'Não foi possível salvar.';
-    }
-  }
-  excluirObra(item: Obra): void {
-    if (!this.permissao.podeGerenciarBiblioteca() || item.id !== this.obraId())
-      return;
-    if (!window.confirm(`Excluir "${item.titulo}" e todas as suas análises, comentários, curtidas e anexos?`))
-      return;
-    try {
-      this.analiseService.excluirPorObra(item.id);
-      this.obraService.excluir(item.id);
-      void this.router.navigate(['/biblioteca']);
-    }
-    catch (e) {
-      this.erro = e instanceof Error ? e.message : 'Não foi possível excluir a obra.';
-    }
-  }
-  obraId = signal(0);
-  obra = computed(() => this.obraService.buscarPorId(this.obraId()));
-  analises = computed(() => this.analiseService
-    .listarPorObra(this.obraId())
-    .sort((a, b) => new Date(b.dataPublicacao).getTime() -
-    new Date(a.dataPublicacao).getTime()));
-  estrelas = [1, 2, 3, 4, 5];
+  formulario = { titulo: '', autor: '', tipo: 'LIVRO' as Obra['tipo'], categoria: '', descricao: '' };
+
   constructor() {
-    this.route.paramMap
-      .pipe(takeUntilDestroyed())
-      .subscribe(params => {
-      const id = Number(params.get('id'));
-      this.fecharFormulario();
-      this.mensagem = '';
-      this.obraId.set(id);
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p => {
+      this.obraId.set(Number(p.get('id')));
+      void this.carregar();
     });
   }
-  obterCorCapa(id: number): string {
-    const cores = [
-      '#ded3b7',
-      '#536c87',
-      '#a6b59a',
-      '#d9e4df',
-      '#b56f50',
-      '#e3ded3'
-    ];
-    return cores[(id - 1) % cores.length];
+
+  private async carregar(): Promise<void> {
+    const id = this.obraId();
+    this.ocupado.set(true);
+    this.erro.set('');
+    this.obra.set(null);
+    try {
+      const o = await this.auth.requisicao<Obra>('GET', `/biblioteca/obras/${id}`);
+      if (id !== this.obraId()) return;
+      this.obra.set(o);
+      this.analises.set(await listarApi<Analise>(this.auth, `/analises?obraId=${id}`));
+      if (this.permissao.isAdmin()) this.categorias.set(await this.auth.requisicao('GET', '/biblioteca/categorias'));
+    } catch (e) { this.erro.set(e instanceof Error ? e.message : 'Obra indisponível.'); }
+    finally { this.ocupado.set(false); }
   }
-  obterCorTexto(id: number): string {
-    const indice = (id - 1) % 6;
-    return indice === 1 || indice === 4
-      ? '#ffffff'
-      : '#253c33';
+
+  editarObra(o: Obra): void {
+    if (!this.permissao.isAdmin()) return;
+    this.idEdicao = o.id;
+    this.formulario = { titulo: o.titulo, autor: o.autor, tipo: o.tipo, categoria: o.categoria, descricao: o.descricao };
+    this.formularioAberto.set(true);
   }
+
+  fecharFormulario(): void { this.formularioAberto.set(false); }
+
+  async salvarObra(): Promise<void> {
+    if (!this.permissao.isAdmin() || this.ocupado()) return;
+    this.ocupado.set(true);
+    try {
+      const categoria = this.categorias().find(c => c.nome === this.formulario.categoria);
+      if (!categoria) throw new Error('Selecione uma categoria cadastrada.');
+      await this.auth.requisicao('PUT', `/biblioteca/obras/${this.obraId()}`, { ...this.formulario, categoriaId: categoria.id });
+      this.fecharFormulario();
+      await this.carregar();
+      this.mensagem.set('Obra atualizada.');
+    } catch (e) { this.erro.set(e instanceof Error ? e.message : 'Falha ao salvar.'); }
+    finally { this.ocupado.set(false); }
+  }
+
+  async excluirObra(o: Obra): Promise<void> {
+    if (!this.permissao.isAdmin() || this.ocupado() || !confirm(`Excluir "${o.titulo}" e todas as análises?`)) return;
+    this.ocupado.set(true);
+    try {
+      await this.auth.requisicao('DELETE', `/biblioteca/obras/${o.id}`);
+      await this.router.navigate(['/biblioteca']);
+    } catch (e) { this.erro.set(e instanceof Error ? e.message : 'Falha ao excluir.'); }
+    finally { this.ocupado.set(false); }
+  }
+
+  obterCorCapa(id: number): string { return ['#ded3b7', '#536c87', '#a6b59a', '#d9e4df', '#b56f50', '#e3ded3'][(id - 1) % 6]; }
+  obterCorTexto(id: number): string { return [1, 4].includes((id - 1) % 6) ? '#ffffff' : '#253c33'; }
 }

@@ -120,6 +120,7 @@ public class BibliotecaService {
             WHERE a.obra_id = ?
             ON DUPLICATE KEY UPDATE objeto_s3 = arquivos_pendentes_exclusao.objeto_s3
             """, id);
+        MidiaService.enfileirarUrl(db, db.queryForObject("SELECT capa_url FROM obras WHERE id = ?", String.class, id));
         db.update("DELETE FROM obras WHERE id = ?", id);
         db.update("INSERT INTO logs_administrativos (ator_id, acao, alvo_id) VALUES (?, ?, ?)",
             ator, "EXCLUIR_OBRA", id);

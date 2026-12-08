@@ -1,9 +1,9 @@
+import { MidiaService } from '../../services/midia';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AnaliseService } from '../../services/analise';
-import { Obra, TipoObra, TIPOS_OBRA, CATEGORIAS_OBRA, nomeTipoObra, iconeTipoObra } from '../../models/obra';
-import { ObraService } from '../../services/obra';
+import { AuthService } from '../../services/auth';
+import { Obra, TipoObra, TIPOS_OBRA, nomeTipoObra, iconeTipoObra } from '../../models/obra';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PermissaoService } from '../../services/permissao';
@@ -18,22 +18,29 @@ export class Biblioteca {
   readonly nomeTipoObra = nomeTipoObra;
   readonly iconeTipoObra = iconeTipoObra;
   readonly permissao = inject(PermissaoService);
-  private obraService = inject(ObraService);
-  private analiseService = inject(AnaliseService);
+  private readonly auth = inject(AuthService);
+  readonly midia = inject(MidiaService);
+  capaArquivo: File | null = null;
+  removerCapa = false;
+  readonly categorias = signal<{ id: number; nome: string }[]>([]);
+  readonly ocupado = signal(false);
+  readonly falha = signal('');
   private route = inject(ActivatedRoute);
   constructor() {
+    void this.carregar();
+    void this.midia.consultar().catch(() => {});
     this.route.queryParamMap
       .pipe(takeUntilDestroyed())
       .subscribe(params => {
-      const termo = params.get('pesquisa') ?? '';
-      this.limparFiltros();
-      this.pesquisa.set(termo);
-    });
+        const termo = params.get('pesquisa') ?? '';
+        this.limparFiltros();
+        this.pesquisa.set(termo);
+      });
   }
-  obras = this.obraService.obras;
+  readonly obras = signal<Obra[]>([]);
   pesquisa = signal('');
   readonly tiposObra = TIPOS_OBRA;
-  readonly categoriasSugeridas = CATEGORIAS_OBRA;
+  readonly categoriasSugeridas = computed(() => this.categorias().map(c => c.nome));
   filtroTipo = signal<TipoObra | 'TODOS'>('TODOS');
   filtroCategoria = signal('');
   categoriasDisponiveis = computed(() => [...new Set(this.obras().map(obra => obra.categoria))].sort((a, b) => a.localeCompare(b, 'pt-BR')));
@@ -44,6 +51,30 @@ export class Biblioteca {
   mensagem = '';
   erro = '';
   formulario = this.criarFormulario();
+  async carregar(): Promise<void> {
+    if (this.ocupado()) {
+      return;
+    }
+
+    this.ocupado.set(true);
+    this.falha.set('');
+    try {
+      const obras: Obra[] = [];
+      for (let pagina = 0; ; pagina++) {
+        const lote = await this.auth.requisicao<Obra[]>('GET', `/biblioteca/obras?pagina=${pagina}&tamanho=100`);
+        obras.push(...lote);
+        if (lote.length < 100) break;
+      }
+      this.obras.set(obras);
+      if (this.auth.isAdmin()) {
+        this.categorias.set(await this.auth.requisicao<{ id: number; nome: string }[]>('GET', '/biblioteca/categorias'));
+      }
+    } catch (erro) {
+      this.falha.set(erro instanceof Error ? erro.message : 'Falha ao consultar a biblioteca.');
+    } finally {
+      this.ocupado.set(false);
+    }
+  }
   private criarFormulario() {
     return {
       titulo: '',
@@ -109,6 +140,8 @@ export class Biblioteca {
       return;
     }
     this.formulario = this.criarFormulario();
+    this.capaArquivo = null;
+    this.removerCapa = false;
     this.idEdicao = null;
     this.erro = '';
     this.mensagem = '';
@@ -119,7 +152,22 @@ export class Biblioteca {
     this.erro = '';
     this.idEdicao = null;
   }
-  salvarObra(): void {
+  selecionarCapa(evento: Event): void {
+    const input = evento.target as HTMLInputElement;
+    const arquivo = input.files?.[0];
+    if (!arquivo) return;
+    try {
+      this.midia.validar('CAPA', arquivo);
+      this.capaArquivo = arquivo;
+      this.removerCapa = false;
+      this.erro = '';
+    } catch (e) {
+      this.erro = e instanceof Error ? e.message : 'Imagem inválida.';
+      input.value = '';
+    }
+  }
+
+  async salvarObra(): Promise<void> {
     if (!this.permissao.podeGerenciarBiblioteca()) {
       return;
     }
@@ -138,20 +186,38 @@ export class Biblioteca {
       this.erro = 'Preencha todos os campos obrigatórios.';
       return;
     }
+    if (this.ocupado()) return;
+    this.ocupado.set(true);
     try {
+      const categoria = this.categorias().find(c => c.nome === dados.categoria);
+      if (!categoria) throw new Error('Selecione uma categoria cadastrada.');
+      const corpo = { titulo: dados.titulo, autor: dados.autor, tipo: dados.tipo,
+        categoriaId: categoria.id, descricao: dados.descricao };
       if (this.idEdicao !== null) {
-        this.obraService.atualizar(this.idEdicao, dados);
+        await this.auth.requisicao<Obra>('PUT', `/biblioteca/obras/${this.idEdicao}`, corpo);
         this.mensagem = 'Obra atualizada com sucesso!';
       }
       else {
-        this.obraService.cadastrar(dados);
+        const criada = await this.auth.requisicao<Obra>('POST', '/biblioteca/obras', corpo);
+        this.idEdicao = criada.id;
         this.mensagem = 'Obra cadastrada com sucesso!';
+      }
+      if (this.idEdicao !== null && this.capaArquivo) {
+        await this.midia.enviar('CAPA', this.idEdicao, this.capaArquivo);
+        this.capaArquivo = null;
+      } else if (this.idEdicao !== null && this.removerCapa) {
+        await this.midia.remover('CAPA', this.idEdicao);
       }
       this.fecharFormulario();
       this.limparFiltros();
+      this.ocupado.set(false);
+      await this.carregar();
     }
-    catch {
-      this.erro = 'Não foi possível salvar a obra.';
+    catch (erro) {
+      this.erro = erro instanceof Error ? erro.message : 'Não foi possível salvar a obra.';
+      if (this.idEdicao !== null && this.capaArquivo) this.erro += ' Os dados da obra podem já estar salvos; tente enviar a capa novamente.';
+    } finally {
+      this.ocupado.set(false);
     }
   }
   verDetalhes(obra: Obra): void {
@@ -172,13 +238,15 @@ export class Biblioteca {
       descricao: obra.descricao,
       capaUrl: obra.capaUrl
     };
+    this.capaArquivo = null;
+    this.removerCapa = false;
     this.idEdicao = obra.id;
     this.obraSelecionada = null;
     this.erro = '';
     this.mensagem = '';
     this.formularioAberto = true;
   }
-  excluirObra(obra: Obra): void {
+  async excluirObra(obra: Obra): Promise<void> {
     if (!this.permissao.podeGerenciarBiblioteca()) {
       return;
     }
@@ -186,15 +254,20 @@ export class Biblioteca {
     if (!confirmou) {
       return;
     }
+    if (this.ocupado()) return;
+    this.ocupado.set(true);
     try {
-      this.analiseService.excluirPorObra(obra.id);
-      this.obraService.excluir(obra.id);
+      await this.auth.requisicao<void>('DELETE', `/biblioteca/obras/${obra.id}`);
+      this.ocupado.set(false);
+      await this.carregar();
       this.obraSelecionada = null;
       this.mensagem = 'Obra excluída com sucesso!';
       this.erro = '';
     }
     catch {
       this.erro = 'Não foi possível excluir a obra.';
+    } finally {
+      this.ocupado.set(false);
     }
   }
   obterCorCapa(id: number): string {

@@ -1,6 +1,11 @@
 <div class="biblioteca">
+    @if (ocupado()) {
+        <p role="status">Carregando biblioteca...</p>
+    }
+    @if (falha()) {
+        <div class="alert alert-danger">{{ falha() }} <button class="btn btn-outline-danger btn-sm" (click)="carregar()">Tentar novamente</button></div>
+    }
 
-    <!-- CABEÇALHO -->
     <header class="page-header">
         <div>
             <span class="eyebrow">EXPLORE O CONHECIMENTO</span>
@@ -17,7 +22,6 @@
         }
     </header>
 
-    <!-- MENSAGENS -->
     @if (mensagem) {
     <div class="alert alert-success d-flex align-items-center">
         <i class="bi bi-check-circle me-2"></i>
@@ -34,7 +38,6 @@
     </div>
     }
 
-    <!-- ESTATÍSTICAS -->
     <section class="row g-3 mb-4">
 
         <div class="col-12 col-sm-4">
@@ -75,7 +78,6 @@
 
     </section>
 
-    <!-- PESQUISA E FILTROS -->
     <section class="filter-panel">
 
         <div class="filter-row">
@@ -127,7 +129,6 @@
 
     </section>
 
-    <!-- QUANTIDADE DE RESULTADOS -->
     <div class="results-header">
 
         <span>
@@ -144,7 +145,6 @@
 
     </div>
 
-    <!-- LISTAGEM DINÂMICA -->
     <section class="row g-4">
 
         @for (obra of obrasFiltradas(); track obra.id) {
@@ -153,7 +153,6 @@
 
             <article class="book-card">
 
-                <!-- CAPA -->
                 <div class="book-cover" [style.background-color]="obterCorCapa(obra.id)"
                     [style.color]="obterCorTexto(obra.id)">
 
@@ -176,7 +175,6 @@
 
                 </div>
 
-                <!-- INFORMAÇÕES -->
                 <div class="book-info">
 
                     <div class="d-flex gap-2 flex-wrap">
@@ -220,7 +218,6 @@
 
                         Ver detalhes
                         <i class="bi bi-arrow-right"></i>
-
                     </a>
 
                     <div class="d-flex gap-2 mt-2">
@@ -245,7 +242,6 @@
                         </button>
 
                         }
-
 
                     </div>
 
@@ -281,7 +277,6 @@
 
     </section>
 
-    <!-- MODAL DE CADASTRO E EDIÇÃO -->
     @if (formularioAberto) {
 
     <div class="custom-overlay" (click)="fecharFormulario()">
@@ -348,7 +343,7 @@
                         <input id="categoria" class="form-control" name="categoria" [(ngModel)]="formulario.categoria"
                             placeholder="Ex.: Educação" list="categoriasSugeridas" required>
                         <datalist id="categoriasSugeridas">
-                          @for (categoria of categoriasSugeridas; track categoria) {
+                          @for (categoria of categoriasSugeridas(); track categoria) {
                             <option [value]="categoria"></option>
                           }
                         </datalist>
@@ -366,18 +361,21 @@
             </textarea>
                 </div>
 
-                <div class="mb-4">
-                    <label for="capaUrl" class="form-label">
-                        URL da capa (opcional)
-                    </label>
-
-                    <input id="capaUrl" type="url" class="form-control" name="capaUrl" [(ngModel)]="formulario.capaUrl"
-                        placeholder="https://...">
-                    <small class="text-muted d-block mt-2">A capa preencherá o card sem deformar a imagem. As bordas poderão ser recortadas.</small>
-                    @if (formulario.capaUrl.trim()) {
-                      <div class="cover-preview mt-3"><img [src]="formulario.capaUrl" alt="Prévia da capa" referrerpolicy="no-referrer"></div>
-                    }
-                </div>
+                @if (midia.habilitado()) {
+                    <div class="mb-3">
+                        <label for="capaObra" class="form-label">Capa da obra (opcional)</label>
+                        <input id="capaObra" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" (change)="selecionarCapa($event)" [disabled]="ocupado()">
+                        <small class="text-muted">JPG, PNG ou WEBP, até 5 MB.</small>
+                        @if (formulario.capaUrl) {
+                            <div class="form-check mt-2">
+                                <input id="removerCapa" type="checkbox" class="form-check-input" name="removerCapa" [(ngModel)]="removerCapa" (ngModelChange)="capaArquivo = null">
+                                <label for="removerCapa" class="form-check-label">Remover capa atual</label>
+                            </div>
+                        }
+                    </div>
+                } @else {
+                    <p class="text-muted">O armazenamento de imagens está desativado neste ambiente.</p>
+                }
 
                 <div class="d-flex justify-content-end gap-2">
 
@@ -387,7 +385,7 @@
 
                     </button>
 
-                    <button type="submit" class="btn btn-green">
+                    <button type="submit" class="btn btn-green" [disabled]="ocupado()">
                         <i class="bi bi-check-lg me-1"></i>
                         Salvar obra
                     </button>
@@ -402,7 +400,6 @@
 
     }
 
-    <!-- MODAL DE DETALHES -->
     @if (obraSelecionada; as obra) {
 
     <div class="custom-overlay" (click)="fecharDetalhes()">
@@ -441,6 +438,7 @@
 
             <div class="d-flex gap-2 flex-wrap">
 
+                @if (permissao.podeGerenciarBiblioteca()) {
                 <button class="btn btn-green" (click)="editarObra(obra)">
 
                     <i class="bi bi-pencil me-1"></i>
@@ -454,6 +452,8 @@
                     Excluir obra
 
                 </button>
+
+                }
 
                 <button class="btn btn-outline-secondary ms-auto" (click)="fecharDetalhes()">
 

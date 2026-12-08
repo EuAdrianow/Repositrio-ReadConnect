@@ -1,6 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Obra, tipoObraValido } from '../models/obra';
-import { CATALOGO_INICIAL } from '../models/catalogo-inicial';
 import { PermissaoService } from './permissao';
 @Injectable({
   providedIn: 'root'
@@ -103,33 +102,15 @@ export class ObraService {
     localStorage.setItem(this.storageKey, JSON.stringify(obras));
     this.obrasSignal.set(obras);
   }
-  // READ - Listar todas as obras
+
   listar(): Obra[] {
     return this.obras();
   }
-  // READ - Buscar uma obra pelo ID
+
   buscarPorId(id: number): Obra | undefined {
     return this.obras().find(obra => obra.id === id);
   }
-  importarCatalogo(): number {
-    this.permissao.exigirAdministrador();
-    const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase('pt-BR');
-    const atuais = this.obras();
-    const existentes = new Set(atuais.map(o => `${normalizar(o.titulo)}|${o.tipo}`));
-    let id = Math.max(0, ...atuais.map(o => o.id));
-    const novas: Obra[] = [];
-    for (const dados of CATALOGO_INICIAL) {
-      const chave = `${normalizar(dados.titulo)}|${dados.tipo}`;
-      if (existentes.has(chave))
-        continue;
-      existentes.add(chave);
-      novas.push({ ...dados, id: ++id, avaliacao: 0, quantidadeAnalises: 0, dataCadastro: new Date().toISOString() });
-    }
-    if (novas.length)
-      this.salvarObras([...atuais, ...novas]);
-    return novas.length;
-  }
-  // CREATE - Cadastrar uma nova obra
+
   cadastrar(dados: Omit<Obra, 'id' | 'avaliacao' | 'quantidadeAnalises' | 'dataCadastro'>): Obra {
     this.permissao.exigirAdministrador();
     if (!tipoObraValido(dados.tipo)) {
@@ -149,7 +130,7 @@ export class ObraService {
     ]);
     return novaObra;
   }
-  // UPDATE - Atualizar uma obra
+
   atualizar(id: number, dados: Partial<Omit<Obra, 'id' | 'avaliacao' | 'quantidadeAnalises' | 'dataCadastro'>>): void {
     this.permissao.exigirAdministrador();
     const obra = this.buscarPorId(id);
@@ -172,7 +153,7 @@ export class ObraService {
       : item);
     this.salvarObras(obrasAtualizadas);
   }
-  // SINCRONIZAÇÃO AUTOMÁTICA DAS AVALIAÇÕES
+
   sincronizarAvaliacoes(id: number, avaliacao: number, quantidadeAnalises: number): void {
     if (!Number.isFinite(avaliacao) ||
       avaliacao < 0 ||
@@ -190,7 +171,7 @@ export class ObraService {
       : obra);
     this.salvarObras(obrasAtualizadas);
   }
-  // DELETE - Excluir uma obra
+
   excluir(id: number): void {
     this.permissao.exigirAdministrador();
     if (!this.buscarPorId(id)) {

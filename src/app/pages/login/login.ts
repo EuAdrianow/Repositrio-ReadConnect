@@ -3,7 +3,6 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
-import { EMAIL_DEMONSTRACAO } from '../../models/usuario';
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -53,9 +52,17 @@ export class Login {
       this.carregando.set(false);
     }
   }
-  preencherDemonstracao(): void {
-    this.email.set(EMAIL_DEMONSTRACAO);
-    this.senha.set('ReadConnect123');
+  async preencherDemonstracao(): Promise<void> {
+    if (this.carregando()) return;
+    this.carregando.set(true);
     this.erro.set('');
+    try {
+      await this.authService.demo();
+      await this.router.navigate(['/']);
+    } catch (erro) {
+      this.erro.set(erro instanceof Error ? erro.message : 'Não foi possível entrar.');
+    } finally {
+      this.carregando.set(false);
+    }
   }
 }

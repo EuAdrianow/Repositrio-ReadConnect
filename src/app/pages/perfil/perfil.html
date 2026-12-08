@@ -1,7 +1,5 @@
 <div class="perfil-page">
 
-    <!-- CABEÇALHO -->
-
     <header class="page-header">
 
         <div>
@@ -13,12 +11,17 @@
             </p>
         </div>
 
-        <a class="btn btn-outline-success" routerLink="/privacidade"><i class="bi bi-shield-lock me-2"></i>Privacidade</a>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-outline-success" [routerLink]="['/perfil', userId()]">
+                Meu perfil público
+            </a>
+            <a class="btn btn-outline-success" routerLink="/privacidade">
+                <i class="bi bi-shield-lock me-2"></i>Privacidade
+            </a>
+        </div>
     </header>
 
     @if (usuario(); as user) {
-
-    <!-- MENSAGENS -->
 
     @if (mensagem()) {
 
@@ -32,9 +35,10 @@
 
     }
 
-    <!-- BANNER -->
-
-    <section class="profile-banner">
+    <section class="profile-banner" [class.banner-personalizado]="!!personalizacao().bannerUrl">
+        @if (personalizacao().bannerUrl) {
+          <img class="banner-imagem" [src]="personalizacao().bannerUrl" alt="Banner personalizado">
+        }
 
         <div class="banner-content">
 
@@ -52,8 +56,6 @@
         <i class="bi bi-book banner-decoration"></i>
 
     </section>
-
-    <!-- DADOS DO USUÁRIO -->
 
     <section class="profile-card">
 
@@ -121,8 +123,6 @@
 
         <div class="profile-divider"></div>
 
-        <!-- BIOGRAFIA -->
-
         <div class="profile-biography">
 
             <h3>Sobre mim</h3>
@@ -158,7 +158,41 @@
 
     </section>
 
-    <!-- ESTATÍSTICAS -->
+    <section class="personalizar-perfil">
+        <h2>Personalize sua identidade</h2>
+        <p class="text-muted">Suas imagens e obras favoritas ficam visíveis no perfil público.</p>
+        @if (erroPersonalizacao()) {
+            <p class="alert alert-danger" role="alert">{{ erroPersonalizacao() }}</p>
+        }
+        @if (midia.habilitado()) {
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <label class="btn btn-outline-success">
+                    <i class="bi bi-image me-2"></i>Alterar banner
+                    <input class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" (change)="alterarImagem('BANNER', $event)" [disabled]="ocupadaPersonalizacao()">
+                </label>
+                <button type="button" class="btn btn-outline-secondary" [disabled]="ocupadaPersonalizacao() || !personalizacao().bannerUrl" (click)="alterarImagem('BANNER')">Remover banner</button>
+            </div>
+            <p class="small text-muted">JPG, PNG ou WEBP, até 5 MB. Recomendação: proporção 3:1.</p>
+        } @else {
+            <p class="small text-muted">O envio de imagens está desativado neste ambiente. A coleção de favoritos funciona normalmente.</p>
+        }
+        <app-colecao-favoritos [favoritas]="personalizacao().favoritas" />
+        <p>{{ personalizacao().favoritas.length }}/12 obras favoritas</p>
+        @for (obra of personalizacao().favoritas; track obra.id) {
+            <button type="button" class="btn btn-sm btn-outline-secondary me-2 mb-2" [disabled]="ocupadaPersonalizacao()" (click)="favorita(obra.id, false)"><i class="bi bi-x me-1"></i>{{ obra.titulo }}</button>
+        }
+        <label for="buscaFavorita" class="form-label d-block mt-3">Adicionar obra à coleção</label>
+        <input id="buscaFavorita" class="form-control" placeholder="Digite o título ou autor" [ngModel]="buscaFavorita()" (ngModelChange)="buscaFavorita.set($event)">
+        <div class="list-group mt-2">
+            @for (obra of catalogoFavoritas(); track obra.id) {
+                <button type="button" class="list-group-item list-group-item-action" [disabled]="ocupadaPersonalizacao() || personalizacao().favoritas.length >= 12" (click)="favorita(obra.id, true)">
+                    <i class="bi bi-plus-circle me-2"></i>{{ obra.titulo }} <small class="text-muted">{{ obra.autor }}</small>
+                </button>
+            } @empty {
+                <p class="text-muted small mt-2">Nenhuma outra obra encontrada.</p>
+            }
+        </div>
+    </section>
 
     <section class="statistics-section">
 
@@ -267,8 +301,6 @@
         </div>
 
     </section>
-
-    <!-- ATIVIDADES RECENTES -->
 
     <section class="activity-section">
 
@@ -422,8 +454,6 @@
 
     </section>
 
-    <!-- INFORMAÇÕES DA CONTA -->
-
     <section class="account-section">
 
         <div class="section-header">
@@ -518,6 +548,17 @@
 
     </section>
 
+    <section class="rc-panel mt-4">
+      <h3 class="h5">Alterar senha</h3>
+      @if (erroSenha()) { <p class="alert alert-danger">{{ erroSenha() }}</p> }
+      <form (ngSubmit)="alterarSenha()" class="d-grid gap-2">
+        <label for="senhaAtual">Senha atual</label>
+        <input id="senhaAtual" name="senhaAtual" class="form-control" type="password" [(ngModel)]="senhaAtual" required autocomplete="current-password">
+        <label for="novaSenha">Nova senha</label>
+        <input id="novaSenha" name="novaSenha" class="form-control" type="password" [(ngModel)]="novaSenha" required minlength="8" maxlength="128" autocomplete="new-password">
+        <button class="btn rc-primary" [disabled]="carregando() || !senhaAtual || novaSenha.length < 8">Alterar senha</button>
+      </form>
+    </section>
     <section class="account-section border border-danger-subtle rounded p-3 mt-4">
       <h3 class="h5 text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Zona de perigo</h3>
       @if(user.tipo==='SUPER_ADMIN'||user.tipo==='DEMO'){<p class="text-muted mb-0">Esta conta é protegida contra exclusão.</p>}@else{
@@ -530,7 +571,6 @@
         <div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-outline-secondary" [disabled]="excluindo()" (click)="cancelarExclusao()">Cancelar</button><button class="btn btn-danger" type="submit" [disabled]="excluindo()||confirmarExclusao()!=='EXCLUIR'||!senhaExclusao()">{{excluindo()?'Excluindo...':'Excluir definitivamente'}}</button></div>
       </form>}}
     </section>
-    <!-- RODAPÉ -->
 
     <footer class="profile-footer">
 
@@ -539,8 +579,6 @@
     </footer>
 
     }
-
-    <!-- MODAL DE EDIÇÃO -->
 
     @if (editando()) {
 
@@ -595,8 +633,6 @@
 
             <form (ngSubmit)="salvarPerfil()">
 
-                <!-- FOTO -->
-
                 <div class="photo-editor">
 
                     <div class="edit-avatar">
@@ -616,54 +652,19 @@
                     </div>
 
                     <div class="photo-actions">
-
-                        <label
-                            for="fotoPerfil"
-                            class="btn btn-upload"
-                            [class.disabled]="carregandoFoto()">
-
-                            <i class="bi bi-camera me-2"></i>
-
-                            {{ carregandoFoto()
-                            ? 'Carregando...'
-                            : 'Alterar foto' }}
-
-                        </label>
-
-                        <input
-                            id="fotoPerfil"
-                            type="file"
-                            class="visually-hidden"
-                            accept="image/jpeg,image/png,image/webp"
-                            [disabled]="carregandoFoto()"
-                            (change)="selecionarFoto($event)">
-
-                        @if (fotoUrl()) {
-
-                        <button
-                            type="button"
-                            class="btn btn-remove-photo"
-                            [disabled]="carregandoFoto()"
-                            (click)="removerFoto()">
-
-                            Remover foto
-
-                        </button>
-
+                        @if (midia.habilitado()) {
+                            <label class="btn btn-outline-success">
+                                Alterar foto
+                                <input class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" (change)="alterarImagem('FOTO', $event)" [disabled]="ocupadaPersonalizacao()">
+                            </label>
+                            <button type="button" class="btn btn-outline-secondary" (click)="alterarImagem('FOTO')" [disabled]="ocupadaPersonalizacao() || !fotoUrl()">Remover foto</button>
+                            <small>JPG, PNG ou WEBP, até 1 MB. A alteração da imagem é imediata.</small>
+                        } @else {
+                            <small>Configure o S3 para enviar fotos.</small>
                         }
-
-                        <small>
-
-                            JPG, PNG ou WEBP. Até 1 MB.
-
-                        </small>
-
+                        @if (erroPersonalizacao()) { <p class="text-danger small">{{ erroPersonalizacao() }}</p> }
                     </div>
-
                 </div>
-
-                <!-- NOME -->
-
                 <div class="form-field">
 
                     <label for="nomePerfil">
@@ -687,7 +688,6 @@
                 </div>
 
                 <div class="form-field"><label for="nicknamePerfil">Nickname</label><input id="nicknamePerfil" name="nicknamePerfil" class="form-control" [ngModel]="nickname()" (ngModelChange)="nickname.set($event)" minlength="3" maxlength="30" required><small>Seu identificador único na comunidade.</small></div>
-                <!-- BIOGRAFIA -->
 
                 <div class="form-field">
 
@@ -722,8 +722,6 @@
 
                 </div>
 
-                <!-- AVISO -->
-
                 <div class="profile-notice">
 
                     <i class="bi bi-info-circle"></i>
@@ -736,8 +734,6 @@
                     </span>
 
                 </div>
-
-                <!-- BOTÕES -->
 
                 <div class="modal-actions">
 
@@ -755,7 +751,7 @@
                         type="submit"
                         class="btn btn-green"
                         [disabled]="
-                            !formularioValido() ||
+                            !formularioValido() || carregando() ||
                             carregandoFoto()
                         ">
 

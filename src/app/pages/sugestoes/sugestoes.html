@@ -1,9 +1,75 @@
-<section class="rc-page"><p class="rc-kicker">READCONNECT · COMUNIDADE</p><h1>Sugestões</h1><p class="rc-muted">Suas ideias ajudam o ReadConnect a evoluir.</p>
-@if(erro){<div class="alert alert-danger" role="alert">{{erro}}</div>} @if(sucesso){<div class="alert alert-success" role="status">{{sucesso}}</div>}
-@if(!permissao.podeInteragir()){<div class="rc-panel">Crie uma conta para participar. <a routerLink="/cadastro">Criar conta</a></div>} @else {
-<div class="d-flex gap-2 flex-wrap mb-3"><button class="btn" [class.rc-primary]="!admin()" [class.btn-outline-success]="admin()" (click)="admin.set(false);aberto=''">Meus registros ({{minhas().length}})</button>@if(permissao.isAdmin()){<button class="btn" [class.rc-primary]="admin()" [class.btn-outline-success]="!admin()" (click)="admin.set(true);aberto=''">Administração ({{todas().length}})</button>}</div>
-@if(!admin()){<form class="rc-panel" #formulario="ngForm" (ngSubmit)="enviar()"><h2 class="h5">Nova sugestão</h2><div class="mb-3"><label class="form-label" for="tipo">Tipo</label><select id="tipo" class="form-select" name="tipo" [(ngModel)]="tipo">@for(t of tipos;track t){<option [value]="t">{{t}}</option>}</select></div><div class="mb-3"><label class="form-label" for="titulo">Assunto</label><input id="titulo" class="form-control" name="titulo" [(ngModel)]="titulo" required minlength="5" maxlength="120"></div>@if(tipo==='Nova obra'){<div class="row g-3 mb-3"><div class="col-md-6"><label class="form-label" for="obraTitulo">Título da obra</label><input id="obraTitulo" class="form-control" name="obraTitulo" [(ngModel)]="obraTitulo" required maxlength="200"></div><div class="col-md-6"><label class="form-label" for="autor">Autor</label><input id="autor" class="form-control" name="autor" [(ngModel)]="autor" required maxlength="150"></div><div class="col-md-6"><label class="form-label" for="tipoObra">Tipo de obra</label><select id="tipoObra" class="form-select" name="tipoObra" [(ngModel)]="tipoObra">@for(t of tiposObra;track t.valor){<option [ngValue]="t.valor">{{t.nome}}</option>}</select></div><div class="col-md-6"><label class="form-label" for="categoria">Categoria</label><input id="categoria" class="form-control" name="categoria" [(ngModel)]="categoria" required maxlength="100"></div><div class="col-12"><label class="form-label" for="referencia">Link de referência (opcional)</label><input id="referencia" class="form-control" name="referencia" [(ngModel)]="referencia" type="url" maxlength="500"></div></div>}<div class="mb-3"><label class="form-label" for="descricao">Descrição</label><textarea id="descricao" class="form-control" rows="4" name="descricao" [(ngModel)]="descricao" required minlength="20" maxlength="3000"></textarea></div><button class="btn rc-primary" type="submit" [disabled]="formulario.invalid">Enviar</button></form>}
-<h2 class="h5">Histórico</h2>@for(item of itens();track item.id){<article class="rc-panel"><div class="d-flex flex-wrap justify-content-between gap-2"><h3 class="h6">{{item.titulo}}</h3><span class="rc-status">{{item.status}}</span></div><p class="rc-muted small">{{item.tipo}} · {{item.data | date:'dd/MM/yyyy HH:mm'}} · Protocolo {{item.id.slice(0,8)}} @if(admin()){ · {{nome(item.usuarioId)}} }</p><p class="rc-pre">{{item.descricao}}</p>@if(item.obra;as obra){<p class="rc-muted mb-2">{{obra.titulo}} · {{obra.autor}} · {{obra.tipo}} · {{obra.categoria}}</p>@if(obra.referencia){<p class="rc-pre">Referência: {{obra.referencia}}</p>}}
-@for(r of item.respostas;track $index){<div class="rc-response"><div class="rc-response-meta"><strong>{{nome(r.autorId)}}</strong><time [attr.datetime]="r.data">{{r.data | date:'dd/MM HH:mm'}}</time></div><p class="rc-pre mb-0">{{r.texto}}</p></div>}
+<section class="rc-page">
+<p class="rc-kicker">READCONNECT · COMUNIDADE</p>
+<h1>Sugestões</h1>
+<p class="rc-muted">Suas ideias ajudam o ReadConnect a evoluir.</p>
+@if(erro()){<div class="alert alert-danger" role="alert">{{erro()}}</div>} @if(sucesso()){<div class="alert alert-success" role="status">{{sucesso()}}</div>}
+@if(!permissao.podeInteragir()){<div class="rc-panel">Crie uma conta para participar. <a routerLink="/cadastro">Criar conta</a>
+</div>} @else {
+<div class="d-flex gap-2 flex-wrap mb-3">
+<button class="btn" [class.rc-primary]="!admin()" [class.btn-outline-success]="admin()" (click)="admin.set(false);aberto=''">Meus registros ({{minhas().length}})</button>
+@if(permissao.isAdmin()){<button class="btn" [class.rc-primary]="admin()" [class.btn-outline-success]="!admin()" (click)="admin.set(true);aberto=''">Administração ({{todas().length}})</button>}</div>
+@if(!admin()){<form class="rc-panel" #formulario="ngForm" (ngSubmit)="enviar()">
+<h2 class="h5">Nova sugestão</h2>
+<div class="mb-3">
+<label class="form-label" for="tipo">Tipo</label>
+<select id="tipo" class="form-select" name="tipo" [(ngModel)]="tipo">
+@for(t of tipos;track t){<option [value]="t">{{t}}</option>}</select>
+</div>
+<div class="mb-3">
+<label class="form-label" for="titulo">Assunto</label>
+<input id="titulo" class="form-control" name="titulo" [(ngModel)]="titulo" required minlength="5" maxlength="120">
+</div>
+@if(tipo==='Nova obra'){<div class="row g-3 mb-3">
+<div class="col-md-6">
+<label class="form-label" for="obraTitulo">Título da obra</label>
+<input id="obraTitulo" class="form-control" name="obraTitulo" [(ngModel)]="obraTitulo" required maxlength="200">
+</div>
+<div class="col-md-6">
+<label class="form-label" for="autor">Autor</label>
+<input id="autor" class="form-control" name="autor" [(ngModel)]="autor" required maxlength="150">
+</div>
+<div class="col-md-6">
+<label class="form-label" for="tipoObra">Tipo de obra</label>
+<select id="tipoObra" class="form-select" name="tipoObra" [(ngModel)]="tipoObra">
+@for(t of tiposObra;track t.valor){<option [ngValue]="t.valor">{{t.nome}}</option>}</select>
+</div>
+<div class="col-md-6">
+<label class="form-label" for="categoria">Categoria</label>
+<input id="categoria" class="form-control" name="categoria" [(ngModel)]="categoria" required maxlength="100">
+</div>
+<div class="col-12">
+<label class="form-label" for="referencia">Link de referência (opcional)</label>
+<input id="referencia" class="form-control" name="referencia" [(ngModel)]="referencia" type="url" maxlength="500">
+</div>
+</div>}
+<div class="mb-3">
+<label class="form-label" for="descricao">Descrição</label>
+<textarea id="descricao" class="form-control" rows="4" name="descricao" [(ngModel)]="descricao" required minlength="20" maxlength="3000">
+</textarea>
+</div>
+<button class="btn rc-primary" type="submit" [disabled]="formulario.invalid || ocupado()">Enviar</button>
+</form>}
+<h2 class="h5">Histórico</h2>
+@for(item of itens();track item.id){<article class="rc-panel">
+<div class="d-flex flex-wrap justify-content-between gap-2">
+<h3 class="h6">{{item.titulo}}</h3><span class="rc-status">{{item.status}}</span>
+</div>
+<p class="rc-muted small">{{item.tipo}} · {{item.data | date:'dd/MM/yyyy HH:mm'}} · Protocolo {{item.id.slice(0,8)}} @if(admin()){ · {{nome(item.usuarioId)}} }</p>
+<p class="rc-pre">{{item.descricao}}</p>
+@if(item.obra;as obra){<p class="rc-muted mb-2">{{obra.titulo}} · {{obra.autor}} · {{obra.tipo}} · {{obra.categoria}}</p>
+@if(obra.referencia){<p class="rc-pre">Referência: {{obra.referencia}}</p>}}
+@for(r of item.respostas;track $index){<div class="rc-response">
+<div class="rc-response-meta"><strong>{{nome(r.autorId)}}</strong><time [attr.datetime]="r.data">{{r.data | date:'dd/MM HH:mm'}}</time>
+</div>
+<p class="rc-pre mb-0">{{r.texto}}</p>
+</div>}
 @if(!admin() && item.status==='Pendente'){<button class="btn btn-outline-danger btn-sm" (click)="excluir(item.id)">Excluir</button>}@if(admin()&&permissao.isAdmin()){<button class="btn btn-outline-success btn-sm" (click)="abrir(item.id,item.status)">Avaliar / responder</button>}
-@if(aberto===item.id){<div class="mt-3">@if(admin()&&permissao.isAdmin()){<label class="form-label" for="status">Status</label><select id="status" class="form-select mb-2" [(ngModel)]="status">@for(s of statuses;track s){<option [value]="s">{{s}}</option>}</select>}<label class="form-label" for="resposta">Resposta</label><textarea id="resposta" class="form-control" [(ngModel)]="resposta" maxlength="2000"></textarea>@if(admin()&&permissao.isAdmin()){<button class="btn rc-primary mt-2" (click)="atualizar(item.id)">Salvar</button>}<button class="btn btn-link mt-2" (click)="aberto=''">Cancelar</button></div>}</article>} @empty {<div class="rc-panel rc-muted">Nenhum registro encontrado.</div>} }</section>
+@if(aberto===item.id){<div class="mt-3">
+@if(admin()&&permissao.isAdmin()){<label class="form-label" for="status">Status</label>
+<select id="status" class="form-select mb-2" [(ngModel)]="status">
+@for(s of statuses;track s){<option [value]="s">{{s}}</option>}</select>}<label class="form-label" for="resposta">Resposta</label>
+<textarea id="resposta" class="form-control" [(ngModel)]="resposta" maxlength="2000">
+</textarea>
+@if(admin()&&permissao.isAdmin()){<button class="btn rc-primary mt-2" [disabled]="ocupado()" (click)="atualizar(item.id)">Salvar</button>}
+<button class="btn btn-link mt-2" (click)="aberto=''">Cancelar</button>
+</div>}</article>} @empty {<div class="rc-panel rc-muted">Nenhum registro encontrado.</div>} }</section>

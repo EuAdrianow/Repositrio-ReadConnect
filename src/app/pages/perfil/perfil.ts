@@ -1,22 +1,23 @@
+import { MidiaService, TipoMidia } from '../../services/midia';
+import { Personalizacao } from '../../models/personalizacao';
+import { ColecaoFavoritos } from '../../components/colecao-favoritos/colecao-favoritos';
 import { nomeTipoUsuario } from '../../models/usuario';
 import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
-import { ComunidadeService } from '../../services/comunidade';
-import { PrivacidadeService } from '../../services/privacidade';
-import { NotificacaoService } from '../../services/notificacao';
 import { AuthService } from '../../services/auth';
-import { UsuarioService } from '../../services/usuario';
-import { AnaliseService } from '../../services/analise';
-import { ObraService } from '../../services/obra';
+import { Analise } from '../../models/analise';
+import { Obra } from '../../models/obra';
+import { listarApi } from '../../services/api-lista';
 @Component({
   selector: 'app-perfil',
   standalone: true,
   imports: [
     FormsModule,
     DatePipe,
-    RouterLink
+    RouterLink,
+    ColecaoFavoritos
   ],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css'
@@ -24,19 +25,25 @@ import { ObraService } from '../../services/obra';
 export class Perfil {
   readonly nomeTipoUsuario = nomeTipoUsuario;
   private authService = inject(AuthService);
-  private usuarioService = inject(UsuarioService);
-  private analiseService = inject(AnaliseService);
-  private obraService = inject(ObraService);
-  // USUÁRIO AUTENTICADO
+  readonly midia = inject(MidiaService);
+  readonly personalizacao = signal<Personalizacao>({ bannerUrl: '', favoritas: [] });
+  readonly buscaFavorita = signal('');
+  readonly erroPersonalizacao = signal('');
+  readonly ocupadaPersonalizacao = signal(false);
+  readonly catalogoFavoritas = computed(() => {
+    const termo = this.buscaFavorita().trim().toLowerCase();
+    const ids = new Set(this.personalizacao().favoritas.map(f => f.id));
+    return this.obras().filter(o => !ids.has(o.id) && `${o.titulo} ${o.autor}`.toLowerCase().includes(termo)).slice(0, 15);
+  });
+  private readonly obras = signal<Obra[]>([]);
   usuario = this.authService.usuario;
+  readonly userId = this.authService.usuarioId;
   iniciais = this.authService.iniciais;
   estrelas = [1, 2, 3, 4, 5];
-  // CONTROLE DA INTERFACE
   editando = signal(false);
   carregandoFoto = signal(false);
   mensagem = signal('');
   erro = signal('');
-  // FORMULÁRIO
   nome = signal('');
   nickname = signal('');
   biografia = signal('');
@@ -53,13 +60,59 @@ export class Perfil {
     .map(parte => parte.charAt(0))
     .join('')
     .toUpperCase());
-  // ESTATÍSTICAS
-  minhasAnalises = computed(() => {
-    const id = this.authService.usuarioId();
-    return id !== null
-      ? this.analiseService.listarPorUsuario(id)
-      : [];
-  });
+  readonly minhasAnalises = signal<Analise[]>([]);
+  readonly carregando = signal(false);
+  constructor() {
+    void this.carregar();
+    void this.carregarPersonalizacao().catch(e => this.erroPersonalizacao.set(e.message));
+    void this.midia.consultar().catch(e => this.erroPersonalizacao.set(e.message));
+  }
+
+  private async carregarPersonalizacao(): Promise<void> {
+    this.personalizacao.set(await this.authService.requisicao<Personalizacao>('GET', `/personalizacao/${this.authService.obterUsuarioId()}`));
+  }
+
+  async favorita(id: number, adicionar: boolean): Promise<void> {
+    if (this.ocupadaPersonalizacao()) return;
+    this.ocupadaPersonalizacao.set(true);
+    this.erroPersonalizacao.set('');
+    try {
+      await this.authService.requisicao(adicionar ? 'PUT' : 'DELETE', `/personalizacao/favoritas/${id}`);
+      await this.carregarPersonalizacao();
+    } catch (e) {
+      this.erroPersonalizacao.set(e instanceof Error ? e.message : 'Falha ao atualizar a coleção.');
+    } finally {
+      this.ocupadaPersonalizacao.set(false);
+    }
+  }
+
+  async alterarImagem(tipo: 'FOTO' | 'BANNER', evento?: Event): Promise<void> {
+    if (this.ocupadaPersonalizacao()) return;
+    const input = evento?.target as HTMLInputElement | undefined;
+    const arquivo = input?.files?.[0];
+    if (evento && !arquivo) return;
+    this.ocupadaPersonalizacao.set(true);
+    this.erroPersonalizacao.set('');
+    try {
+      const id = this.authService.obterUsuarioId();
+      if (arquivo) await this.midia.enviar(tipo, id, arquivo);
+      else await this.midia.remover(tipo, id);
+      await this.authService.atualizarSessao();
+      this.fotoUrl.set(this.usuario()?.fotoUrl ?? '');
+      await this.carregarPersonalizacao();
+    } catch (e) {
+      this.erroPersonalizacao.set(e instanceof Error ? e.message : 'Falha ao alterar imagem.');
+    } finally {
+      this.ocupadaPersonalizacao.set(false);
+      if (input) input.value = '';
+    }
+  }
+  private async carregar(): Promise<void> {
+    try {
+      this.obras.set(await listarApi<Obra>(this.authService, '/biblioteca/obras'));
+      this.minhasAnalises.set(await listarApi<Analise>(this.authService, `/analises?usuarioId=${this.authService.obterUsuarioId()}`));
+    } catch (e) { this.erro.set(e instanceof Error ? e.message : 'Falha ao carregar perfil.'); }
+  }
   totalAnalises = computed(() => this.minhasAnalises().length);
   totalCurtidas = computed(() => this.minhasAnalises().reduce((total, analise) => total + analise.quantidadeCurtidas, 0));
   totalComentarios = computed(() => this.minhasAnalises().reduce((total, analise) => total + analise.quantidadeComentarios, 0));
@@ -76,18 +129,14 @@ export class Perfil {
     .sort((a, b) => new Date(b.dataPublicacao).getTime() -
     new Date(a.dataPublicacao).getTime())
     .slice(0, 5));
-  // CONSULTAR OBRAS
   obterTituloObra(id: number): string {
-    return this.obraService
-      .buscarPorId(id)?.titulo
+    return this.obras().find(o => o.id === id)?.titulo
       ?? 'Obra indisponível';
   }
   obterAutorObra(id: number): string {
-    return this.obraService
-      .buscarPorId(id)?.autor
+    return this.obras().find(o => o.id === id)?.autor
       ?? '';
   }
-  // EDIÇÃO DO PERFIL
   abrirEdicao(): void {
     const usuario = this.usuario();
     if (!usuario) {
@@ -108,117 +157,56 @@ export class Perfil {
     this.editando.set(false);
     this.erro.set('');
   }
-  salvarPerfil(): void {
+  async salvarPerfil(): Promise<void> {
+    if (!this.formularioValido() || this.carregando()) return;
+    this.carregando.set(true);
     this.erro.set('');
-    this.mensagem.set('');
-    if (!this.formularioValido() ||
-      this.carregandoFoto()) {
-      this.erro.set('Verifique os campos do formulário.');
-      return;
-    }
     try {
-      const id = this.authService.obterUsuarioId();
-      this.usuarioService.atualizarPerfil(id, {
-        nome: this.nome(),
-        nickname: this.nickname(),
-        biografia: this.biografia(),
-        fotoUrl: this.fotoUrl()
-      });
+      await this.authService.editar({ nome: this.nome().trim(), nickname: this.nickname().trim(), biografia: this.biografia() });
       this.editando.set(false);
       this.mensagem.set('Perfil atualizado com sucesso!');
-    }
-    catch (erro) {
-      this.erro.set(erro instanceof Error
-        ? erro.message
-        : 'Não foi possível atualizar o perfil.');
-    }
+    } catch (e) { this.erro.set(e instanceof Error ? e.message : 'Falha ao salvar perfil.'); }
+    finally { this.carregando.set(false); }
   }
-  private router = inject(Router);
-  private social = inject(ComunidadeService);
-  private privacidade = inject(PrivacidadeService);
-  private notificacoes = inject(NotificacaoService);
-  exclusaoAberta = signal(false);
-  excluindo = signal(false);
-  senhaExclusao = signal('');
-  confirmarExclusao = signal('');
-  erroExclusao = signal('');
-  cancelarExclusao(): void { if (this.excluindo())
-    return; this.exclusaoAberta.set(false); this.senhaExclusao.set(''); this.confirmarExclusao.set(''); this.erroExclusao.set(''); }
-  async excluirConta(): Promise<void> {
-    if (this.excluindo() || this.confirmarExclusao() !== 'EXCLUIR' || !this.senhaExclusao())
-      return;
-    this.excluindo.set(true);
+
+  private readonly router = inject(Router);
+  readonly exclusaoAberta = signal(false);
+  readonly excluindo = signal(false);
+  readonly senhaExclusao = signal('');
+  readonly confirmarExclusao = signal('');
+  readonly erroExclusao = signal('');
+  senhaAtual = '';
+  novaSenha = '';
+  readonly erroSenha = signal('');
+
+  cancelarExclusao(): void {
+    if (this.excluindo()) return;
+    this.exclusaoAberta.set(false);
+    this.senhaExclusao.set('');
+    this.confirmarExclusao.set('');
     this.erroExclusao.set('');
+  }
+
+  async excluirConta(): Promise<void> {
+    if (this.excluindo() || this.authService.isDemo() || this.authService.isSuperAdmin() || this.confirmarExclusao() !== 'EXCLUIR') return;
+    this.excluindo.set(true);
     try {
-      const id = this.authService.obterUsuarioId();
-      await this.usuarioService.excluirConta(id, this.senhaExclusao(), async () => {
-        await this.analiseService.excluirDoProprietario(id);
-        this.social.excluirDoProprietario(id);
-        this.privacidade.excluirDoProprietario(id);
-        this.notificacoes.excluirDoProprietario(id);
-      });
-      this.authService.logout();
+      await this.authService.requisicao('DELETE', '/usuarios/me', { senha: this.senhaExclusao(), confirmacao: this.confirmarExclusao() });
+      this.authService.limpar();
       await this.router.navigate(['/login']);
-    }
-    catch (e) {
-      this.erroExclusao.set(e instanceof Error ? e.message : 'Não foi possível excluir a conta.');
-    }
-    finally {
-      this.excluindo.set(false);
-      this.senhaExclusao.set('');
-    }
+    } catch (e) { this.erroExclusao.set(e instanceof Error ? e.message : 'Falha ao excluir conta.'); }
+    finally { this.excluindo.set(false); this.senhaExclusao.set(''); }
   }
-  // FOTO DE PERFIL
-  selecionarFoto(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const arquivo = input.files?.[0];
-    input.value = '';
-    if (!arquivo || this.carregandoFoto()) {
-      return;
-    }
-    this.erro.set('');
-    const formatosPermitidos = [
-      'image/jpeg',
-      'image/png',
-      'image/webp'
-    ];
-    if (!formatosPermitidos.includes(arquivo.type)) {
-      this.erro.set('Selecione uma imagem JPG, PNG ou WEBP.');
-      return;
-    }
-    const tamanhoMaximo = 1024 * 1024;
-    if (arquivo.size > tamanhoMaximo) {
-      this.erro.set('A imagem deve possuir no máximo 1 MB.');
-      return;
-    }
-    this.carregandoFoto.set(true);
-    const leitor = new FileReader();
-    leitor.onload = () => {
-      if (typeof leitor.result === 'string') {
-        const imagem = new Image();
-        imagem.onload = () => {
-          this.fotoUrl.set(leitor.result as string);
-          this.carregandoFoto.set(false);
-        };
-        imagem.onerror = () => {
-          this.erro.set('Não foi possível abrir a imagem.');
-          this.carregandoFoto.set(false);
-        };
-        imagem.src = leitor.result;
-      }
-      else {
-        this.carregandoFoto.set(false);
-      }
-    };
-    leitor.onerror = () => {
-      this.erro.set('Não foi possível carregar a imagem.');
-      this.carregandoFoto.set(false);
-    };
-    leitor.readAsDataURL(arquivo);
-  }
-  removerFoto(): void {
-    if (!this.carregandoFoto()) {
-      this.fotoUrl.set('');
-    }
+
+  async alterarSenha(): Promise<void> {
+    if (this.carregando() || !this.senhaAtual || this.novaSenha.length < 8) return;
+    this.carregando.set(true);
+    this.erroSenha.set('');
+    try {
+      await this.authService.requisicao('PUT', '/usuarios/me/senha', { senhaAtual: this.senhaAtual, novaSenha: this.novaSenha });
+      this.authService.limpar();
+      await this.router.navigate(['/login']);
+    } catch (e) { this.erroSenha.set(e instanceof Error ? e.message : 'Falha ao alterar senha.'); }
+    finally { this.carregando.set(false); this.senhaAtual = ''; this.novaSenha = ''; }
   }
 }

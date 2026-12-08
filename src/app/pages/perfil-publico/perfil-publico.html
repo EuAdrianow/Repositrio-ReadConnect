@@ -1,1 +1,161 @@
-<section class="rc-page"><a routerLink="/comunidade" class="rc-profile-link"><i class="bi bi-arrow-left me-2"></i>Comunidade</a>@if(usuario();as u){<div class="rc-panel mt-3"><div style="height:90px;background:#315943;border-radius:10px;margin-bottom:18px"></div><div class="d-flex gap-3 align-items-center">@if(u.fotoUrl){<img class="rc-avatar" [src]="u.fotoUrl" alt="Foto do leitor">}@else{<span class="rc-avatar">{{u.nome.slice(0,2).toUpperCase()}}</span>}<div><h1 class="h3 mb-1">{{'@'+u.nickname}}</h1><p class="rc-muted mb-1">{{u.nome}}</p><p class="rc-muted mb-0">@if(u.tipo==='SUPER_ADMIN'){<i class="bi bi-shield-lock-fill text-warning me-1" aria-hidden="true"></i>}{{nomeTipoUsuario(u.tipo)}} · Membro desde {{u.dataCadastro | date:'MM/yyyy'}}</p></div></div><p class="rc-pre mt-3">{{u.biografia || 'Este leitor ainda não escreveu uma biografia.'}}</p><p>{{comunidade.seguidores(u.id)}} seguidores · {{comunidade.seguindo(u.id)}} seguindo</p>@if(permissao.podeInteragir()){ @if(auth.usuarioId()===u.id){<a class="btn rc-primary" routerLink="/perfil">Editar meu perfil</a>}@else{<div class="d-flex flex-wrap gap-2">@if(!comunidade.impedido(u.id)){<button class="btn rc-primary" (click)="seguir()">{{comunidade.segue(u.id)?'Deixar de seguir':'Seguir'}}</button><button class="btn btn-outline-success" (click)="conversar()" [disabled]="!comunidade.podeEnviarMensagem(u.id)"><i class="bi bi-chat-dots me-1"></i>Mensagem</button>}<button class="btn btn-outline-secondary" (click)="bloquear()">{{comunidade.bloqueado(u.id)?'Desbloquear':'Bloquear'}}</button><a routerLink="/suporte" class="btn btn-outline-secondary">Denunciar</a></div>}}@if(erro){<p role="alert" class="text-danger mt-2">{{erro}}</p>}</div><div class="row g-3 mb-3">@for(s of [{n:analises().length,t:'Análises'},{n:curtidas(),t:'Curtidas recebidas'},{n:obras(),t:'Obras analisadas'},{n:media(),t:'Média das notas'}];track s.t){<div class="col-6 col-lg-3"><div class="rc-panel h-100 mb-0"><small class="rc-muted">{{s.t}}</small><h2 class="h4 mb-0">{{s.n}}</h2></div></div>}</div><h2 class="h5">Análises publicadas</h2>@for(a of analises();track a.id){<div class="mb-3"><app-review-card [analise]="a" [mostrarObra]="true" [resumido]="true"/></div>}@empty{<p class="rc-panel rc-muted">Nenhuma análise publicada.</p>}}@else{<div class="rc-panel mt-3">Perfil indisponível.</div>}</section>
+<section class="perfil-publico">
+  <nav class="perfil-navegacao" aria-label="Navegação do perfil">
+    <a routerLink="/comunidade" class="perfil-voltar">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      Comunidade
+    </a>
+    <span>Perfil público</span>
+  </nav>
+
+  @if (erro()) {
+    <p class="alert alert-danger" role="alert">{{ erro() }}</p>
+  }
+  @if (ocupado() && !usuario()) {
+    <div class="perfil-carregando" role="status">
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+      Carregando perfil...
+    </div>
+  }
+
+  @if (usuario(); as u) {
+    <article class="perfil-identidade">
+      <div class="perfil-publico-banner" [class.banner-padrao]="!personalizacao().bannerUrl">
+        @if (personalizacao().bannerUrl) {
+          <img [src]="personalizacao().bannerUrl" alt="Banner do perfil">
+        } @else {
+          <i class="bi bi-book" aria-hidden="true"></i>
+          <span>READCONNECT · MINHA JORNADA LITERÁRIA</span>
+        }
+      </div>
+
+      <div class="perfil-corpo">
+        <div class="perfil-identificacao">
+          <div class="perfil-foto">
+            @if (u.fotoUrl) {
+              <img [src]="u.fotoUrl" [alt]="'Foto de @' + u.nickname">
+            } @else {
+              <span>{{ u.nickname.slice(0, 2).toUpperCase() }}</span>
+            }
+          </div>
+          <div class="perfil-nome">
+            <h1>{{ '@' + u.nickname }}</h1>
+            <p><i class="bi bi-calendar3" aria-hidden="true"></i> Membro desde {{ u.dataCadastro | date:'MM/yyyy' }}</p>
+          </div>
+          @if (auth.usuarioId() === u.id && !auth.isDemo()) {
+            <a class="perfil-botao perfil-botao-secundario perfil-editar" routerLink="/perfil">
+              <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar perfil
+            </a>
+          }
+        </div>
+
+        <div class="perfil-biografia">
+          <h2>Sobre mim</h2>
+          @if (u.biografia) {
+            <p>{{ u.biografia }}</p>
+          } @else {
+            <p class="perfil-vazio">Nenhuma biografia informada.</p>
+          }
+        </div>
+
+        <div class="perfil-social">
+          <button type="button" [disabled]="ocupado()" [attr.aria-expanded]="lista() === 'seguidores'" (click)="mostrarLista('seguidores')">
+            <strong>{{ u.seguidores }}</strong> {{ u.seguidores === 1 ? 'seguidor' : 'seguidores' }}
+          </button>
+          <button type="button" [disabled]="ocupado()" [attr.aria-expanded]="lista() === 'seguindo'" (click)="mostrarLista('seguindo')">
+            <strong>{{ u.seguindo }}</strong> seguindo
+          </button>
+          @if (u.seguidoPor && auth.usuarioId() !== u.id && !auth.isDemo()) {
+            <span class="perfil-vinculo"><i class="bi bi-person-check" aria-hidden="true"></i> Segue você</span>
+          }
+        </div>
+
+        @if (auth.usuarioId() !== u.id && !auth.isDemo()) {
+          <div class="perfil-acoes">
+            <button type="button" class="perfil-botao" [class.perfil-botao-secundario]="u.segue" [disabled]="ocupado()" (click)="seguir()">
+              <i class="bi" [class.bi-person-check]="u.segue" [class.bi-person-plus]="!u.segue" aria-hidden="true"></i>
+              {{ u.segue ? 'Deixar de seguir' : 'Seguir' }}
+            </button>
+            <button type="button" class="perfil-botao perfil-botao-secundario" [disabled]="!podeEnviar() || ocupado()" (click)="chat.abrir(u.id)">
+              <i class="bi bi-chat-dots" aria-hidden="true"></i> Mensagem
+            </button>
+          </div>
+          @if (!podeEnviar()) {
+            <p class="perfil-aviso">As mensagens privadas estão indisponíveis para este perfil.</p>
+          }
+          <div class="perfil-acoes-secundarias">
+            <button type="button" [disabled]="ocupado()" (click)="bloquear()"><i class="bi bi-slash-circle" aria-hidden="true"></i> Bloquear</button>
+            <a routerLink="/suporte"><i class="bi bi-flag" aria-hidden="true"></i> Denunciar</a>
+          </div>
+        }
+
+        @if (lista()) {
+          <section class="perfil-lista" aria-label="Vínculos do leitor">
+            <header>
+              <h2>{{ lista() === 'seguidores' ? 'Seguidores' : 'Seguindo' }}</h2>
+              <button type="button" class="perfil-fechar" aria-label="Fechar lista" (click)="lista.set('')"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </header>
+            <div class="perfil-vinculos">
+              @for (v of vinculos(); track v.id) {
+                <a [routerLink]="['/perfil', v.id]">
+                  @if (v.fotoUrl) {
+                    <img [src]="v.fotoUrl" alt="">
+                  } @else {
+                    <span>{{ v.nickname.slice(0, 2).toUpperCase() }}</span>
+                  }
+                  <strong>{{ '@' + v.nickname }}</strong>
+                  <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
+              } @empty {
+                <p class="perfil-vazio">Nenhum leitor encontrado.</p>
+              }
+            </div>
+          </section>
+        }
+
+        <app-colecao-favoritos [favoritas]="personalizacao().favoritas" [integrada]="true" />
+
+        <section class="perfil-atividade">
+          <header class="perfil-secao-titulo">
+            <span>JORNADA LITERÁRIA</span>
+            <h2>Minha atividade</h2>
+            <p>Uma história construída a cada leitura.</p>
+          </header>
+          <div class="perfil-indicadores">
+            @for (s of estatisticas().slice(0, 3); track s.t) {
+              <div class="perfil-indicador">
+                <i [class]="'bi ' + s.icone" aria-hidden="true"></i>
+                <strong>{{ s.n }}</strong>
+                <span>{{ s.t }}</span>
+              </div>
+            }
+          </div>
+          <div class="perfil-indicadores-extras">
+            @for (s of estatisticas().slice(3); track s.t) {
+              <span><i [class]="'bi ' + s.icone" aria-hidden="true"></i> {{ s.t }}: <strong>{{ s.n }}</strong></span>
+            }
+          </div>
+        </section>
+      </div>
+    </article>
+
+    <section class="perfil-publicacoes">
+      <header class="perfil-secao-titulo">
+        <span>REFLEXÕES E PERSPECTIVAS</span>
+        <h2>Análises publicadas</h2>
+        <p>Conheça as histórias e interpretações deste leitor.</p>
+      </header>
+      @for (a of analises(); track a.id) {
+        <div class="perfil-publicacao"><app-review-card [analise]="a" [mostrarObra]="true" [resumido]="true" /></div>
+      } @empty {
+        <div class="perfil-publicacoes-vazio">
+          <i class="bi bi-journal-bookmark" aria-hidden="true"></i>
+          <h3>Nenhuma análise publicada</h3>
+          <p>As reflexões deste leitor aparecerão aqui.</p>
+          @if (auth.usuarioId() === u.id && !auth.isDemo()) {
+            <a class="perfil-botao" routerLink="/nova-analise">Publicar minha primeira análise</a>
+          }
+        </div>
+      }
+    </section>
+  }
+</section>

@@ -331,3 +331,8 @@
     width:28px
   }
 }
+
+.avisos-overlay { position: fixed; top: 65px; right: 16px; width: min(390px, calc(100vw - 32px)); max-height: 75vh; overflow: auto; z-index: 1050; background: white; border: 1px solid #e2e7df; border-radius: 12px; padding: 16px; box-shadow: 0 8px 30px #253c3326; }
+.aviso-item { display: flex; align-items: center; border-bottom: 1px solid #e2e7df; padding: 8px; }
+.aviso-novo { background: #e6efe7; }
+.aviso-texto { flex: 1; text-align: left; border: 0; background: transparent; color: #253c33; }

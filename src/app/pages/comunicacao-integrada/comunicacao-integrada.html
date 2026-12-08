@@ -1,0 +1,130 @@
+<main class="rc-page">
+  <h1>Comunicação</h1>
+  @if (auth.isDemo()) {
+    <p class="alert alert-info">Crie uma conta para participar.</p>
+  } @else {
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <button class="btn btn-outline-success" [disabled]="ocupado()" (click)="trocar('mensagens')">Mensagens ({{ naoLidas() }})</button>
+      <button class="btn btn-outline-success" [disabled]="ocupado()" (click)="trocar('notificacoes')">Notificações ({{ avisos() }})</button>
+      <button class="btn btn-outline-success" [disabled]="ocupado()" (click)="trocar('sugestoes')">Sugestões</button>
+      <button class="btn btn-outline-success" [disabled]="ocupado()" (click)="trocar('chamados')">Suporte</button>
+      @if (auth.isAdmin()) {
+        <button class="btn btn-outline-success" [disabled]="ocupado()" (click)="trocar('admin')">Administração</button>
+      }
+      <button class="btn btn-outline-secondary" [disabled]="ocupado()" (click)="atualizar()">Atualizar</button>
+    </div>
+    @if (erro()) {
+      <p class="alert alert-danger" role="alert">{{ erro() }}</p>
+    }
+    @if (ocupado()) {
+      <p role="status">Carregando...</p>
+    }
+    @switch (aba()) {
+      @case ('mensagens') {
+        <div class="row g-3">
+          <section class="col-md-4">
+            <div class="rc-panel">
+              <h2 class="h5">Conversas</h2>
+              @for (c of contatos(); track c.id) {
+                <button class="btn btn-outline-success w-100 mb-2" [disabled]="ocupado()" (click)="abrir(c.id)">{{ '@' + c.nickname }} ({{ c.naoLidas }})</button>
+              } @empty {
+                <p>Abra o perfil de um leitor para iniciar uma conversa.</p>
+              }
+            </div>
+          </section>
+          <section class="col-md-8">
+            <div class="rc-panel">
+              @if (destino()) {
+                <a [routerLink]="['/perfil', destino()]">Ver perfil do contato</a>
+                @for (m of itens(); track m.id) {
+                  <div class="border rounded p-2 my-2" [class.text-end]="m.origem === auth.usuarioId()">
+                    <small>{{ m.origem === auth.usuarioId() ? 'Você' : 'Contato' }} · {{ m.data }}</small>
+                    <p class="mb-0" style="white-space: pre-wrap">{{ m.texto }}</p>
+                  </div>
+                }
+                <form (ngSubmit)="enviar()">
+                  <textarea class="form-control mb-2" name="texto" [(ngModel)]="texto" maxlength="1000" placeholder="Mensagem" required></textarea>
+                  <button class="btn btn-success" [disabled]="ocupado() || !texto.trim()">Enviar</button>
+                </form>
+              } @else {
+                <p>Selecione uma conversa.</p>
+              }
+            </div>
+          </section>
+        </div>
+      }
+      @case ('notificacoes') {
+        <button class="btn btn-outline-success mb-3" [disabled]="ocupado()" (click)="lerTodas()">Marcar todas como lidas</button>
+        <button class="btn btn-outline-danger mb-3 ms-2" [disabled]="ocupado() || !itens().length" (click)="excluirTodas()">Apagar todas as notificações</button>
+        @for (n of itens(); track n.id) {
+          <article class="rc-panel mb-2">
+            <p>{{ n.texto }}</p>
+            <small>{{ n.data }} · {{ n.lida ? 'Lida' : 'Nova' }}</small>
+            <div class="d-flex gap-2 mt-2">
+              <button class="btn btn-outline-success" [disabled]="ocupado() || n.lida" (click)="notificar(n.id, false)">Marcar como lida</button>
+              <button class="btn btn-outline-danger" [disabled]="ocupado()" (click)="notificar(n.id, true)">Excluir</button>
+            </div>
+          </article>
+        } @empty {
+          <p>Nenhuma notificação.</p>
+        }
+      }
+      @case ('admin') {
+        @if (auth.isAdmin()) {
+          <a class="btn btn-outline-success mb-3" routerLink="/biblioteca">Gerenciar biblioteca</a>
+          <app-moderacao />
+        }
+      }
+      @default {
+        <section class="rc-panel mb-3">
+          <h2 class="h5">{{ aba() === 'sugestoes' ? 'Nova sugestão' : 'Novo chamado' }}</h2>
+          <form (ngSubmit)="criar()">
+            <select class="form-select mb-2" name="tipo" [(ngModel)]="tipo" required>
+              <option value="">Selecione o tipo</option>
+              @for (t of aba() === 'sugestoes' ? tiposSugestao : tiposChamado; track t) {
+                <option [value]="t">{{ t }}</option>
+              }
+            </select>
+            <input class="form-control mb-2" name="titulo" [(ngModel)]="titulo" maxlength="120" placeholder="Título" required>
+            <textarea class="form-control mb-2" name="descricao" [(ngModel)]="descricao" maxlength="3000" placeholder="Descrição" required></textarea>
+            <button class="btn btn-success" [disabled]="ocupado() || !tipo || !titulo.trim() || !descricao.trim()">Enviar</button>
+          </form>
+        </section>
+        @if (auth.isAdmin()) {
+          <label class="form-check mb-3"><input type="checkbox" class="form-check-input" [(ngModel)]="todos" [disabled]="ocupado()" (change)="atualizar()"> Todos os registros</label>
+        }
+        @for (r of itens(); track r.id) {
+          <article class="rc-panel mb-2">
+            <h3 class="h5">{{ r.titulo }}</h3>
+            <p>{{ r.tipo }} · {{ r.status }}</p>
+            <p>{{ r.descricao }}</p>
+            <button class="btn btn-outline-success" [disabled]="ocupado()" (click)="selecionar(r.id)">Ver respostas</button>
+            @if (selecionado() === r.id) {
+              @for (resp of respostas(); track resp.id) {
+                <div class="border rounded p-2 mt-2">{{ resp.texto }} <small>{{ resp.data }}</small></div>
+              } @empty {
+                <p>Nenhuma resposta.</p>
+              }
+              @if (auth.isAdmin() || (aba() === 'chamados' && r.status !== 'Resolvido')) {
+                <form class="mt-3" (ngSubmit)="responder()">
+                  <textarea class="form-control mb-2" name="resposta" [(ngModel)]="texto" maxlength="2000" placeholder="Resposta"></textarea>
+                  @if (auth.isAdmin()) {
+                    <select class="form-select mb-2" name="status" [(ngModel)]="status">
+                      <option value="">Manter status</option>
+                      @for (s of aba() === 'sugestoes' ? statusSugestao : statusChamado; track s) {
+                        <option [value]="s">{{ s }}</option>
+                      }
+                    </select>
+                  }
+                  <button class="btn btn-success" [disabled]="ocupado() || (!texto.trim() && !status)">Salvar resposta</button>
+                </form>
+              }
+            }
+          </article>
+        } @empty {
+          <p>Nenhum registro.</p>
+        }
+      }
+    }
+  }
+</main>

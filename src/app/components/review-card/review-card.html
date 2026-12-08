@@ -1,7 +1,5 @@
-
+@if (!excluida()) {
 <article class="review-card">
-
-  <!-- CABEÇALHO -->
 
   <header class="review-header">
 
@@ -60,8 +58,6 @@
         <span>{{ analise().nota }}/5</span>
 
       </div>
-
-      <!-- MENU DE GERENCIAMENTO -->
 
       @if (podeEditarAnalise() || podeExcluirAnalise()) {
 
@@ -127,8 +123,6 @@
 
   </header>
 
-  <!-- OBRA VINCULADA -->
-
   @if (mostrarObra()) {
 
     @if (obra(); as item) {
@@ -147,8 +141,6 @@
 
   }
 
-  <!-- CONTEÚDO -->
-
   <h3 class="review-title">
 
     {{ analise().titulo }}
@@ -162,8 +154,6 @@
     {{ analise().conteudo }}
 
   </p>
-
-  @if (analise().imagens?.length) { <app-image-gallery [ids]="analise().imagens ?? []"/> }
 
   @if (resumido()) {
 
@@ -187,8 +177,15 @@
 
   }
 
-  <!-- INTERAÇÕES -->
-
+  @if (analise().imagens?.length) {
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      @for (imagem of (analise().imagens ?? []); track imagem) {
+        <a [href]="imagem" target="_blank" rel="noopener noreferrer">
+          <img [src]="imagem" alt="Imagem da análise" loading="lazy" class="rounded" style="width:120px;height:90px;object-fit:cover">
+        </a>
+      }
+    </div>
+  }
   <div class="review-actions">
 
     @if (permissao.podeCurtir()) {
@@ -271,8 +268,6 @@
 
   </div>
 
-  <!-- MENSAGEM DE ERRO -->
-
   @if (erro()) {
 
     <div class="alert alert-danger mt-3 mb-0">
@@ -282,8 +277,6 @@
     </div>
 
   }
-
-  <!-- COMENTÁRIOS -->
 
   @if (comentariosAbertos()) {
 
@@ -341,9 +334,7 @@
                 </strong>
 
                 @if (
-                  permissao.podeExcluirConteudo(
-                    comentario.usuarioId
-                  )
+                  (permissao.podeInteragir() && (comentario.usuarioId === usuarioId || podeModerar(comentario.usuarioId)))
                 ) {
 
                   <button
@@ -397,8 +388,6 @@
         }
 
       </div>
-
-      <!-- NOVO COMENTÁRIO -->
 
       @if (permissao.podeComentar()) {
 
@@ -492,3 +481,5 @@
   }
 
 </article>
+
+}

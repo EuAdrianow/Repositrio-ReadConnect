@@ -1,79 +1,92 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
-import { DadosLogin, DadosCadastro } from '../models/usuario';
-import { UsuarioService } from './usuario';
-@Injectable({
-  providedIn: 'root'
-})
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { DadosLogin, DadosCadastro, Usuario } from '../models/usuario';
+import { environment } from '../../environments/environment';
+
+interface Sessao {
+  token: string;
+  expiraEm: string;
+  usuario: Usuario;
+}
+
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-  private usuarioService = inject(UsuarioService);
-  private readonly storageKey = 'readconnect_sessao';
-  private readonly usuarioIdSignal = signal<number | null>(this.carregarSessao());
-  readonly usuario = computed(() => {
-    const id = this.usuarioIdSignal();
-    return id !== null
-      ? this.usuarioService.buscarPorId(id) ?? null
-      : null;
-  });
+  private readonly http = inject(HttpClient);
+  private readonly api = environment.apiUrl;
+  private readonly perfil = signal<Usuario | null>(null);
+  readonly usuario = this.perfil.asReadonly();
   readonly autenticado = computed(() => this.usuario() !== null);
   readonly usuarioId = computed(() => this.usuario()?.id ?? null);
   readonly tipoUsuario = computed(() => this.usuario()?.tipo ?? null);
   readonly isDemo = computed(() => this.tipoUsuario() === 'DEMO');
   readonly isLeitor = computed(() => this.tipoUsuario() === 'LEITOR');
   readonly isSuperAdmin = computed(() => this.tipoUsuario() === 'SUPER_ADMIN');
-  // Inclui o proprietário em todas as permissões administrativas existentes.
   readonly isAdmin = computed(() => this.tipoUsuario() === 'ADMIN' || this.isSuperAdmin());
-  readonly iniciais = computed(() => {
-    const nome = this.usuario()?.nome;
-    if (!nome) {
-      return '';
-    }
-    return nome
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map(parte => parte.charAt(0))
-      .join('')
-      .toUpperCase();
-  });
-  private carregarSessao(): number | null {
+  readonly iniciais = computed(() => (this.usuario()?.nome ?? '').trim().split(/\s+/).slice(0, 2).map(p => p.charAt(0)).join('').toUpperCase());
+
+  async requisicao<T>(method: string, path: string, body?: unknown): Promise<T> {
     try {
-      const sessao = localStorage.getItem(this.storageKey);
-      if (!sessao) {
-        return null;
+      return await firstValueFrom(this.http.request<T>(method, this.api + path, { body }));
+    } catch (error) {
+      if (error instanceof HttpErrorResponse) {
+        throw new Error(error.error?.erro || (error.status === 0 ? 'Backend indisponível.' : `Falha HTTP ${error.status}`));
       }
-      const id = Number(sessao);
-      return Number.isInteger(id) && id > 0
-        ? id
-        : null;
-    }
-    catch {
-      return null;
+      throw error;
     }
   }
-  private salvarSessao(id: number): void {
-    localStorage.setItem(this.storageKey, String(id));
-    this.usuarioIdSignal.set(id);
-  }
-  async login(dados: DadosLogin): Promise<void> {
-    const usuario = await this.usuarioService.autenticar(dados.email, dados.senha);
-    this.salvarSessao(usuario.id);
-  }
-  async cadastrar(dados: DadosCadastro): Promise<void> {
-    if (this.autenticado() && !this.isDemo()) {
-      throw new Error('Encerre sua sessão antes de criar outra conta.');
+
+  async restaurar(): Promise<void> {
+    if (!sessionStorage.getItem('readconnect_token')) return;
+    try {
+      this.perfil.set(await this.requisicao<Usuario>('GET', '/auth/me'));
+    } catch {
+      this.limpar();
     }
-    const usuario = await this.usuarioService.cadastrar(dados);
-    this.salvarSessao(usuario.id);
   }
-  logout(): void {
-    localStorage.removeItem(this.storageKey);
-    this.usuarioIdSignal.set(null);
+
+  private async iniciar(path: string, body?: unknown): Promise<void> {
+    const sessao = await this.requisicao<Sessao>('POST', path, body);
+    sessionStorage.setItem('readconnect_token', sessao.token);
+    this.perfil.set(sessao.usuario);
   }
+
+  login(dados: DadosLogin): Promise<void> {
+    return this.iniciar('/auth/login', dados);
+  }
+
+  cadastrar(dados: DadosCadastro): Promise<void> {
+    return this.iniciar('/auth/cadastro', dados);
+  }
+
+  demo(): Promise<void> {
+    return this.iniciar('/auth/demo');
+  }
+
+  async atualizarSessao(): Promise<void> {
+    this.perfil.set(await this.requisicao<Usuario>('GET', '/auth/me'));
+  }
+
+  async editar(dados: { nome: string; nickname: string; biografia: string }): Promise<void> {
+    this.perfil.set(await this.requisicao<Usuario>('PUT', '/usuarios/me', dados));
+  }
+
+  limpar(): void {
+    sessionStorage.removeItem('readconnect_token');
+    this.perfil.set(null);
+  }
+
+  async logout(): Promise<void> {
+    try {
+      await this.requisicao<void>('POST', '/auth/logout');
+    } finally {
+      this.limpar();
+    }
+  }
+
   obterUsuarioId(): number {
     const id = this.usuarioId();
-    if (id === null) {
-      throw new Error('Você precisa estar autenticado.');
-    }
+    if (id === null) throw new Error('Você precisa estar autenticado.');
     return id;
   }
 }

@@ -126,8 +126,8 @@
   text-overflow: ellipsis;
   white-space: nowrap
 }
-.chat-toggle:hover,
- .chat-launch:hover {
+.chat-open-header:has(.chat-toggle:hover),
+.chat-launch:hover {
   background: #244b3b
 }
 .chat-toggle:focus-visible,
@@ -141,4 +141,8 @@
 }
 .chat-form input {
   min-width: 0
+}
+
+.chat-open-header > .chat-icon:last-child {
+  padding: 12px 14px 12px 5px;
 }

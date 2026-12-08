@@ -3,8 +3,8 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Analise } from '../../models/analise';
-import { AnaliseService } from '../../services/analise';
-import { ObraService } from '../../services/obra';
+import { listarApi } from '../../services/api-lista';
+import { Obra } from '../../models/obra';
 import { AuthService } from '../../services/auth';
 @Component({
   selector: 'app-minhas-analises',
@@ -18,8 +18,7 @@ import { AuthService } from '../../services/auth';
   styleUrl: './minhas-analises.css'
 })
 export class MinhasAnalises {
-  private analiseService = inject(AnaliseService);
-  private obraService = inject(ObraService);
+  private readonly obras = signal<Obra[]>([]);
   private authService = inject(AuthService);
   private get usuarioId(): number {
     return this.authService.obterUsuarioId();
@@ -31,9 +30,21 @@ export class MinhasAnalises {
   mensagem = signal('');
   erro = signal('');
   analiseExclusao = signal<Analise | null>(null);
-  // ANÁLISES DO USUÁRIO
-  minhasAnalises = computed(() => this.analiseService.listarPorUsuario(this.usuarioId));
-  // ESTATÍSTICAS
+  minhasAnalises = signal<Analise[]>([]);
+  readonly ocupado = signal(false);
+
+  constructor() {
+    void this.carregar();
+  }
+
+  private async carregar(): Promise<void> {
+    try {
+      this.obras.set(await listarApi<Obra>(this.authService, '/biblioteca/obras'));
+      this.minhasAnalises.set(await listarApi<Analise>(this.authService, `/analises?usuarioId=${this.usuarioId}`));
+    } catch (e) {
+      this.erro.set(e instanceof Error ? e.message : 'Falha ao consultar análises.');
+    }
+  }
   totalAnalises = computed(() => this.minhasAnalises().length);
   mediaAvaliacoes = computed(() => {
     const analises = this.minhasAnalises();
@@ -45,7 +56,6 @@ export class MinhasAnalises {
   });
   totalObrasAnalisadas = computed(() => new Set(this.minhasAnalises().map(analise => analise.obraId)).size);
   totalCurtidas = computed(() => this.minhasAnalises().reduce((total, analise) => total + analise.quantidadeCurtidas, 0));
-  // PESQUISA, FILTROS E ORDENAÇÃO
   analisesFiltradas = computed(() => {
     const termo = this.normalizar(this.pesquisa());
     const nota = this.filtroNota();
@@ -82,14 +92,13 @@ export class MinhasAnalises {
       .trim();
   }
   obterObra(id: number) {
-    return this.obraService.buscarPorId(id);
+    return this.obras().find(o => o.id === id);
   }
   limparFiltros(): void {
     this.pesquisa.set('');
     this.filtroNota.set(0);
     this.ordenacao.set('recentes');
   }
-  // EXCLUSÃO
   abrirModalExclusao(analise: Analise): void {
     this.mensagem.set('');
     this.erro.set('');
@@ -98,24 +107,19 @@ export class MinhasAnalises {
   fecharModalExclusao(): void {
     this.analiseExclusao.set(null);
   }
-  confirmarExclusao(): void {
+  async confirmarExclusao(): Promise<void> {
     const analise = this.analiseExclusao();
-    if (!analise) {
-      return;
-    }
+    if (!analise || this.ocupado() || analise.usuarioId !== this.usuarioId) return;
+    this.ocupado.set(true);
     try {
-      const atual = this.analiseService
-        .buscarPorId(analise.id);
-      if (!atual || atual.usuarioId !== this.usuarioId) {
-        throw new Error('Análise indisponível.');
-      }
-      this.analiseService.excluir(analise.id);
+      await this.authService.requisicao('DELETE', `/analises/${analise.id}`);
+      this.minhasAnalises.update(itens => itens.filter(a => a.id !== analise.id));
       this.mensagem.set('Análise excluída com sucesso!');
       this.fecharModalExclusao();
-    }
-    catch {
-      this.erro.set('Não foi possível excluir a análise.');
-      this.fecharModalExclusao();
+    } catch (e) {
+      this.erro.set(e instanceof Error ? e.message : 'Falha ao excluir.');
+    } finally {
+      this.ocupado.set(false);
     }
   }
   obterCorCapa(id: number): string {

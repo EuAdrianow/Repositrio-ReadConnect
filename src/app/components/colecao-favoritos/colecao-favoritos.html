@@ -1,0 +1,38 @@
+<section class="colecao" [class.colecao-integrada]="integrada()">
+  <header>
+    <div class="colecao-titulo">
+      <span>MINHA ESTANTE</span>
+      <h2><i class="bi bi-bookmark-heart" aria-hidden="true"></i> Obras favoritas</h2>
+      <p>Histórias que fazem parte da minha identidade.</p>
+    </div>
+    @if (favoritas().length > 0) {
+      <span class="colecao-contador">{{ favoritas().length }} {{ favoritas().length === 1 ? 'obra' : 'obras' }}</span>
+    }
+  </header>
+  <div class="estante">
+    @for (obra of favoritas(); track obra.id) {
+      <a class="livro" [routerLink]="['/obra', obra.id]">
+        <div class="capa">
+          @if (obra.capaUrl) {
+            <img [src]="obra.capaUrl" [alt]="'Capa de ' + obra.titulo" loading="lazy">
+          } @else {
+            <div class="capa-padrao">
+              <i class="bi bi-book" aria-hidden="true"></i>
+              <span>{{ obra.titulo }}</span>
+            </div>
+          }
+        </div>
+        <strong>{{ obra.titulo }}</strong>
+        <small>{{ obra.autor }}</small>
+      </a>
+    } @empty {
+      <div class="vazio">
+        <i class="bi bi-bookmarks" aria-hidden="true"></i>
+        <div>
+          <strong>Uma estante à espera de histórias</strong>
+          <p>Nenhuma obra favorita adicionada.</p>
+        </div>
+      </div>
+    }
+  </div>
+</section>

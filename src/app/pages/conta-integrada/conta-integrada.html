@@ -1,0 +1,56 @@
+<main class="container py-5" style="max-width: 760px">
+  <h1>Meu perfil</h1>
+  @if (auth.usuario(); as usuario) {
+    <h2>Olá, {{ usuario.nome }}!</h2>
+    <p>{{ usuario.nickname }} · {{ usuario.tipo }}</p>
+    <p>{{ usuario.email }}</p>
+    
+    @if (erro()) {
+      <div class="alert alert-danger">{{ erro() }}</div>
+    }
+    @if (mensagem()) {
+      <div class="alert alert-success">{{ mensagem() }}</div>
+    }
+    @if (!auth.isDemo()) {
+      <div class="d-flex gap-2 flex-wrap mb-3">
+        <a class="btn btn-outline-success" [routerLink]="['/perfil', usuario.id]">Meu perfil público</a>
+        <a class="btn btn-outline-success" routerLink="/privacidade">Privacidade e bloqueios</a>
+      </div>
+      <section class="card p-4 mb-3">
+        <h3>Meu perfil</h3>
+        <form (ngSubmit)="salvar()">
+          <label class="form-label" for="nome">Nome</label>
+          <input class="form-control mb-3" id="nome" name="nome" [(ngModel)]="nome" required minlength="3" maxlength="100">
+          <label class="form-label" for="nickname">Nickname</label>
+          <input class="form-control mb-3" id="nickname" name="nickname" [(ngModel)]="nickname" required minlength="3" maxlength="30">
+          <label class="form-label" for="bio">Biografia</label>
+          <textarea class="form-control mb-3" id="bio" name="bio" [(ngModel)]="biografia" maxlength="500"></textarea>
+          <button class="btn btn-success" [disabled]="ocupado()">Salvar perfil</button>
+        </form>
+      </section>
+      <section class="card p-4 mb-3">
+        <h3>Alterar senha</h3>
+        <form (ngSubmit)="alterarSenha()">
+          <label for="atual">Senha atual</label>
+          <input class="form-control mb-3" id="atual" name="atual" type="password" [(ngModel)]="senhaAtual" required autocomplete="current-password">
+          <label for="nova">Nova senha</label>
+          <input class="form-control mb-3" id="nova" name="nova" type="password" [(ngModel)]="novaSenha" required minlength="8" maxlength="128" autocomplete="new-password">
+          <button class="btn btn-success" [disabled]="ocupado() || !senhaAtual || novaSenha.length < 8">Alterar senha</button>
+        </form>
+      </section>
+      @if (!auth.isSuperAdmin()) {
+        <section class="card p-4 mb-3">
+          <h3>Excluir conta</h3>
+          <p>Esta operação é definitiva. Utilize apenas uma conta descartável durante os testes.</p>
+          <form (ngSubmit)="excluir()">
+            <label for="senhaExclusao">Senha</label>
+            <input class="form-control mb-3" id="senhaExclusao" name="senhaExclusao" type="password" [(ngModel)]="senhaExclusao" required autocomplete="current-password">
+            <label for="confirmacao">Digite EXCLUIR</label>
+            <input class="form-control mb-3" id="confirmacao" name="confirmacao" [(ngModel)]="confirmacao" required>
+            <button class="btn btn-danger" [disabled]="ocupado() || confirmacao !== 'EXCLUIR' || !senhaExclusao">Excluir conta</button>
+          </form>
+        </section>
+      }
+    }
+  }
+</main>

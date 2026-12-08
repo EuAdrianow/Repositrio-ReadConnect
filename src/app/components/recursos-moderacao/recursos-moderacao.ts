@@ -32,7 +32,7 @@ export class RecursosModeracao {
   fechar() { this.aberto = false; this.email = ''; this.senha = ''; this.texto = {}; this.resultado.set(null); this.erro.set(''); this.mensagem.set(''); }
   recurso(id: number) { return this.resultado()?.recursos.find(r => r.punicao_id === id); }
   vigente(p: Punicao) { return !p.data_revogacao && (!p.data_termino || Date.parse(p.data_termino.replace(' ', 'T') + (/Z$|[+-]\d\d:\d\d$/.test(p.data_termino) ? '' : 'Z')) > Date.now()); }
-  private async post(path: string, body: unknown) { const r = await fetch('http://localhost:8080/api/moderacao/recursos/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) {
+  private async post(path: string, body: unknown) { const r = await fetch('/api/moderacao/recursos/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) {
     const e = await r.json().catch(() => null);
     throw new Error(e?.erro || `Falha HTTP ${r.status}`);
   } return r.status === 204 ? null : await r.json(); }

@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "Projeto_Integrador": {
+    "readconnect": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -59,12 +59,13 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": { "proxyConfig": "proxy.conf.json" },
           "configurations": {
             "production": {
-              "buildTarget": "Projeto_Integrador:build:production"
+              "buildTarget": "readconnect:build:production"
             },
             "development": {
-              "buildTarget": "Projeto_Integrador:build:development"
+              "buildTarget": "readconnect:build:development"
             }
           },
           "defaultConfiguration": "development"

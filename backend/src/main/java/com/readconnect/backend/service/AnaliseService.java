@@ -21,7 +21,9 @@ public class AnaliseService {
         SELECT a.*,
             (SELECT COUNT(*) FROM curtidas c WHERE c.analise_id = a.id) AS curtidas,
             (SELECT COUNT(*) FROM comentarios c WHERE c.analise_id = a.id) AS comentarios,
-            EXISTS(SELECT 1 FROM curtidas c WHERE c.analise_id = a.id AND c.usuario_id = ?) AS minha
+            EXISTS(SELECT 1 FROM curtidas c WHERE c.analise_id = a.id AND c.usuario_id = ?) AS minha,
+            (SELECT GROUP_CONCAT(CONCAT('/api/midia/publica/', SUBSTRING_INDEX(x.objeto_s3, '/', -1)) ORDER BY x.ordem SEPARATOR ',')
+             FROM anexos x WHERE x.analise_id = a.id AND x.objeto_s3 LIKE 'readconnect/publicados/%') AS imagens
         FROM analises a
         WHERE NOT EXISTS (
             SELECT 1 FROM bloqueios b
@@ -36,7 +38,7 @@ public class AnaliseService {
         rs.getLong("curtidas"), rs.getLong("comentarios"),
         rs.getObject("data_publicacao", LocalDateTime.class),
         rs.getObject("data_atualizacao", LocalDateTime.class),
-        rs.getBoolean("minha"), List.of()
+        rs.getBoolean("minha"), rs.getString("imagens") == null ? List.of() : List.of(rs.getString("imagens").split(","))
     );
 
     private static final RowMapper<Comentario> COMENTARIO = (rs, n) -> new Comentario(
@@ -160,6 +162,10 @@ public class AnaliseService {
         validar(dados);
         obra(dados.obraId());
         proprietario(usuario, autor(usuario, id));
+        Long obraAtual = db.queryForObject("SELECT obra_id FROM analises WHERE id = ?", Long.class, id);
+        if (!dados.obraId().equals(obraAtual)) {
+            throw erro(HttpStatus.BAD_REQUEST, "A obra vinculada não pode ser alterada após a publicação");
+        }
         db.update("""
             UPDATE analises SET obra_id = ?, titulo = ?, conteudo = ?, nota = ?,
                 data_atualizacao = UTC_TIMESTAMP(6) WHERE id = ?
@@ -203,11 +209,12 @@ public class AnaliseService {
     @Transactional
     public Comentario comentar(Long usuario, Long id, DadosComentario dados) {
         interacao(usuario, "COMENTARIOS");
-        autor(usuario, id);
+        Long destinatario = autor(usuario, id);
         long comentario = inserir("""
             INSERT INTO comentarios (analise_id, usuario_id, conteudo, data_publicacao)
             VALUES (?, ?, ?, UTC_TIMESTAMP(6))
             """, id, usuario, dados.conteudo().trim());
+        NotificacaoEventos.registrar(db, usuario, destinatario, "comentou sua análise.", "/obra", db.queryForObject("SELECT obra_id FROM analises WHERE id = ?", Long.class, id), "bi-chat-dots");
         return db.queryForObject("SELECT * FROM comentarios WHERE id = ?", COMENTARIO, comentario);
     }
 
@@ -228,12 +235,12 @@ public class AnaliseService {
     @Transactional
     public Analise curtir(Long usuario, Long id, boolean curtir) {
         interacao(usuario, "CURTIDAS");
-        autor(usuario, id);
+        Long destinatario = autor(usuario, id);
         if (curtir) {
-            db.update("""
-                INSERT INTO curtidas (analise_id, usuario_id, data_curtida)
-                VALUES (?, ?, UTC_TIMESTAMP(6)) ON DUPLICATE KEY UPDATE id = curtidas.id
-                """, id, usuario);
+            if (db.queryForObject("SELECT COUNT(*) FROM curtidas WHERE analise_id = ? AND usuario_id = ?", Long.class, id, usuario) == 0) {
+                db.update("INSERT INTO curtidas (analise_id, usuario_id, data_curtida) VALUES (?, ?, UTC_TIMESTAMP(6))", id, usuario);
+                NotificacaoEventos.registrar(db, usuario, destinatario, "curtiu sua análise.", "/obra", db.queryForObject("SELECT obra_id FROM analises WHERE id = ?", Long.class, id), "bi-heart");
+            }
         } else {
             db.update("DELETE FROM curtidas WHERE analise_id = ? AND usuario_id = ?", id, usuario);
         }

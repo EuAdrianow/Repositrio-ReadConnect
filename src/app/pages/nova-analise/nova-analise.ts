@@ -1,246 +1,176 @@
+import { MidiaService } from '../../services/midia';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ObraService } from '../../services/obra';
-import { AnaliseService } from '../../services/analise';
 import { AuthService } from '../../services/auth';
-import { ImagemAnaliseService } from '../../services/imagem-analise';
-import { ImageGallery } from '../../components/image-gallery/image-gallery';
+import { listarApi } from '../../services/api-lista';
+import { Obra } from '../../models/obra';
+import { Analise } from '../../models/analise';
+
 @Component({
   selector: 'app-nova-analise',
   standalone: true,
-  imports: [FormsModule, RouterLink, ImageGallery],
+  imports: [FormsModule, RouterLink],
   templateUrl: './nova-analise.html',
   styleUrl: './nova-analise.css'
 })
 export class NovaAnalise {
-  private obraService = inject(ObraService);
-  private analiseService = inject(AnaliseService);
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
-  private authService = inject(AuthService);
-  private armazenamento = inject(ImagemAnaliseService);
+  private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  readonly midia = inject(MidiaService);
+  readonly lambdaHabilitada = signal(false);
+  readonly consultandoLambda = signal(false);
+  readonly resultadoLambda = signal<{ palavras: number; caracteres: number; minutosLeitura: number } | null>(null);
+  readonly erroLambda = signal('');
+  private textoCalculado = '';
+  readonly id = signal<number | null>(Number(this.route.snapshot.paramMap.get('id')) || null);
+  readonly modoEdicao = computed(() => this.id() !== null);
   readonly imagens = signal<string[]>([]);
-  readonly novosAnexos = signal<{
-    nome: string;
-    blob: Blob;
-  }[]>([]);
-  readonly carregandoAnexos = signal(false);
+  readonly novasImagens = signal<File[]>([]);
+  readonly obras = signal<Obra[]>([]);
+  readonly obraId = signal<number | null>(null);
+  readonly buscaObra = signal('');
+  readonly titulo = signal('');
+  readonly conteudo = signal('');
+  readonly nota = signal(0);
+  readonly estrelas = [1, 2, 3, 4, 5];
+  readonly erro = signal('');
   readonly salvando = signal(false);
-  async selecionarImagens(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const files = Array.from(input.files ?? []);
-    input.value = '';
-    if (this.carregandoAnexos() || this.salvando())
-      return;
-    this.erro = '';
-    if (this.imagens().length + this.novosAnexos().length + files.length > 3) {
-      this.erro = 'Você pode anexar até três imagens.';
-      return;
-    }
-    this.carregandoAnexos.set(true);
-    try {
-      const anexos = await Promise.all(files.map(async (file) => ({ nome: file.name, blob: await this.armazenamento.preparar(file) })));
-      this.novosAnexos.update(atual => [...atual, ...anexos]);
-    }
-    catch (e) {
-      this.erro = e instanceof Error ? e.message : 'Imagem inválida.';
-    }
-    finally {
-      this.carregandoAnexos.set(false);
-    }
-  }
-  removerAnexo(index: number): void { if (!this.salvando() && !this.carregandoAnexos())
-    this.novosAnexos.update(a => a.filter((_, i) => i !== index)); }
-  removerImagem(id: string): void { if (!this.salvando() && !this.carregandoAnexos())
-    this.imagens.update(a => a.filter(x => x !== id)); }
-  private get usuarioId(): number {
-    return this.authService.obterUsuarioId();
-  }
-  obras = this.obraService.obras;
-  obraId = signal<number | null>(null);
-  analiseId = signal<number | null>(null);
-  titulo = signal('');
-  conteudo = signal('');
-  nota = signal(0);
-  modoEdicao = signal(false);
-  estrelas = [1, 2, 3, 4, 5];
-  erro = '';
-  obraSelecionada = computed(() => {
-    const id = this.obraId();
-    return id !== null
-      ? this.obraService.buscarPorId(id)
-      : undefined;
+  readonly pronta = signal(false);
+  readonly obraSelecionada = computed(() => this.obras().find(o => o.id === this.obraId()));
+  readonly obrasFiltradas = computed(() => {
+    const termo = this.normalizar(this.buscaObra());
+    return this.obras().filter(o => this.normalizar(`${o.titulo} ${o.autor}`).includes(termo)).slice(0, 50);
   });
-  quantidadePalavras = computed(() => {
-    const texto = this.conteudo().trim();
-    return texto
-      ? texto.split(/\s+/).length
-      : 0;
-  });
-  quantidadeCaracteres = computed(() => this.conteudo().length);
-  tempoLeitura = computed(() => Math.ceil(this.quantidadePalavras() / 200));
-  descricaoNota = computed(() => {
-    const descricoes = [
-      'Selecione uma avaliação',
-      'Muito ruim',
-      'Ruim',
-      'Regular',
-      'Muito bom',
-      'Excelente'
-    ];
-    return descricoes[this.nota()];
-  });
-  formularioValido = computed(() => !!this.obraSelecionada() &&
-    this.titulo().trim().length >= 5 &&
-    this.titulo().length <= 120 &&
-    this.conteudo().trim().length >= 50 &&
-    this.conteudo().length <= 20000 &&
-    Number.isInteger(this.nota()) &&
-    this.nota() >= 1 &&
-    this.nota() <= 5);
+  readonly descricaoNota = computed(() => ['Selecione uma nota', 'Ruim', 'Regular', 'Bom', 'Muito bom', 'Excelente'][this.nota()]);
+  readonly quantidadePalavras = computed(() => this.conteudo().trim().split(/\s+/).filter(Boolean).length);
+  readonly quantidadeCaracteres = computed(() => this.conteudo().length);
+  readonly tempoLeitura = computed(() => Math.ceil(this.quantidadePalavras() / 200));
+  readonly formularioValido = computed(() => this.pronta() && !!this.obraSelecionada() && this.titulo().trim().length >= 5 && this.titulo().length <= 120 && this.conteudo().trim().length >= 50 && this.conteudo().length <= 20000 && this.nota() >= 1 && this.nota() <= 5);
+
   constructor() {
-    this.route.paramMap
-      .pipe(takeUntilDestroyed())
-      .subscribe(params => {
-      const id = params.get('id');
-      this.limparFormulario();
-      if (id !== null) {
-        this.carregarAnalise(Number(id));
-      }
-      else {
-        this.carregarObraSelecionada();
-      }
-    });
-    this.route.queryParamMap
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-      if (!this.modoEdicao()) {
-        this.carregarObraSelecionada();
-      }
-    });
+    void this.carregar();
+    void this.midia.consultar().catch(() => {});
+    void this.auth.requisicao<{ habilitado: boolean }>('GET', '/estatisticas/disponibilidade')
+      .then(r => this.lambdaHabilitada.set(r.habilitado)).catch(() => {});
   }
-  private limparFormulario(): void {
-    this.modoEdicao.set(false);
-    this.analiseId.set(null);
-    this.obraId.set(null);
-    this.titulo.set('');
-    this.conteudo.set('');
-    this.nota.set(0);
-    this.imagens.set([]);
-    this.novosAnexos.set([]);
-    this.erro = '';
+
+  private normalizar(texto: string): string {
+    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
-  private carregarObraSelecionada(): void {
-    const id = Number(this.route.snapshot.queryParamMap.get('obraId'));
-    if (id > 0 && this.obraService.buscarPorId(id)) {
-      this.obraId.set(id);
-    }
-    else {
-      this.obraId.set(null);
-    }
-  }
-  // CARREGAR ANÁLISE PARA EDIÇÃO
-  private carregarAnalise(id: number): void {
-    this.modoEdicao.set(true);
-    const analise = this.analiseService.buscarPorId(id);
-    if (!analise ||
-      analise.usuarioId !== this.usuarioId) {
-      this.router.navigate(['/404'], {
-        replaceUrl: true
-      });
-      return;
-    }
-    this.analiseId.set(analise.id);
-    this.obraId.set(analise.obraId);
-    this.titulo.set(analise.titulo);
-    this.conteudo.set(analise.conteudo);
-    this.nota.set(analise.nota);
-    this.imagens.set(analise.imagens ?? []);
-  }
-  selecionarNota(nota: number): void {
-    this.nota.set(nota);
-  }
-  // CADASTRAR OU ATUALIZAR
-  async publicar(): Promise<void> {
-    if (this.salvando() || this.carregandoAnexos())
-      return;
-    this.erro = '';
-    const obraId = this.obraId();
-    if (!this.formularioValido() || obraId === null) {
-      this.erro = 'Preencha corretamente todos os campos.';
-      return;
-    }
+
+  private async carregar(): Promise<void> {
     this.salvando.set(true);
-    const gravados: string[] = [];
     try {
-      for (const anexo of this.novosAnexos())
-        gravados.push(await this.armazenamento.salvar(anexo.blob));
-      const imagens = [...this.imagens(), ...gravados];
-      if (this.modoEdicao()) {
-        this.atualizarAnalise(imagens);
+      this.obras.set(await listarApi<Obra>(this.auth, '/biblioteca/obras'));
+      let idObra = Number(this.route.snapshot.queryParamMap.get('obraId'));
+      if (this.id() !== null) {
+        const a = await this.auth.requisicao<Analise>('GET', `/analises/${this.id()}`);
+        if (a.usuarioId !== this.auth.usuarioId()) throw new Error('Você não pode editar esta análise.');
+        idObra = a.obraId;
+        this.titulo.set(a.titulo);
+        this.conteudo.set(a.conteudo);
+        this.nota.set(a.nota);
+        this.imagens.set(a.imagens ?? []);
       }
-      else {
-        this.analiseService.cadastrar({
-          usuarioId: this.usuarioId,
-          obraId: obraId,
-          titulo: this.titulo(),
-          conteudo: this.conteudo(),
-          nota: this.nota(),
-          imagens
-        });
-        this.router.navigate(['/obra', obraId]);
-      }
-    }
-    catch (erro) {
-      for (const id of gravados)
-        void this.armazenamento.excluir(id).catch(() => { });
-      this.erro = erro instanceof Error
-        ? erro.message
-        : 'Não foi possível salvar a análise.';
-    }
-    finally {
+      const obra = this.obras().find(o => o.id === idObra);
+      if (obra) this.selecionarObra(obra);
+      this.pronta.set(true);
+    } catch (e) {
+      this.erro.set(e instanceof Error ? e.message : 'Não foi possível carregar o formulário.');
+    } finally {
       this.salvando.set(false);
     }
   }
-  private atualizarAnalise(imagens: string[]): void {
-    const id = this.analiseId();
-    if (id === null) {
-      throw new Error('Análise não encontrada.');
-    }
-    const analise = this.analiseService.buscarPorId(id);
-    if (!analise ||
-      analise.usuarioId !== this.usuarioId) {
-      throw new Error('Você não pode editar esta análise.');
-    }
-    this.analiseService.atualizar(id, {
-      titulo: this.titulo(),
-      conteudo: this.conteudo(),
-      nota: this.nota(),
-      imagens
-    });
-    this.router.navigate(['/minhas-analises']);
+
+  pesquisarObra(termo: string): void {
+    if (this.modoEdicao()) return;
+    this.buscaObra.set(termo);
+    this.obraId.set(null);
   }
+
+  selecionarObra(obra: Obra): void {
+    this.obraId.set(obra.id);
+    this.buscaObra.set(`${obra.titulo} — ${obra.autor}`);
+  }
+
+  selecionarNota(nota: number): void {
+    this.nota.set(nota);
+  }
+
+  resultadoAtual(): boolean {
+    return this.resultadoLambda() !== null && this.textoCalculado === this.conteudo();
+  }
+
+  async calcularLambda(): Promise<void> {
+    if (this.consultandoLambda() || !this.lambdaHabilitada()) return;
+    const texto = this.conteudo();
+    this.consultandoLambda.set(true);
+    this.erroLambda.set('');
+    try {
+      const resultado = await this.auth.requisicao<{ palavras: number; caracteres: number; minutosLeitura: number }>('POST', '/estatisticas', { texto });
+      this.textoCalculado = texto;
+      this.resultadoLambda.set(resultado);
+    } catch (e) {
+      this.erroLambda.set(e instanceof Error ? e.message : 'Falha ao consultar estatísticas.');
+    } finally {
+      this.consultandoLambda.set(false);
+    }
+  }
+
+  selecionarImagens(evento: Event): void {
+    const input = evento.target as HTMLInputElement;
+    const arquivos = Array.from(input.files ?? []);
+    try {
+      if (this.imagens().length + arquivos.length > 3) throw new Error('Você pode adicionar até três imagens.');
+      for (const arquivo of arquivos) this.midia.validar('ANEXO', arquivo);
+      this.novasImagens.set(arquivos);
+      this.erro.set('');
+    } catch (e) {
+      this.erro.set(e instanceof Error ? e.message : 'Arquivo inválido.');
+      input.value = '';
+      this.novasImagens.set([]);
+    }
+  }
+
+  async removerImagem(url: string): Promise<void> {
+    const id = this.id();
+    if (id === null || this.salvando() || !confirm('Remover esta imagem da análise?')) return;
+    this.salvando.set(true);
+    try {
+      await this.midia.remover('ANEXO', id, url);
+      this.imagens.update(itens => itens.filter(v => v !== url));
+    } catch (e) {
+      this.erro.set(e instanceof Error ? e.message : 'Falha ao remover imagem.');
+    } finally {
+      this.salvando.set(false);
+    }
+  }
+
+  async publicar(): Promise<void> {
+    if (!this.formularioValido() || this.salvando() || this.auth.isDemo()) return;
+    this.salvando.set(true);
+    this.erro.set('');
+    try {
+      const salva = await this.auth.requisicao<Analise>(this.id() === null ? 'POST' : 'PUT', this.id() === null ? '/analises' : `/analises/${this.id()}`, {
+        obraId: this.obraId(), titulo: this.titulo().trim(), conteudo: this.conteudo().trim(), nota: this.nota()
+      });
+      this.id.set(salva.id);
+      for (const arquivo of [...this.novasImagens()]) {
+        const url = await this.midia.enviar('ANEXO', salva.id, arquivo);
+        this.imagens.update(itens => [...itens, url]);
+        this.novasImagens.update(itens => itens.filter(v => v !== arquivo));
+      }
+      await this.router.navigate(['/minhas-analises']);
+    } catch (e) {
+      this.erro.set((e instanceof Error ? e.message : 'Não foi possível salvar.') + (this.id() !== null && this.novasImagens().length ? ' A análise pode já estar salva. Tente novamente para enviar as imagens restantes.' : ''));
+    } finally {
+      this.salvando.set(false);
+    }
+  }
+
   cancelar(): void {
-    if (this.salvando() || this.carregandoAnexos())
-      return;
-    const possuiTexto = this.titulo().trim() ||
-      this.conteudo().trim();
-    if (possuiTexto &&
-      !window.confirm('Deseja sair sem salvar?')) {
-      return;
-    }
-    if (this.modoEdicao()) {
-      this.router.navigate(['/minhas-analises']);
-      return;
-    }
-    const id = this.obraId();
-    if (id !== null && this.obraSelecionada()) {
-      this.router.navigate(['/obra', id]);
-    }
-    else {
-      this.router.navigate(['/biblioteca']);
-    }
+    void this.router.navigate(['/minhas-analises']);
   }
 }
