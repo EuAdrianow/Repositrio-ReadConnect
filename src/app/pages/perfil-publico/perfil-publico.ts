@@ -10,6 +10,7 @@ import { LeitorIntegrado } from '../comunidade/comunidade';
 import { Analise } from '../../models/analise';
 import { ReviewCard } from '../../components/review-card/review-card';
 import { listarApi } from '../../services/api-lista';
+import { normalizarBusca } from '../../utils/interface';
 
 @Component({
   standalone: true,
@@ -36,12 +37,20 @@ export class PerfilPublico {
     ];
   });
   readonly vinculos = signal<LeitorIntegrado[]>([]);
-  readonly lista = signal('');
+  readonly lista = signal<'seguidores' | 'seguindo' | ''>('');
+  readonly buscaVinculos = signal('');
+  readonly carregandoVinculos = signal(false);
+  readonly erroVinculos = signal('');
+  readonly vinculosFiltrados = computed(() => {
+    const termo = normalizarBusca(this.buscaVinculos()).replace(/^@+/, '').trim();
+    return this.vinculos().filter(v => normalizarBusca(v.nickname).includes(termo));
+  });
   readonly ocupado = signal(false);
   readonly erro = signal('');
   readonly podeEnviar = signal(false);
   private id = 0;
   private versao = 0;
+  private versaoVinculos = 0;
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(params => {
@@ -58,8 +67,7 @@ export class PerfilPublico {
     this.usuario.set(null);
     this.personalizacao.set({ bannerUrl: '', favoritas: [] });
     this.analises.set([]);
-    this.vinculos.set([]);
-    this.lista.set('');
+    this.fecharLista();
     this.podeEnviar.set(false);
     try {
       const usuario = await this.auth.requisicao<LeitorIntegrado>('GET', `/comunidade/leitores/${id}`);
@@ -110,20 +118,42 @@ export class PerfilPublico {
     }
   }
 
+  fecharLista(): void {
+    this.versaoVinculos++;
+    this.lista.set('');
+    this.buscaVinculos.set('');
+    this.vinculos.set([]);
+    this.carregandoVinculos.set(false);
+    this.erroVinculos.set('');
+  }
+
   async mostrarLista(tipo: 'seguidores' | 'seguindo'): Promise<void> {
-    if (this.ocupado()) return;
+    if (this.ocupado() || !this.usuario()) return;
+    if (this.lista() === tipo && !this.erroVinculos()) {
+      this.fecharLista();
+      return;
+    }
+
     const id = this.id;
-    this.ocupado.set(true);
-    this.erro.set('');
+    const versao = ++this.versaoVinculos;
+    this.lista.set(tipo);
+    this.buscaVinculos.set('');
+    this.vinculos.set([]);
+    this.erroVinculos.set('');
+    this.carregandoVinculos.set(true);
+
     try {
       const itens = await listarApi<LeitorIntegrado>(this.auth, `/comunidade/leitores/${id}/${tipo}`);
-      if (id !== this.id) return;
+      if (versao !== this.versaoVinculos || id !== this.id) return;
       this.vinculos.set(itens);
-      this.lista.set(tipo);
     } catch (erro) {
-      this.erro.set(erro instanceof Error ? erro.message : 'Falha ao consultar vínculos.');
+      if (versao === this.versaoVinculos && id === this.id) {
+        this.erroVinculos.set(erro instanceof Error ? erro.message : 'Falha ao consultar vínculos.');
+      }
     } finally {
-      this.ocupado.set(false);
+      if (versao === this.versaoVinculos && id === this.id) {
+        this.carregandoVinculos.set(false);
+      }
     }
   }
 }

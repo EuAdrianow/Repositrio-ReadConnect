@@ -89,24 +89,70 @@
         }
 
         @if (lista()) {
-          <section class="perfil-lista" aria-label="Vínculos do leitor">
+          <section class="perfil-lista" aria-labelledby="titulo-vinculos">
             <header>
-              <h2>{{ lista() === 'seguidores' ? 'Seguidores' : 'Seguindo' }}</h2>
-              <button type="button" class="perfil-fechar" aria-label="Fechar lista" (click)="lista.set('')"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+              <h2 id="titulo-vinculos">{{ lista() === 'seguidores' ? 'Seguidores' : 'Seguindo' }}</h2>
+              <button type="button" class="perfil-fechar" aria-label="Fechar lista" (click)="fecharLista()">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
             </header>
-            <div class="perfil-vinculos">
-              @for (v of vinculos(); track v.id) {
-                <a [routerLink]="['/perfil', v.id]">
-                  @if (v.fotoUrl) {
-                    <img [src]="v.fotoUrl" alt="">
-                  } @else {
-                    <span>{{ v.nickname.slice(0, 2).toUpperCase() }}</span>
-                  }
-                  <strong>{{ '@' + v.nickname }}</strong>
-                  <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                </a>
-              } @empty {
-                <p class="perfil-vazio">Nenhum leitor encontrado.</p>
+
+            <div class="perfil-busca-vinculos">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input
+                #campoBusca
+                type="search"
+                autocomplete="off"
+                aria-label="Buscar leitores por nickname"
+                placeholder="Buscar por nickname..."
+                [value]="buscaVinculos()"
+                (input)="buscaVinculos.set(campoBusca.value); listaVinculos.scrollTop = 0">
+              @if (buscaVinculos()) {
+                <button type="button" aria-label="Limpar busca" (click)="buscaVinculos.set(''); listaVinculos.scrollTop = 0; campoBusca.focus()">
+                  <i class="bi bi-x-circle" aria-hidden="true"></i>
+                </button>
+              }
+            </div>
+
+            @if (!carregandoVinculos() && !erroVinculos()) {
+              <p class="perfil-total-vinculos" role="status">
+                @if (buscaVinculos().trim()) {
+                  {{ vinculosFiltrados().length }} de {{ vinculos().length }} leitores
+                } @else {
+                  {{ vinculos().length }} {{ vinculos().length === 1 ? 'leitor' : 'leitores' }}
+                }
+              </p>
+            }
+
+            <div #listaVinculos class="perfil-vinculos" role="region" aria-labelledby="titulo-vinculos" tabindex="0" [attr.aria-busy]="carregandoVinculos()">
+              @if (carregandoVinculos()) {
+                <div class="perfil-vinculos-estado" role="status">
+                  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                  <p>Carregando leitores...</p>
+                </div>
+              } @else if (erroVinculos()) {
+                <div class="perfil-vinculos-estado" role="alert">
+                  <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                  <p>{{ erroVinculos() }}</p>
+                  <button type="button" class="perfil-botao perfil-botao-secundario" (click)="mostrarLista(lista() === 'seguidores' ? 'seguidores' : 'seguindo')">Tentar novamente</button>
+                </div>
+              } @else {
+                @for (v of vinculosFiltrados(); track v.id) {
+                  <a [routerLink]="['/perfil', v.id]">
+                    @if (v.fotoUrl) {
+                      <img [src]="v.fotoUrl" alt="" loading="lazy">
+                    } @else {
+                      <span>{{ v.nickname.slice(0, 2).toUpperCase() }}</span>
+                    }
+                    <strong>{{ '@' + v.nickname }}</strong>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                  </a>
+                } @empty {
+                  <div class="perfil-vinculos-estado">
+                    <i class="bi" [class.bi-search]="!!buscaVinculos().trim()" [class.bi-people]="!buscaVinculos().trim()" aria-hidden="true"></i>
+                    <p>{{ buscaVinculos().trim() ? 'Nenhum leitor corresponde à busca.' : (lista() === 'seguidores' ? 'Nenhum seguidor por enquanto.' : 'Ainda não segue nenhum leitor.') }}</p>
+                  </div>
+                }
               }
             </div>
           </section>
