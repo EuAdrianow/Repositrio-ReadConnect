@@ -1,57 +1,183 @@
-<section class="rc-page">
-  <p class="rc-kicker">CONECTE-SE COM LEITORES</p>
-  <h1>Comunidade</h1>
-  <p class="rc-muted">Descubra novos leitores e perspectivas.</p>
+<section class="rc-page community-page">
+  <header class="community-heading">
+    <p class="rc-kicker">CONECTE-SE COM LEITORES</p>
+    <h1>Comunidade</h1>
+    <p>Um espaço para compartilhar ideias e descobrir novas perspectivas.</p>
+  </header>
 
-  @if (erro()) {
-    <div class="alert alert-danger">{{ erro() }}</div>
-  }
-
-  <div class="rc-panel">
-    <h2 class="h5">Encontrar leitores</h2>
-    <input
-      class="form-control mb-3"
-      aria-label="Pesquisar leitores"
-      placeholder="Buscar por nome ou nickname..."
-      [ngModel]="buscaLocal()"
-      (ngModelChange)="buscaLocal.set($event)">
-
-    <div class="row g-2">
-      @for (u of leitoresFiltrados(); track u.id) {
-        <div class="col-sm-6 col-xl-4">
-          <a class="rc-profile-link d-flex gap-2 align-items-center border rounded p-2" [routerLink]="['/perfil', u.id]">
-            @if (u.fotoUrl) {
-              <img class="rc-avatar" [src]="u.fotoUrl" alt="">
-            } @else {
-              <span class="rc-avatar">{{ u.nickname.slice(0, 2).toUpperCase() }}</span>
-            }
-            <span class="text-break">
-              <strong>{{ '@' + u.nickname }}</strong>
-              <small class="d-block rc-muted">{{ u.seguidores }} {{ u.seguidores === 1 ? 'seguidor' : 'seguidores' }}</small>
-            </span>
+  <section class="community-hero" aria-labelledby="community-hero-title">
+    <div class="community-hero-content">
+      <span class="community-eyebrow"><i class="bi bi-book" aria-hidden="true"></i> LEITURAS QUE CONECTAM</span>
+      <h2 id="community-hero-title">Histórias nos aproximam.</h2>
+      <p>Conheça outros leitores, encontre novas interpretações e transforme cada leitura em uma conversa.</p>
+      <div class="community-actions">
+        @if (permissao.podePublicarAnalises()) {
+          <a class="community-button community-button-light" routerLink="/nova-analise">
+            <i class="bi bi-pencil-square" aria-hidden="true"></i> Escrever análise
           </a>
-        </div>
-      } @empty {
-        <p class="rc-muted">Nenhum leitor encontrado.</p>
-      }
+        }
+        <a class="community-button community-button-outline" routerLink="/biblioteca">
+          Explorar biblioteca <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+        <button type="button" class="community-button community-button-outline community-reader-jump" (click)="painelLeitores.scrollIntoView({ block: 'start' })">
+          <i class="bi bi-people" aria-hidden="true"></i> Encontrar leitores
+        </button>
+      </div>
     </div>
-  </div>
+    <i class="bi bi-chat-square-quote community-decoration" aria-hidden="true"></i>
+  </section>
 
-  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-    <h2 class="h5 mb-0">Publicações recentes</h2>
+  <div class="community-stats">
+    <div class="community-stat">
+      <span class="community-stat-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+      <div>
+        <span>Outros leitores</span>
+        <strong>{{ carregandoLeitores() || erroLeitores() ? '—' : totalLeitores() }}</strong>
+      </div>
+    </div>
+    <div class="community-stat">
+      <span class="community-stat-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+      <div>
+        <span>Publicações disponíveis</span>
+        <strong>{{ carregandoFeed() || erroFeed() ? '—' : publicacoes().length }}</strong>
+      </div>
+    </div>
     @if (!auth.isDemo()) {
-      <label class="form-check">
-        <input type="checkbox" class="form-check-input" [ngModel]="seguindo()" (ngModelChange)="seguindo.set($event)">
-        Somente quem sigo
-      </label>
+      <div class="community-stat">
+        <span class="community-stat-icon"><i class="bi bi-person-check" aria-hidden="true"></i></span>
+        <div>
+          <span>Leitores que sigo</span>
+          <strong>{{ carregandoFeed() || erroSeguindo() ? '—' : idsSeguidos().length }}</strong>
+        </div>
+      </div>
     }
   </div>
 
-  @for (a of feed(); track a.id) {
-    <div class="mb-3">
-      <app-review-card [analise]="a" [mostrarObra]="true" [resumido]="true" />
-    </div>
-  } @empty {
-    <p class="rc-panel rc-muted">Nenhuma publicação encontrada.</p>
-  }
+  <div class="community-layout">
+    <section class="community-feed" aria-labelledby="community-feed-title">
+      <section class="community-panel community-feed-tools">
+        <div class="community-panel-heading">
+          <div>
+            <h2 id="community-feed-title">Publicações</h2>
+            <p>O que a comunidade está lendo e pensando.</p>
+          </div>
+          <button type="button" class="community-icon-button" aria-label="Atualizar publicações" title="Atualizar publicações" [disabled]="carregandoFeed()" (click)="carregarFeed()">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="community-tabs" role="group" aria-label="Filtrar publicações">
+          <button type="button" [class.active]="!seguindo()" [attr.aria-pressed]="!seguindo()" (click)="selecionarFeed(false)">
+            <i class="bi bi-clock-history" aria-hidden="true"></i> Recentes
+          </button>
+          @if (!auth.isDemo()) {
+            <button type="button" [class.active]="seguindo()" [attr.aria-pressed]="seguindo()" (click)="selecionarFeed(true)">
+              <i class="bi bi-person-check" aria-hidden="true"></i> Seguindo
+            </button>
+          }
+        </div>
+        <div class="community-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" aria-label="Buscar publicações" placeholder="Buscar análise ou nickname..." [ngModel]="buscaPublicacoes()" (ngModelChange)="pesquisarPublicacoes($event)">
+        </div>
+        @if (!carregandoFeed() && !erroFeed() && !(seguindo() && erroSeguindo())) {
+          <small class="community-result" aria-live="polite">{{ feed().length }} {{ feed().length === 1 ? 'publicação encontrada' : 'publicações encontradas' }}</small>
+        }
+      </section>
+
+      @if (carregandoFeed()) {
+        <div class="community-panel community-empty" role="status">
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          Carregando publicações...
+        </div>
+      } @else if (erroFeed() || (seguindo() && erroSeguindo())) {
+        <div class="community-panel community-empty" role="alert">
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+          <p>{{ erroFeed() || erroSeguindo() }}</p>
+          <button class="community-button community-button-green" type="button" (click)="carregarFeed()">Tentar novamente</button>
+        </div>
+      } @else {
+        @for (a of feedVisivel(); track a.id) {
+          <div class="community-publication">
+            <app-review-card [analise]="a" [mostrarObra]="true" [resumido]="true" />
+          </div>
+        } @empty {
+          <div class="community-panel community-empty">
+            <span class="community-empty-icon"><i class="bi bi-journal-bookmark" aria-hidden="true"></i></span>
+            <h3>Nenhuma publicação encontrada</h3>
+            @if (buscaPublicacoes()) {
+              <p>Tente pesquisar outro título, texto ou nickname.</p>
+              <button type="button" class="community-button community-button-green" (click)="pesquisarPublicacoes('')">Limpar pesquisa</button>
+            } @else if (seguindo()) {
+              <p>As análises dos leitores que você segue aparecerão aqui.</p>
+              <button type="button" class="community-button community-button-green" (click)="selecionarFeed(false)">Ver publicações recentes</button>
+            } @else {
+              <p>As próximas análises compartilhadas aparecerão aqui.</p>
+              @if (permissao.podePublicarAnalises()) {
+                <a class="community-button community-button-green" routerLink="/nova-analise">Escrever análise</a>
+              }
+            }
+          </div>
+        }
+        @if (feedVisivel().length < feed().length) {
+          <button type="button" class="community-more" (click)="mostrarMais()">Mostrar mais publicações <i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+        }
+      }
+    </section>
+
+    <aside #painelLeitores class="community-sidebar" aria-labelledby="community-readers-title">
+      <section class="community-panel">
+        <div class="community-panel-heading">
+          <div>
+            <h2 id="community-readers-title">Encontrar leitores</h2>
+            <p>Descubra pessoas e visite seus perfis.</p>
+          </div>
+          <i class="bi bi-people community-heading-icon" aria-hidden="true"></i>
+        </div>
+        <div class="community-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" aria-label="Pesquisar nickname" placeholder="Buscar por nickname..." [ngModel]="buscaLocal()" (ngModelChange)="pesquisarLeitores($event)">
+        </div>
+        @if (carregandoLeitores()) {
+          <p class="community-reader-state" role="status">Carregando leitores...</p>
+        } @else if (erroLeitores()) {
+          <div class="community-reader-state" role="alert">
+            <p>{{ erroLeitores() }}</p>
+            <button type="button" class="community-button community-button-green" (click)="carregarLeitores()">Tentar novamente</button>
+          </div>
+        } @else {
+          <small class="community-result" aria-live="polite">{{ leitoresFiltrados().length }} {{ leitoresFiltrados().length === 1 ? 'leitor encontrado' : 'leitores encontrados' }}</small>
+          <div class="community-readers">
+            @for (u of leitoresVisiveis(); track u.id) {
+              <a class="community-reader" [routerLink]="['/perfil', u.id]" [attr.aria-label]="'Ver perfil de @' + u.nickname">
+                @if (u.fotoUrl) {
+                  <img class="community-avatar" [src]="u.fotoUrl" alt="" loading="lazy">
+                } @else {
+                  <span class="community-avatar" aria-hidden="true">{{ u.nickname.slice(0, 2).toUpperCase() }}</span>
+                }
+                <span class="community-reader-info">
+                  <strong>{{ '@' + u.nickname }}</strong>
+                  <small>{{ u.seguidores }} {{ u.seguidores === 1 ? 'seguidor' : 'seguidores' }}</small>
+                </span>
+                <i class="bi bi-chevron-right community-reader-arrow" aria-hidden="true"></i>
+              </a>
+            } @empty {
+              <p class="community-reader-state">Nenhum leitor encontrado.</p>
+            }
+          </div>
+          @if (totalPaginas() > 1) {
+            <nav class="community-pagination" aria-label="Páginas de leitores">
+              <button type="button" class="community-icon-button" aria-label="Página anterior" [disabled]="paginaAtual() === 1" (click)="mudarPagina(-1)"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+              <small>Página {{ paginaAtual() }} de {{ totalPaginas() }}</small>
+              <button type="button" class="community-icon-button" aria-label="Próxima página" [disabled]="paginaAtual() === totalPaginas()" (click)="mudarPagina(1)"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            </nav>
+          }
+        }
+      </section>
+      <section class="community-note">
+        <span class="community-note-icon"><i class="bi bi-chat-heart" aria-hidden="true"></i></span>
+        <h2>Uma comunidade, muitas perspectivas.</h2>
+        <p>Respeite opiniões diferentes, compartilhe suas descobertas e incentive novas leituras.</p>
+      </section>
+    </aside>
+  </div>
 </section>
