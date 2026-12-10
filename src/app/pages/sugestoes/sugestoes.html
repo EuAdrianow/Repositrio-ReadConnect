@@ -6,8 +6,8 @@
 @if(!permissao.podeInteragir()){<div class="rc-panel">Crie uma conta para participar. <a routerLink="/cadastro">Criar conta</a>
 </div>} @else {
 <div class="d-flex gap-2 flex-wrap mb-3">
-<button class="btn" [class.rc-primary]="!admin()" [class.btn-outline-success]="admin()" (click)="admin.set(false);aberto=''">Meus registros ({{minhas().length}})</button>
-@if(permissao.isAdmin()){<button class="btn" [class.rc-primary]="admin()" [class.btn-outline-success]="!admin()" (click)="admin.set(true);aberto=''">Administração ({{todas().length}})</button>}</div>
+<button class="btn" [class.rc-primary]="!admin()" [class.btn-outline-success]="admin()" (click)="mudarAba(false)">Meus registros ({{minhas().length}})</button>
+@if(permissao.isAdmin()){<button class="btn" [class.rc-primary]="admin()" [class.btn-outline-success]="!admin()" (click)="mudarAba(true)">Administração ({{todas().length}})</button>}</div>
 @if(!admin()){<form class="rc-panel" #formulario="ngForm" (ngSubmit)="enviar()">
 <h2 class="h5">Nova sugestão</h2>
 <div class="mb-3">
@@ -50,11 +50,37 @@
 <button class="btn rc-primary" type="submit" [disabled]="formulario.invalid || ocupado()">Enviar</button>
 </form>}
 <h2 class="h5">Histórico</h2>
-@for(item of itens();track item.id){<article class="rc-panel">
-<div class="d-flex flex-wrap justify-content-between gap-2">
-<h3 class="h6">{{item.titulo}}</h3><span class="rc-status">{{item.status}}</span>
-</div>
-<p class="rc-muted small">{{item.tipo}} · {{item.data | date:'dd/MM/yyyy HH:mm'}} · Protocolo {{item.id.slice(0,8)}} @if(admin()){ · {{nome(item.usuarioId)}} }</p>
+<div class="rc-panel registros-painel">
+  <div class="row g-2 mb-3">
+    <div class="col-12 col-md-6">
+      <input type="search" class="form-control" aria-label="Pesquisar registros" placeholder="Assunto, usuário ou protocolo" [ngModel]="pesquisa()" (ngModelChange)="pesquisa.set($event); redefinirPagina()">
+    </div>
+    <div class="col-6 col-md-3">
+      <select class="form-select" aria-label="Filtrar motivo" [ngModel]="filtroTipo()" (ngModelChange)="filtroTipo.set($event); redefinirPagina()">
+        <option value="">Todos os motivos</option>
+        @for (t of tipos; track t) { <option [value]="t">{{ t }}</option> }
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <select class="form-select" aria-label="Filtrar situação" [ngModel]="filtroStatus()" (ngModelChange)="filtroStatus.set($event); redefinirPagina()">
+        <option value="">Todas as situações</option>
+        @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+      </select>
+    </div>
+  </div>
+  <p class="small rc-muted mb-2">{{ filtrados().length }} de {{ itens().length }} registros</p>
+  @for (item of visiveis(); track item.id) {
+    <article class="registro-item">
+      <button type="button" class="registro-resumo" [attr.aria-expanded]="detalhe() === item.id" (click)="alternarDetalhe(item.id)">
+        <span class="registro-info">
+          <strong>{{ item.titulo }}</strong>
+          <small class="rc-muted">{{ item.tipo }} · {{ item.data | date:'dd/MM/yyyy HH:mm' }} · Protocolo {{ item.id.slice(0,8) }} @if (admin()) { · {{ nome(item.usuarioId) }} @if (nicknames()[item.usuarioId]) { ({{ '@' + nicknames()[item.usuarioId] }}) } }</small>
+        </span>
+        <span class="rc-status">{{ item.status }}</span>
+        <i class="bi" [class.bi-chevron-up]="detalhe() === item.id" [class.bi-chevron-down]="detalhe() !== item.id" aria-hidden="true"></i>
+      </button>
+      @if (detalhe() === item.id) {
+        <div class="registro-detalhe">
 <p class="rc-pre">{{item.descricao}}</p>
 @if(item.obra;as obra){<p class="rc-muted mb-2">{{obra.titulo}} · {{obra.autor}} · {{obra.tipo}} · {{obra.categoria}}</p>
 @if(obra.referencia){<p class="rc-pre">Referência: {{obra.referencia}}</p>}}
@@ -72,4 +98,20 @@
 </textarea>
 @if(admin()&&permissao.isAdmin()){<button class="btn rc-primary mt-2" [disabled]="ocupado()" (click)="atualizar(item.id)">Salvar</button>}
 <button class="btn btn-link mt-2" (click)="aberto=''">Cancelar</button>
-</div>}</article>} @empty {<div class="rc-panel rc-muted">Nenhum registro encontrado.</div>} }</section>
+</div>}
+        </div>
+      }
+    </article>
+  } @empty {
+    <p class="rc-muted py-3 mb-0">Nenhum registro encontrado.</p>
+  }
+  @if (totalPaginas() > 1) {
+    <div class="d-flex justify-content-between align-items-center gap-2 mt-3">
+      <button type="button" class="btn btn-outline-success btn-sm" [disabled]="paginaAtual() === 0" (click)="mudarPagina(-1)">Anterior</button>
+      <small>Página {{ paginaAtual() + 1 }} de {{ totalPaginas() }}</small>
+      <button type="button" class="btn btn-outline-success btn-sm" [disabled]="paginaAtual() + 1 >= totalPaginas()" (click)="mudarPagina(1)">Próxima</button>
+    </div>
+  }
+</div>
+}
+</section>

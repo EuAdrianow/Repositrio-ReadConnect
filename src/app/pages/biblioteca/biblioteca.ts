@@ -1,3 +1,4 @@
+import { normalizarBusca } from '../../utils/interface';
 import { MidiaService } from '../../services/midia';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -45,12 +46,36 @@ export class Biblioteca {
   filtroCategoria = signal('');
   categoriasDisponiveis = computed(() => [...new Set(this.obras().map(obra => obra.categoria))].sort((a, b) => a.localeCompare(b, 'pt-BR')));
   ordenacao = signal('POPULAR');
+  seletorAberto: 'tipo' | 'categoria' | null = null;
+  readonly buscaTipo = signal('');
+  readonly buscaCategoria = signal('');
+  readonly tiposFiltrados = computed(() => this.tiposObra.filter(t => normalizarBusca(t.nome).includes(normalizarBusca(this.buscaTipo()))));
+  readonly categoriasFiltradas = computed(() => this.categoriasSugeridas().filter(c => normalizarBusca(c).includes(normalizarBusca(this.buscaCategoria()))));
+
+  alternarSeletor(campo: 'tipo' | 'categoria'): void {
+    this.seletorAberto = this.seletorAberto === campo ? null : campo;
+    this.buscaTipo.set('');
+    this.buscaCategoria.set('');
+  }
+
+  escolherTipo(valor: string): void {
+    const tipo = this.tiposObra.find(t => t.valor === valor);
+    if (tipo) this.formulario.tipo = tipo.valor;
+    this.seletorAberto = null;
+  }
+
+  escolherCategoria(valor: string): void {
+    if (this.categoriasSugeridas().includes(valor)) this.formulario.categoria = valor;
+    this.seletorAberto = null;
+  }
+
   formularioAberto = false;
   obraSelecionada: Obra | null = null;
   idEdicao: number | null = null;
   mensagem = '';
   erro = '';
   formulario = this.criarFormulario();
+  private formularioInicial = JSON.stringify(this.formulario);
   async carregar(): Promise<void> {
     if (this.ocupado()) {
       return;
@@ -145,12 +170,28 @@ export class Biblioteca {
     this.idEdicao = null;
     this.erro = '';
     this.mensagem = '';
+    this.seletorAberto = null;
+    this.formularioInicial = JSON.stringify(this.formulario);
     this.formularioAberto = true;
   }
   fecharFormulario(): void {
+    if (this.ocupado()) return;
+    this.seletorAberto = null;
+    const alterado = JSON.stringify(this.formulario) !== this.formularioInicial ||
+      this.capaArquivo !== null || this.removerCapa;
+    if (alterado && !window.confirm('Existem alterações não salvas. Deseja descartar o formulário?')) return;
+    this.encerrarFormulario();
+  }
+
+  private encerrarFormulario(): void {
+    this.seletorAberto = null;
     this.formularioAberto = false;
     this.erro = '';
     this.idEdicao = null;
+    this.capaArquivo = null;
+    this.removerCapa = false;
+    this.formulario = this.criarFormulario();
+    this.formularioInicial = JSON.stringify(this.formulario);
   }
   selecionarCapa(evento: Event): void {
     const input = evento.target as HTMLInputElement;
@@ -202,13 +243,14 @@ export class Biblioteca {
         this.idEdicao = criada.id;
         this.mensagem = 'Obra cadastrada com sucesso!';
       }
+      this.formularioInicial = JSON.stringify(this.formulario);
       if (this.idEdicao !== null && this.capaArquivo) {
         await this.midia.enviar('CAPA', this.idEdicao, this.capaArquivo);
         this.capaArquivo = null;
       } else if (this.idEdicao !== null && this.removerCapa) {
         await this.midia.remover('CAPA', this.idEdicao);
       }
-      this.fecharFormulario();
+      this.encerrarFormulario();
       this.limparFiltros();
       this.ocupado.set(false);
       await this.carregar();
@@ -244,6 +286,8 @@ export class Biblioteca {
     this.obraSelecionada = null;
     this.erro = '';
     this.mensagem = '';
+    this.seletorAberto = null;
+    this.formularioInicial = JSON.stringify(this.formulario);
     this.formularioAberto = true;
   }
   async excluirObra(obra: Obra): Promise<void> {

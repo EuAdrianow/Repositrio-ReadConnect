@@ -1,4 +1,5 @@
-import { MidiaService, TipoMidia } from '../../services/midia';
+import { normalizarBusca } from '../../utils/interface';
+import { MidiaService } from '../../services/midia';
 import { Personalizacao } from '../../models/personalizacao';
 import { ColecaoFavoritos } from '../../components/colecao-favoritos/colecao-favoritos';
 import { nomeTipoUsuario } from '../../models/usuario';
@@ -31,9 +32,10 @@ export class Perfil {
   readonly erroPersonalizacao = signal('');
   readonly ocupadaPersonalizacao = signal(false);
   readonly catalogoFavoritas = computed(() => {
-    const termo = this.buscaFavorita().trim().toLowerCase();
+    const termo = normalizarBusca(this.buscaFavorita());
+    if (!termo || this.personalizacao().favoritas.length >= 12) return [];
     const ids = new Set(this.personalizacao().favoritas.map(f => f.id));
-    return this.obras().filter(o => !ids.has(o.id) && `${o.titulo} ${o.autor}`.toLowerCase().includes(termo)).slice(0, 15);
+    return this.obras().filter(o => !ids.has(o.id) && normalizarBusca(`${o.titulo} ${o.autor}`).includes(termo)).slice(0, 15);
   });
   private readonly obras = signal<Obra[]>([]);
   usuario = this.authService.usuario;

@@ -186,7 +186,7 @@
               class="form-control"
               rows="12"
               [ngModel]="conteudo()"
-              (ngModelChange)="conteudo.set($event)"
+              (ngModelChange)="alterarConteudo($event)"
               placeholder="Apresente sua interpretação, argumentos e reflexões sobre a obra..."
               minlength="50"
               maxlength="20000"
@@ -208,7 +208,7 @@
                 <i class="bi bi-fonts"></i>
 
                 <strong>
-                  {{ quantidadePalavras() }}
+                  {{ resultadoLambda()?.palavras ?? '—' }}
                 </strong>
 
                 <small>Palavras</small>
@@ -224,7 +224,7 @@
                 <i class="bi bi-text-paragraph"></i>
 
                 <strong>
-                  {{ quantidadeCaracteres() }}
+                  {{ resultadoLambda()?.caracteres ?? '—' }}
                 </strong>
 
                 <small>Caracteres</small>
@@ -240,10 +240,14 @@
                 <i class="bi bi-clock"></i>
 
                 <strong>
-                  {{ tempoLeitura() }} min
+                  @if (resultadoLambda(); as resultado) {
+                    {{ resultado.minutosLeitura }} min
+                  } @else {
+                    —
+                  }
                 </strong>
 
-                <small>Leitura estimada</small>
+                <small>Leitura estimada (até)</small>
 
               </div>
 
@@ -251,17 +255,20 @@
 
           </div>
 
-          @if (lambdaHabilitada()) {
-            <div class="mb-3 p-3 rounded border">
-              <button type="button" class="btn btn-outline-success" (click)="calcularLambda()" [disabled]="consultandoLambda() || !conteudo().trim()">
-                <i class="bi bi-cloud-check me-2"></i>{{ consultandoLambda() ? 'Calculando...' : 'Calcular estatísticas na nuvem' }}
-              </button>
-              @if (resultadoAtual() && resultadoLambda(); as resultado) {
-                <p class="small mt-2 mb-0">AWS Lambda: {{ resultado.palavras }} palavras · {{ resultado.caracteres }} caracteres · {{ resultado.minutosLeitura }} min de leitura</p>
-              }
-              @if (erroLambda()) { <p class="text-danger small mb-0 mt-2">{{ erroLambda() }}</p> }
-            </div>
-          }
+          <div class="small mb-4" role="status" aria-live="polite">
+            @if (verificandoLambda()) {
+              <span class="text-muted"><i class="bi bi-cloud me-1"></i> Verificando estatísticas na nuvem...</span>
+            } @else if (erroLambda()) {
+              <span class="text-danger">{{ erroLambda() }}</span>
+              <button type="button" class="btn btn-sm btn-outline-success ms-2" (click)="repetirCalculo()" [disabled]="consultandoLambda()">Tentar novamente</button>
+            } @else if (consultandoLambda()) {
+              <span class="text-muted"><i class="bi bi-cloud-arrow-up me-1"></i> Atualizando estatísticas na nuvem...</span>
+            } @else if (resultadoLambda()) {
+              <span class="text-success"><i class="bi bi-cloud-check me-1"></i> Estatísticas calculadas pelo AWS Lambda</span>
+            } @else {
+              <span class="text-muted"><i class="bi bi-cloud me-1"></i> Escreva sua análise para calcular as estatísticas na nuvem.</span>
+            }
+          </div>
           <div class="form-group mb-3">
             <label>Imagens da análise (opcional)</label>
             @if (midia.habilitado()) {

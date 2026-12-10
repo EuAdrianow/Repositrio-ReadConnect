@@ -22,7 +22,7 @@ def lambda_handler(event, context):
         return resposta(200, {
             "palavras": palavras,
             "caracteres": len(texto),
-            "minutosLeitura": math.ceil(palavras / 200)
+            "minutosLeitura": math.ceil(palavras / 250)
         })
     except (ValueError, TypeError):
         return resposta(400, {"erro": "JSON inválido."})

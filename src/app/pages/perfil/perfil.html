@@ -35,29 +35,17 @@
 
     }
 
-    <section class="profile-banner" [class.banner-personalizado]="!!personalizacao().bannerUrl">
+    <section class="profile-identity">
+      <div class="profile-banner" [class.banner-personalizado]="!!personalizacao().bannerUrl" [class.banner-padrao]="!personalizacao().bannerUrl">
         @if (personalizacao().bannerUrl) {
           <img class="banner-imagem" [src]="personalizacao().bannerUrl" alt="Banner personalizado">
+        } @else {
+          <i class="bi bi-book" aria-hidden="true"></i>
+          <span>READCONNECT · MINHA JORNADA LITERÁRIA</span>
         }
+      </div>
 
-        <div class="banner-content">
-
-            <span>MINHA JORNADA LITERÁRIA</span>
-
-            <h2>Cada leitura transforma nossa história.</h2>
-
-            <p>
-                Construa conhecimento,
-                compartilhe ideias e descubra novas perspectivas.
-            </p>
-
-        </div>
-
-        <i class="bi bi-book banner-decoration"></i>
-
-    </section>
-
-    <section class="profile-card">
+    <div class="profile-card">
 
         <div class="profile-header">
 
@@ -156,42 +144,40 @@
 
         </div>
 
+    </div>
     </section>
 
     <section class="personalizar-perfil">
-        <h2>Personalize sua identidade</h2>
-        <p class="text-muted">Suas imagens e obras favoritas ficam visíveis no perfil público.</p>
+        <h2>Minha coleção de favoritos</h2>
+        <p class="text-muted">Escolha até 12 obras para destacar no seu perfil público.</p>
         @if (erroPersonalizacao()) {
             <p class="alert alert-danger" role="alert">{{ erroPersonalizacao() }}</p>
-        }
-        @if (midia.habilitado()) {
-            <div class="d-flex flex-wrap gap-2 mb-3">
-                <label class="btn btn-outline-success">
-                    <i class="bi bi-image me-2"></i>Alterar banner
-                    <input class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" (change)="alterarImagem('BANNER', $event)" [disabled]="ocupadaPersonalizacao()">
-                </label>
-                <button type="button" class="btn btn-outline-secondary" [disabled]="ocupadaPersonalizacao() || !personalizacao().bannerUrl" (click)="alterarImagem('BANNER')">Remover banner</button>
-            </div>
-            <p class="small text-muted">JPG, PNG ou WEBP, até 5 MB. Recomendação: proporção 3:1.</p>
-        } @else {
-            <p class="small text-muted">O envio de imagens está desativado neste ambiente. A coleção de favoritos funciona normalmente.</p>
         }
         <app-colecao-favoritos [favoritas]="personalizacao().favoritas" />
         <p>{{ personalizacao().favoritas.length }}/12 obras favoritas</p>
         @for (obra of personalizacao().favoritas; track obra.id) {
             <button type="button" class="btn btn-sm btn-outline-secondary me-2 mb-2" [disabled]="ocupadaPersonalizacao()" (click)="favorita(obra.id, false)"><i class="bi bi-x me-1"></i>{{ obra.titulo }}</button>
         }
-        <label for="buscaFavorita" class="form-label d-block mt-3">Adicionar obra à coleção</label>
-        <input id="buscaFavorita" class="form-control" placeholder="Digite o título ou autor" [ngModel]="buscaFavorita()" (ngModelChange)="buscaFavorita.set($event)">
-        <div class="list-group mt-2">
-            @for (obra of catalogoFavoritas(); track obra.id) {
-                <button type="button" class="list-group-item list-group-item-action" [disabled]="ocupadaPersonalizacao() || personalizacao().favoritas.length >= 12" (click)="favorita(obra.id, true)">
-                    <i class="bi bi-plus-circle me-2"></i>{{ obra.titulo }} <small class="text-muted">{{ obra.autor }}</small>
+        @if (personalizacao().favoritas.length < 12) {
+          <label for="buscaFavorita" class="form-label d-block mt-3">Adicionar obra à coleção</label>
+          <input id="buscaFavorita" type="search" autocomplete="off" class="form-control" placeholder="Digite o título ou autor" [ngModel]="buscaFavorita()" (ngModelChange)="buscaFavorita.set($event)">
+          @if (buscaFavorita().trim()) {
+            <div class="list-group mt-2 favorite-results" aria-label="Resultados da pesquisa">
+              @for (obra of catalogoFavoritas(); track obra.id) {
+                <button type="button" class="list-group-item list-group-item-action" [disabled]="ocupadaPersonalizacao()" (click)="favorita(obra.id, true)">
+                  <i class="bi bi-plus-circle me-2"></i>{{ obra.titulo }}
+                  <small class="d-block text-muted ms-4">{{ obra.autor }}</small>
                 </button>
-            } @empty {
-                <p class="text-muted small mt-2">Nenhuma outra obra encontrada.</p>
-            }
-        </div>
+              } @empty {
+                <p class="text-muted small mt-2">Nenhuma obra encontrada.</p>
+              }
+            </div>
+          } @else {
+            <p class="text-muted small mt-2">Pesquise uma obra para adicioná-la.</p>
+          }
+        } @else {
+          <p class="text-muted small mt-2">Coleção completa. Remova uma obra para adicionar outra.</p>
+        }
     </section>
 
     <section class="statistics-section">
@@ -664,6 +650,28 @@
                         }
                         @if (erroPersonalizacao()) { <p class="text-danger small">{{ erroPersonalizacao() }}</p> }
                     </div>
+                </div>
+                <div class="banner-editor mb-3">
+                  <label class="form-label">Banner do perfil</label>
+                  <div class="banner-preview">
+                    @if (personalizacao().bannerUrl) {
+                      <img [src]="personalizacao().bannerUrl" alt="Prévia do banner">
+                    } @else {
+                      <i class="bi bi-book" aria-hidden="true"></i>
+                    }
+                  </div>
+                  @if (midia.habilitado()) {
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                      <label class="btn btn-outline-success">
+                        <i class="bi bi-image me-2"></i>Alterar banner
+                        <input class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" (change)="alterarImagem('BANNER', $event)" [disabled]="ocupadaPersonalizacao()">
+                      </label>
+                      <button type="button" class="btn btn-outline-secondary" [disabled]="ocupadaPersonalizacao() || !personalizacao().bannerUrl" (click)="alterarImagem('BANNER')">Remover banner</button>
+                    </div>
+                    <small class="text-muted d-block mt-2">JPG, PNG ou WEBP, até 5 MB. Proporção recomendada: 3:1. A alteração é imediata.</small>
+                  } @else {
+                    <small class="text-muted">O envio de imagens está desativado neste ambiente.</small>
+                  }
                 </div>
                 <div class="form-field">
 

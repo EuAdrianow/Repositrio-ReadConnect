@@ -279,10 +279,10 @@
 
     @if (formularioAberto) {
 
-    <div class="custom-overlay" (click)="fecharFormulario()">
+    <div class="custom-overlay" (click)="seletorAberto = null">
 
         <section class="custom-modal" role="dialog" aria-modal="true" aria-labelledby="form-title"
-            (click)="$event.stopPropagation()">
+            (click)="$event.stopPropagation(); seletorAberto = null">
 
             <div class="modal-heading">
 
@@ -294,7 +294,7 @@
                     <p>Compartilhe conhecimento com a comunidade.</p>
                 </div>
 
-                <button class="btn-close" aria-label="Fechar" (click)="fecharFormulario()">
+                <button type="button" class="btn-close" aria-label="Fechar" [disabled]="ocupado()" (click)="fecharFormulario()">
                 </button>
 
             </div>
@@ -305,50 +305,64 @@
             </div>
             }
 
-            <form (ngSubmit)="salvarObra()">
+            <form autocomplete="off" (ngSubmit)="salvarObra()">
+                <fieldset [disabled]="ocupado()">
 
                 <div class="mb-3">
                     <label for="titulo" class="form-label">Título *</label>
 
-                    <input id="titulo" class="form-control" name="titulo" [(ngModel)]="formulario.titulo"
+                    <input id="titulo" class="form-control" name="titulo" autocomplete="off" [(ngModel)]="formulario.titulo"
                         placeholder="Título da obra" required>
                 </div>
 
                 <div class="mb-3">
                     <label for="autor" class="form-label">Autor *</label>
 
-                    <input id="autor" class="form-control" name="autor" [(ngModel)]="formulario.autor"
+                    <input id="autor" class="form-control" name="autor" autocomplete="off" [(ngModel)]="formulario.autor"
                         placeholder="Nome do autor" required>
                 </div>
 
-                <div class="row g-3 mb-3">
-
-                    <div class="col-6">
-                        <label for="tipo" class="form-label">Tipo *</label>
-
-                        <select id="tipo" class="form-select" name="tipo" [(ngModel)]="formulario.tipo">
-
-                            @for (tipo of tiposObra; track tipo.valor) {
-                              <option [value]="tipo.valor">{{ tipo.nome }}</option>
+                <div class="row g-3 mb-3" (keydown.escape)="seletorAberto = null">
+                  <div class="col-12 col-sm-6">
+                    <div class="rc-select-field" (click)="$event.stopPropagation()">
+                      <label for="tipo" class="form-label">Tipo *</label>
+                      <button id="tipo" type="button" class="form-select text-start" [attr.aria-expanded]="seletorAberto === 'tipo'" (click)="alternarSeletor('tipo')">
+                        {{ nomeTipoObra(formulario.tipo) }}
+                      </button>
+                      @if (seletorAberto === 'tipo') {
+                        <div class="rc-selector">
+                          <input type="search" class="form-control mb-2" aria-label="Pesquisar tipo" (keydown.enter)="$event.preventDefault()" placeholder="Pesquisar tipo" [ngModel]="buscaTipo()" (ngModelChange)="buscaTipo.set($event)" [ngModelOptions]="{standalone: true}">
+                          <div class="rc-options" role="group" aria-label="Tipos de obra">
+                            @for (tipo of tiposFiltrados(); track tipo.valor) {
+                              <button type="button" [class.selecionada]="formulario.tipo === tipo.valor" [title]="tipo.nome" [attr.aria-pressed]="formulario.tipo === tipo.valor" (click)="escolherTipo(tipo.valor)">{{ tipo.nome }}</button>
+                            } @empty {
+                              <p class="small text-muted p-2 mb-0">Nenhum tipo encontrado.</p>
                             }
-
-                        </select>
+                          </div>
+                        </div>
+                      }
                     </div>
-
-                    <div class="col-6">
-                        <label for="categoria" class="form-label">
-                            Categoria *
-                        </label>
-
-                        <input id="categoria" class="form-control" name="categoria" [(ngModel)]="formulario.categoria"
-                            placeholder="Ex.: Educação" list="categoriasSugeridas" required>
-                        <datalist id="categoriasSugeridas">
-                          @for (categoria of categoriasSugeridas(); track categoria) {
-                            <option [value]="categoria"></option>
-                          }
-                        </datalist>
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <div class="rc-select-field" (click)="$event.stopPropagation()">
+                      <label for="categoria" class="form-label">Categoria *</label>
+                      <button id="categoria" type="button" class="form-select text-start" [attr.aria-expanded]="seletorAberto === 'categoria'" (click)="alternarSeletor('categoria')">
+                        {{ formulario.categoria || 'Selecione uma categoria' }}
+                      </button>
+                      @if (seletorAberto === 'categoria') {
+                        <div class="rc-selector">
+                          <input type="search" class="form-control mb-2" aria-label="Pesquisar categoria" (keydown.enter)="$event.preventDefault()" placeholder="Pesquisar categoria" [ngModel]="buscaCategoria()" (ngModelChange)="buscaCategoria.set($event)" [ngModelOptions]="{standalone: true}">
+                          <div class="rc-options" role="group" aria-label="Categorias">
+                            @for (categoria of categoriasFiltradas(); track categoria) {
+                              <button type="button" [class.selecionada]="formulario.categoria === categoria" [title]="categoria" [attr.aria-pressed]="formulario.categoria === categoria" (click)="escolherCategoria(categoria)">{{ categoria }}</button>
+                            } @empty {
+                              <p class="small text-muted p-2 mb-0">Nenhuma categoria encontrada.</p>
+                            }
+                          </div>
+                        </div>
+                      }
                     </div>
-
+                  </div>
                 </div>
 
                 <div class="mb-3">
@@ -379,7 +393,7 @@
 
                 <div class="d-flex justify-content-end gap-2">
 
-                    <button type="button" class="btn btn-outline-secondary" (click)="fecharFormulario()">
+                    <button type="button" class="btn btn-outline-secondary" [disabled]="ocupado()" (click)="fecharFormulario()">
 
                         Cancelar
 
@@ -392,6 +406,7 @@
 
                 </div>
 
+                </fieldset>
             </form>
 
         </section>

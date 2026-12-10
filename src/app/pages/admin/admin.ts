@@ -1,3 +1,4 @@
+import { normalizarBusca } from '../../utils/interface';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -16,6 +17,12 @@ export class Admin {
   readonly ocupado = signal(false);
   readonly contagens = signal([0, 0, 0, 0, 0]);
   readonly categorias = signal<Categoria[]>([]);
+  readonly buscaCategoria = signal('');
+  readonly paginaCategoria = signal(0);
+  readonly categoriasFiltradas = computed(() => this.categorias().filter(c => normalizarBusca(c.nome).includes(normalizarBusca(this.buscaCategoria()))));
+  readonly paginasCategoria = computed(() => Math.max(1, Math.ceil(this.categoriasFiltradas().length / 10)));
+  readonly paginaCategoriaAtual = computed(() => Math.min(this.paginaCategoria(), this.paginasCategoria() - 1));
+  readonly categoriasVisiveis = computed(() => this.categoriasFiltradas().slice(this.paginaCategoriaAtual() * 10, (this.paginaCategoriaAtual() + 1) * 10));
   categoria = '';
   idEdicao: number | null = null;
   readonly cards = computed(() => [

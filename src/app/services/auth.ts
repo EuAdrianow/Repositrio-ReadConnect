@@ -2,6 +2,7 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { DadosLogin, DadosCadastro, Usuario } from '../models/usuario';
+import { normalizarDatasApi } from '../utils/interface';
 import { environment } from '../../environments/environment';
 
 interface Sessao {
@@ -27,7 +28,7 @@ export class AuthService {
 
   async requisicao<T>(method: string, path: string, body?: unknown): Promise<T> {
     try {
-      return await firstValueFrom(this.http.request<T>(method, this.api + path, { body }));
+      return normalizarDatasApi(await firstValueFrom(this.http.request<T>(method, this.api + path, { body })));
     } catch (error) {
       if (error instanceof HttpErrorResponse) {
         throw new Error(error.error?.erro || (error.status === 0 ? 'Backend indisponível.' : `Falha HTTP ${error.status}`));

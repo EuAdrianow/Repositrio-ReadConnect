@@ -434,3 +434,65 @@
   object-fit:cover;
   object-position:center
 }
+
+.rc-select-field {
+  position: relative;
+  min-width: 0;
+}
+.rc-selector {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  box-shadow: 0 8px 24px rgba(36, 75, 59, 0.14);
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+.rc-options {
+  max-height: 190px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.rc-options button {
+  display: block;
+  width: 100%;
+  height: 38px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rc-options button:hover, .rc-options button:focus-visible, .rc-options button.selecionada {
+  background: #e6efe7;
+  color: #244b3b;
+}
+#capaObra {
+  padding: 0;
+  line-height: 44px;
+  overflow: hidden;
+}
+#capaObra::file-selector-button {
+  margin: 0 12px 0 0;
+  padding: 0 14px;
+  line-height: 44px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: #e9ecef;
+  color: #253c33;
+}
+
+.custom-modal fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}

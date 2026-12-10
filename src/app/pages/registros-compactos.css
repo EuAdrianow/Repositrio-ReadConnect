@@ -1,0 +1,38 @@
+.registros-painel {
+  padding: 16px;
+}
+.registro-item {
+  border-top: 1px solid #e2e7df;
+}
+.registro-resumo {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 6px;
+  border: 0;
+  background: transparent;
+  color: #253c33;
+  text-align: left;
+}
+.registro-resumo:hover, .registro-resumo:focus-visible {
+  background: #f7f8f4;
+}
+.registro-info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.registro-info strong, .registro-info small {
+  display: block;
+}
+.registro-detalhe {
+  background: #f7f8f4;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+@media (max-width: 576px) {
+  .registro-resumo { flex-wrap: wrap; }
+  .registro-info { flex-basis: 100%; }
+}

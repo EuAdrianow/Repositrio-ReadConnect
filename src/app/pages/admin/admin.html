@@ -16,11 +16,27 @@
     <button class="btn rc-primary" [disabled]="ocupado() || !categoria.trim()">{{ idEdicao === null ? 'Adicionar' : 'Salvar' }}</button>
     @if (idEdicao !== null) { <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">Cancelar</button> }
   </form>
-  @for (c of categorias(); track c.id) {
-    <div class="d-flex gap-2 align-items-center border-bottom py-2"><span class="flex-grow-1">{{ c.nome }}</span>
-<button class="btn btn-outline-success btn-sm" (click)="editar(c)">Editar</button>
-<button class="btn btn-outline-danger btn-sm" [disabled]="ocupado()" (click)="excluir(c)">Excluir</button>
-</div>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <input type="search" class="form-control flex-grow-1" style="width:auto" aria-label="Pesquisar categorias" placeholder="Pesquisar categoria" [ngModel]="buscaCategoria()" (ngModelChange)="buscaCategoria.set($event); paginaCategoria.set(0)">
+    <span class="small rc-muted">{{ categoriasFiltradas().length }} categorias</span>
+  </div>
+  <div class="row g-2">
+  @for (c of categoriasVisiveis(); track c.id) {
+    <div class="col-12 col-md-6">
+      <div class="d-flex gap-2 align-items-center border rounded p-2 h-100">
+        <span class="flex-grow-1 small">{{ c.nome }}</span>
+        <button type="button" class="btn btn-outline-success btn-sm" [attr.aria-label]="'Editar ' + c.nome" (click)="editar(c)"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-outline-danger btn-sm" [attr.aria-label]="'Excluir ' + c.nome" [disabled]="ocupado()" (click)="excluir(c)"><i class="bi bi-trash" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  } @empty { <p class="rc-muted small">Nenhuma categoria encontrada.</p> }
+  </div>
+  @if (paginasCategoria() > 1) {
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <button type="button" class="btn btn-outline-success btn-sm" [disabled]="paginaCategoriaAtual() === 0" (click)="paginaCategoria.set(paginaCategoriaAtual() - 1)">Anterior</button>
+      <small>Página {{ paginaCategoriaAtual() + 1 }} de {{ paginasCategoria() }}</small>
+      <button type="button" class="btn btn-outline-success btn-sm" [disabled]="paginaCategoriaAtual() + 1 >= paginasCategoria()" (click)="paginaCategoria.set(paginaCategoriaAtual() + 1)">Próxima</button>
+    </div>
   }
 </section>
 <app-moderacao />
